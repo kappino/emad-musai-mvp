@@ -1,0 +1,16 @@
+services:
+  musai-api:
+    build:
+      context: ..
+      dockerfile: backend-fastapi/Dockerfile
+    container_name: emad-musai-api
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    volumes:
+      - musai_data:/app/data
+
+volumes:
+  musai_data:

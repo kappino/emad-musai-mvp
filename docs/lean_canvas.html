@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>MusAI — Lean Canvas (EMAD)</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 7mm;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'DejaVu Sans', Arial, sans-serif;
+      color: #1f2937;
+      background: #ffffff;
+      font-size: 7.9pt;
+      line-height: 1.26;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 3.5mm;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 1.8mm;
+    }
+    .header h1 {
+      font-size: 13.5pt;
+      color: #0f766e;
+      letter-spacing: -0.3px;
+    }
+    .header .meta {
+      font-size: 8pt;
+      color: #4b5563;
+    }
+    .canvas-top {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2.4mm;
+      margin-bottom: 2.4mm;
+    }
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2.4mm;
+    }
+    .canvas-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.4mm;
+    }
+    .box {
+      border: 1.1px dashed #9ca3af;
+      border-radius: 5px;
+      padding: 2.4mm 2.8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fafafa;
+    }
+    .box.fixed {
+      border: 1.5px solid #0f766e;
+      background: #f0fdfa;
+    }
+    .box-tall { height: 128mm; }
+    .box-half { height: 62.8mm; }
+    .box-bottom { height: 39mm; }
+    .box-title {
+      font-size: 7.4pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #374151;
+      margin-bottom: 1.4mm;
+    }
+    .box.fixed .box-title { color: #0f766e; }
+    .sub-section {
+      border-top: 1px dashed #cbd5e1;
+      margin-top: 1.8mm;
+      padding-top: 1.5mm;
+    }
+    ul {
+      padding-left: 3.4mm;
+    }
+    li {
+      margin-bottom: 1.1mm;
+    }
+    .lead {
+      font-weight: 700;
+      color: #0f766e;
+    }
+    .uvp-quote {
+      font-size: 8.6pt;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 2mm;
+    }
+    .small { font-size: 7.4pt; color: #374151; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>LEAN CANVAS — MusAI (Guida Museale AI · Pilota MANN Napoli)</h1>
+    <div class="meta">Crescenzo Esposito · EMAD a.a. 2026-2027</div>
+  </div>
+
+  <div class="canvas-top">
+    <!-- 1. PROBLEMA (FISSO) -->
+    <div class="box fixed box-tall">
+      <div>
+        <div class="box-title">Problema</div>
+        <ul>
+          <li><span class="lead">Catalogo delle opere oneroso da curare</span><br/>Ogni opera esposta ha bisogno di una scheda: per i curatori, scrivere e aggiornare schede e riassunti dell'intero catalogo richiede molto tempo.</li>
+          <li><span class="lead">Contenuti statici per i visitatori</span><br/>Schede, audioguide e cartellini arrivano ai visitatori come testi uguali per tutti, che non rispondono alle domande specifiche.</li>
+          <li><span class="lead">Assistenza umana limitata</span><br/>Davanti a un dubbio, il visitatore può rivolgersi solo al personale, che non riesce a rispondere a tutti (sale affollate, visitatori di altre lingue); intanto i curatori non vengono a sapere quali dubbi emergano.</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div class="box-title">Alternative Esistenti</div>
+        <ul class="small">
+          <li>Cartellini cartacei, audioguide fisiche (6–8€), guide umane</li>
+          <li>Directory statiche (Bloomberg Connects, izi.TRAVEL)</li>
+          <li>Visual ID statico (Smartify), app enterprise costose (Cuseum)</li>
+          <li>Chat AI solo B2C (Ask Mona, Amuseapp)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 2. SOLUZIONE + METRICHE CHIAVE -->
+    <div class="col-stack">
+      <div class="box box-half">
+        <div>
+          <div class="box-title">Soluzione</div>
+          <ul>
+            <li><strong>AI Copilot Curatore:</strong> genera/aggiorna schede e riassunti da appunti + stato live (<em>Esposta / In prestito</em>) e sala.</li>
+            <li><strong>Percorso &amp; Mappa Opere Focus:</strong> percorso su misura per piano/sala senza beacon né QR obbligatori.</li>
+            <li><strong>Guida AI Multilingua &amp; Adattiva:</strong> Q&amp;A ancorato alla scheda (<em>Standard / Bambini / Esperto</em>).</li>
+            <li><strong>Dashboard Dubbi:</strong> aggrega e sintetizza con AI le domande reali emerse in sala.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box box-half">
+        <div>
+          <div class="box-title">Metriche Chiave</div>
+          <ul>
+            <li><strong>Visitatori:</strong> domande AI/visita, % percorsi focus completati, lingue servite, adozione su ingressi.</li>
+            <li><strong>Curatori:</strong> riduzione tempo stesura scheda, % schede aggiornate dalla Dashboard Dubbi.</li>
+            <li><strong>Business:</strong> musei paganti (MRR), churn annuo, costo medio API LLM per visita.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. PROPOSTA DI VALORE UNICA -->
+    <div class="box box-tall">
+      <div>
+        <div class="box-title">Proposta di Valore Unica</div>
+        <p class="uvp-quote">La guida museale AI che crea percorsi su misura sulle tue opere preferite e trasforma i dubbi dei visitatori in schede sempre vive — senza installare hardware.</p>
+        <ul>
+          <li><strong>Per il Visitatore:</strong> sa subito se l'opera è esposta, dove trovarla e può fare qualsiasi domanda nella propria lingua.</li>
+          <li><strong>Per il Curatore:</strong> abbatte i tempi di redazione catalogo e scopre in tempo reale cosa non è chiaro in sala.</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div class="box-title">Concept di Alto Livello</div>
+        <p class="small"><strong>"Il Google Maps + Cicerone AI per i musei, con un Copilot integrato per i curatori."</strong></p>
+      </div>
+    </div>
+
+    <!-- 4. VANTAGGIO SLEALE + CANALI -->
+    <div class="col-stack">
+      <div class="box box-half">
+        <div>
+          <div class="box-title">Vantaggio Sleale</div>
+          <ul>
+            <li><strong>Data Flywheel proprietario:</strong> ogni domanda dei visitatori migliora le schede ufficiali del museo creando un dataset vivo non replicabile da guide generiche.</li>
+            <li><strong>Zero lock-in hardware:</strong> attivazione in 1 giorno importando Open Data MiC/ICCD (zero beacon/dispositivi fisici).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box box-half">
+        <div>
+          <div class="box-title">Canali</div>
+          <ul>
+            <li><strong>B2B:</strong> Direzioni regionali musei, reti civiche (ANCI/Comuni, ICOM Italia), bandi PNRR cultura, piloti territoriali.</li>
+            <li><strong>B2C (in sala):</strong> QR/locandina in biglietteria e sul ticket d'ingresso, sito web del museo, app store.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. SEGMENTI DI CLIENTELA -->
+    <div class="box box-tall">
+      <div>
+        <div class="box-title">Segmenti di Clientela</div>
+        <ul>
+          <li><strong>B2B (Clienti paganti):</strong> Musei civici, diocesani, fondazioni e poli culturali con staff ridotto e flussi turistici multilingua.</li>
+          <li><strong>B2C (Utenti finali):</strong> Visitatori indipendenti, turisti stranieri, famiglie e appassionati alla ricerca di opere specifiche.</li>
+        </ul>
+      </div>
+      <div class="sub-section">
+        <div class="box-title">Early Adopter</div>
+        <ul class="small">
+          <li>Piccoli e medi musei civici italiani (&gt;2.100 istituti su 4.677 totali, ISTAT 2025) senza budget per app enterprise.</li>
+          <li>Poli ad alta affluenza in Campania: pilota dimostrativo sul <strong>MANN di Napoli</strong> su Open Data reali.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-bottom">
+    <!-- 6. STRUTTURA DEI COSTI (TECH FISSO) -->
+    <div class="box box-bottom">
+      <div>
+        <div class="box-title">Struttura dei Costi</div>
+        <ul>
+          <li><strong>Sviluppo front-end (Flutter) e back-end (es. Supabase / FastAPI) dell'app mobile</strong></li>
+          <li><strong>Chiamate API a Large Language Models (es. Groq / Gemini / LLM self-hosted)</strong></li>
+          <li>Hosting cloud / DB / storage immagini, manutenzione evolutiva, onboarding curatori e acquisizione clienti B2B.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 7. FLUSSI DI RICAVO -->
+    <div class="box box-bottom">
+      <div>
+        <div class="box-title">Flussi di Ricavo</div>
+        <ul>
+          <li><strong>SaaS B2B ai musei (abbonamento mensile):</strong> Small <strong>79€/mese</strong> (&le;100 opere), Medium <strong>199€/mese</strong>, Large <strong>499€/mese</strong> (include Copilot Curatori, Dashboard Dubbi e Guida AI inclusa nel biglietto).</li>
+          <li><strong>Opzione Zero-Cost per piccoli musei:</strong> micro-pass visitatore <strong>2,99€/visita</strong> (vs 6–8€ audioguida fisica) con revenue-share 70/30 col museo.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

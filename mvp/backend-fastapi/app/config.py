@@ -1,0 +1,30 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "data"))
+DB_PATH = Path(os.getenv("DB_PATH", DATA_DIR / "musai.db"))
+SQL_DIR = Path(os.getenv("SQL_DIR", BASE_DIR.parent / "sql"))
+
+SESSION_TTL_DAYS = int(os.getenv("SESSION_TTL_DAYS", "7"))
+
+# Multi-LLM dynamic configuration
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq").strip().lower()
+LLM_MODEL = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile").strip()
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_BASE_URL = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+
+LOCAL_LLM_BASE_URL = os.getenv("LOCAL_LLM_BASE_URL", "http://127.0.0.1:8081/v1").rstrip("/")
+LOCAL_LLM_MODEL = os.getenv("LOCAL_LLM_MODEL", "qwen3.6-35b-a3b").strip()
+
+CURATOR_DEMO_EMAIL = os.getenv("CURATOR_DEMO_EMAIL", "curatore@mann.it").strip().lower()
+CURATOR_DEMO_PASSWORD = os.getenv("CURATOR_DEMO_PASSWORD", "mann2026")

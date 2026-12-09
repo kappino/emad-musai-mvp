@@ -1,0 +1,35 @@
+# Secrets & API Keys (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime SQLite / data
+**/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Flutter / Android build artifacts
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/android/.gradle/
+**/android/local.properties
+*.apk
+*.aab
+
+# Deliverables & IDE
+deliverables/*.zip
+.vscode/
+.idea/
+*.iml
+pyrefly.toml

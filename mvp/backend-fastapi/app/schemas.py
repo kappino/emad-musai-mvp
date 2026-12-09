@@ -1,0 +1,156 @@
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+ArtworkStatus = Literal["exhibited", "on_loan", "restoration"]
+GuideTone = Literal["standard", "kids", "expert"]
+GuideLanguage = Literal["it", "en", "es", "fr"]
+LlmProviderName = Literal["groq", "gemini", "local"]
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class CuratorOut(BaseModel):
+    id: int
+    name: str
+    email: str
+    created_at: str
+
+
+class LoginResponse(BaseModel):
+    token: str
+    curator: CuratorOut
+
+
+class ArtworkOut(BaseModel):
+    id: int
+    code: str
+    title: str
+    artist: str
+    period: str
+    floor: int
+    floor_label: str
+    room: str
+    room_order: int
+    map_x: float
+    map_y: float
+    status: ArtworkStatus
+    status_note: str
+    summary: str
+    description: str
+    image_url: str
+    updated_at: str
+
+
+class ArtworkUpsertRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    code: str = Field(..., min_length=2, max_length=40)
+    title: str = Field(..., min_length=2, max_length=160)
+    artist: str = Field(..., min_length=2, max_length=160)
+    period: str = Field(..., min_length=2, max_length=120)
+    floor: int = Field(0, ge=0, le=5)
+    floor_label: str = Field("Piano Terra", min_length=2, max_length=60)
+    room: str = Field(..., min_length=2, max_length=120)
+    room_order: int = Field(1, ge=1, le=999)
+    map_x: float = Field(0.5, ge=0.0, le=1.0)
+    map_y: float = Field(0.5, ge=0.0, le=1.0)
+    status: ArtworkStatus = "exhibited"
+    status_note: str = Field("", max_length=300)
+    summary: str = Field(..., min_length=10, max_length=600)
+    description: str = Field(..., min_length=20, max_length=5000)
+    image_url: str = Field("", max_length=600)
+
+
+class RouteRequest(BaseModel):
+    artwork_ids: list[int] = Field(..., min_length=1, max_length=30)
+
+
+class RouteStopOut(BaseModel):
+    step: int
+    artwork: ArtworkOut
+    available: bool
+    warning: str = ""
+
+
+class RouteResponse(BaseModel):
+    total_selected: int
+    available_count: int
+    unavailable_count: int
+    estimated_minutes: int
+    stops: list[RouteStopOut]
+
+
+class AskRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    question: str = Field(..., min_length=2, max_length=600)
+    language: GuideLanguage = "it"
+    tone: GuideTone = "standard"
+    provider: LlmProviderName | None = None
+    model: str | None = None
+
+
+class AskResponse(BaseModel):
+    question_id: int
+    artwork_id: int
+    question: str
+    answer: str
+    language: str
+    tone: str
+    llm_provider: str
+    llm_model: str
+    latency_ms: int
+
+
+class CuratorDraftRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(..., min_length=2, max_length=160)
+    artist: str = Field("", max_length=160)
+    period: str = Field("", max_length=120)
+    raw_notes: str = Field(..., min_length=10, max_length=4000)
+    provider: LlmProviderName | None = None
+    model: str | None = None
+
+
+class CuratorDraftResponse(BaseModel):
+    summary: str
+    description: str
+    llm_provider: str
+    llm_model: str
+    latency_ms: int
+
+
+class VisitorQuestionOut(BaseModel):
+    id: int
+    artwork_id: int
+    question: str
+    answer: str
+    language: str
+    tone: str
+    llm_provider: str
+    llm_model: str
+    latency_ms: int
+    created_at: str
+
+
+class ArtworkDoubtSummaryOut(BaseModel):
+    artwork_id: int
+    artwork_title: str
+    room: str
+    status: ArtworkStatus
+    questions_count: int
+    recent_questions: list[VisitorQuestionOut]
+
+
+class DoubtsAiSynthesisOut(BaseModel):
+    artwork_id: int
+    questions_analyzed: int
+    synthesis: str
+    llm_provider: str
+    llm_model: str
+    latency_ms: int
