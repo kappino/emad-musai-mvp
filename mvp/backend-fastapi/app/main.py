@@ -1,13 +1,18 @@
+import io
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+import segno
+from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 
-from .config import LLM_MODEL, LLM_PROVIDER
+from .config import BASE_DIR, LLM_MODEL, LLM_PROVIDER
 from .database import init_db
-from .routers import artworks, auth
+from .routers import artworks, assistant, auth, tours
 
 
 @asynccontextmanager
@@ -16,7 +21,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="MusAI Museum Guide API (MANN Pilot)", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="MusAI Museum Guide API (MANN & Uffizi)", version="1.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -24,6 +29,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["ETag"],
 )
 
 
@@ -44,5 +50,45 @@ def health():
     return {"status": "ok", "llm_provider": LLM_PROVIDER, "llm_model": LLM_MODEL}
 
 
+@app.get("/api/qr.svg")
+def qr_svg(
+    request: Request,
+    museum: str = Query(default="mann", pattern="^(mann|uffizi)$"),
+):
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    target_url = f"{proto}://{host}/app/?museum={museum}"
+    qr = segno.make(target_url, error="m")
+    buf = io.BytesIO()
+    dark = "#9B2B23" if museum == "mann" else "#6E5220"
+    qr.save(buf, kind="svg", scale=5, border=2, dark=dark, light="#FFFFFF", xmldecl=False)
+    return Response(
+        content=buf.getvalue(),
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.get("/app")
+def redirect_app_slash():
+    return RedirectResponse(url="/app/", status_code=307)
+
+
 app.include_router(auth.router)
 app.include_router(artworks.router)
+app.include_router(tours.router)
+app.include_router(assistant.router)
+
+_WEB_PWA_DIR = Path(
+    os.getenv("WEB_PWA_DIR", str(BASE_DIR.parent / "frontend-flutter" / "build" / "web"))
+).resolve()
+if _WEB_PWA_DIR.is_dir():
+    app.mount("/app", StaticFiles(directory=str(_WEB_PWA_DIR), html=True), name="pwa")
+
+_LANDING_DIR = Path(
+    os.getenv("LANDING_DIR", str(BASE_DIR.parent / "landing"))
+).resolve()
+if _LANDING_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(_LANDING_DIR), html=True), name="landing")
+elif _WEB_PWA_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(_WEB_PWA_DIR), html=True), name="pwa_root")

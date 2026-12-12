@@ -27,6 +27,7 @@ class LoginResponse(BaseModel):
 
 class ArtworkOut(BaseModel):
     id: int
+    museum_id: str = "mann"
     code: str
     title: str
     artist: str
@@ -44,10 +45,15 @@ class ArtworkOut(BaseModel):
     image_url: str
     updated_at: str
 
+    @property
+    def has_mapped_location(self) -> bool:
+        return (self.map_x, self.map_y) != (0.5, 0.5)
+
 
 class ArtworkUpsertRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
+    museum_id: str = Field("mann", min_length=2, max_length=40)
     code: str = Field(..., min_length=2, max_length=40)
     title: str = Field(..., min_length=2, max_length=160)
     artist: str = Field(..., min_length=2, max_length=160)
@@ -63,6 +69,13 @@ class ArtworkUpsertRequest(BaseModel):
     summary: str = Field(..., min_length=10, max_length=600)
     description: str = Field(..., min_length=20, max_length=5000)
     image_url: str = Field("", max_length=600)
+
+
+class ArtworkAvailabilityRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    status: ArtworkStatus
+    status_note: str = Field("", max_length=300)
 
 
 class RouteRequest(BaseModel):

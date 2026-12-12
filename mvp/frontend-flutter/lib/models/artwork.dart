@@ -1,5 +1,6 @@
 class Artwork {
   final int id;
+  final String museumId;
   final String code;
   final String title;
   final String artist;
@@ -19,6 +20,7 @@ class Artwork {
 
   const Artwork({
     required this.id,
+    this.museumId = 'mann',
     required this.code,
     required this.title,
     required this.artist,
@@ -39,6 +41,11 @@ class Artwork {
 
   bool get isExhibited => status == 'exhibited';
 
+  bool get hasMappedLocation => mapX != 0.5 || mapY != 0.5;
+
+  bool get canSuggestAsReplacement =>
+      isExhibited && hasMappedLocation && !room.contains('(Open Data)');
+
   String get statusLabel => switch (status) {
     'exhibited' => 'Esposta',
     'on_loan' => 'In prestito',
@@ -48,6 +55,7 @@ class Artwork {
 
   factory Artwork.fromJson(Map<String, dynamic> j) => Artwork(
     id: (j['id'] as num).toInt(),
+    museumId: (j['museum_id'] ?? 'mann') as String,
     code: (j['code'] ?? '') as String,
     title: (j['title'] ?? '') as String,
     artist: (j['artist'] ?? '') as String,
@@ -247,4 +255,72 @@ class ArtworkDoubts {
         )
         .toList(),
   );
+}
+
+class CuratedTour {
+  final int id;
+  final String title;
+  final String category; // Collezione | Piano | Tema
+  final String description;
+  final int estimatedMinutes;
+  final List<int> artworkIds;
+
+  const CuratedTour({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.description,
+    required this.estimatedMinutes,
+    required this.artworkIds,
+  });
+
+  factory CuratedTour.fromJson(Map<String, dynamic> j) => CuratedTour(
+    id: (j['id'] as num).toInt(),
+    title: (j['title'] ?? '') as String,
+    category: (j['category'] ?? 'Collezione') as String,
+    description: (j['description'] ?? '') as String,
+    estimatedMinutes: (j['estimated_minutes'] as num?)?.toInt() ?? 25,
+    artworkIds: ((j['artwork_ids'] as List?) ?? const [])
+        .map((e) => (e as num).toInt())
+        .toList(),
+  );
+}
+
+class AssistantArtworkRef {
+  final int id;
+  final String title;
+  final String room;
+  final String floorLabel;
+  final String status;
+
+  const AssistantArtworkRef({
+    required this.id,
+    required this.title,
+    required this.room,
+    required this.floorLabel,
+    required this.status,
+  });
+
+  factory AssistantArtworkRef.fromJson(Map<String, dynamic> j) =>
+      AssistantArtworkRef(
+        id: (j['id'] as num).toInt(),
+        title: (j['title'] ?? '') as String,
+        room: (j['room'] ?? '') as String,
+        floorLabel: (j['floor_label'] ?? '') as String,
+        status: (j['status'] ?? 'exhibited') as String,
+      );
+}
+
+class AssistantReply {
+  final String userMessage;
+  final String reply;
+  final List<AssistantArtworkRef> suggestedArtworks;
+  final int latencyMs;
+
+  const AssistantReply({
+    required this.userMessage,
+    required this.reply,
+    required this.suggestedArtworks,
+    required this.latencyMs,
+  });
 }

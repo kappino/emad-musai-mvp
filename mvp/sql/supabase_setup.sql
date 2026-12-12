@@ -61,3 +61,11 @@ drop policy if exists "questions_curator_read" on public.visitor_questions;
 create policy "questions_curator_read" on public.visitor_questions
   for select to authenticated
   using (true);
+
+-- Permessi espliciti per i ruoli PostgREST (anon / authenticated)
+grant usage on schema public to anon, authenticated;
+grant select on public.artworks to anon, authenticated;
+grant insert, update, delete on public.artworks to authenticated;
+grant insert on public.visitor_questions to anon, authenticated;
+grant select on public.visitor_questions to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;

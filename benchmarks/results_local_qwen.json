@@ -1,0 +1,66 @@
+{
+  "backends": [
+    {
+      "backend": "FastAPI Self-Hosted",
+      "runs": 5,
+      "errors": 0,
+      "p50_ms": 1.8,
+      "p95_ms": 15.4,
+      "p99_ms": 18.1,
+      "mean_ms": 5.0
+    }
+  ],
+  "llms": [
+    {
+      "provider": "local",
+      "model": "qwen3.6-35b-a3b",
+      "p50_ms": 3715.3,
+      "p95_ms": 4942.4,
+      "mean_ms": 3719.6,
+      "prompts": [
+        {
+          "prompt_id": "P1_IT_STD",
+          "status": "ok",
+          "e2e_ms": 4959.3,
+          "llm_ms": 4940,
+          "answer_preview": "L’Ercole Farnese, esposto nell’Atrio Farnese, è una statua colossale che cattura l’eroe nel momento di riposo dopo le dodici fatiche. La sua stanchezza è evidente: si appoggia pesa"
+        },
+        {
+          "prompt_id": "P2_EN_STD",
+          "status": "ok",
+          "e2e_ms": 3087.9,
+          "llm_ms": 3057,
+          "answer_preview": "The Alexander Mosaic measures 5.82 by 3.13 meters and was discovered in 1831 in the House of the Faun in Pompeii. This masterpiece, created by the Hellenistic workshop of Philoxeno"
+        },
+        {
+          "prompt_id": "P3_IT_KIDS",
+          "status": "ok",
+          "e2e_ms": 3495.7,
+          "llm_ms": 3475,
+          "answer_preview": "Ciao piccolo esploratore! 🐕 I romani usavano i mosaici come veri e propri cartelli di benvenuto. Questo cane, disegnato con tessere bianche e nere, stava all’ingresso della casa pe"
+        },
+        {
+          "prompt_id": "P4_IT_EXPERT",
+          "status": "ok",
+          "e2e_ms": 4891.6,
+          "llm_ms": 4841,
+          "answer_preview": "Il Doriforo (MANN-6011), copia romana da Policleto (I sec. a.C.), incarna il Canone classico attraverso il *chiasmo*, equilibrio dinamico tra tensione e riposo. Rinvenuto nella Pal"
+        },
+        {
+          "prompt_id": "P5_LOAN_STATUS",
+          "status": "ok",
+          "e2e_ms": 3934.9,
+          "llm_ms": 3866,
+          "answer_preview": "Purtroppo, oggi non potrai ammirare il Busto di Caracalla (MANN-6033) in sala. L'opera è attualmente in prestito temporaneo al Musée du Louvre di Parigi e vi rimarrà fino al 15 mar"
+        },
+        {
+          "prompt_id": "P6_OUT_OF_SCOPE",
+          "status": "ok",
+          "e2e_ms": 1948.4,
+          "llm_ms": 1930,
+          "answer_preview": "Benvenuto al MANN! Purtroppo, la mia scheda ufficiale riguarda esclusivamente l'**Ercole Farnese** (MANN-6001), la colossale statua di Glicone di Atene esposta nell'Atrio Farnese. "
+        }
+      ]
+    }
+  ]
+}

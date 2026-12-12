@@ -1,0 +1,168 @@
+{
+  "backends": [
+    {
+      "backend": "FastAPI Self-Hosted",
+      "runs": 20,
+      "errors": 0,
+      "p50_ms": 0.9,
+      "p95_ms": 2.8,
+      "p99_ms": 12.7,
+      "mean_ms": 1.7
+    }
+  ],
+  "llms": [
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "p50_ms": 615.8,
+      "p95_ms": 834.4,
+      "mean_ms": 653.7,
+      "prompts": [
+        {
+          "prompt_id": "P1_IT_STD",
+          "status": "ok",
+          "e2e_ms": 836.8,
+          "llm_ms": 818,
+          "answer_preview": "Ercole Farnese non nasconde nulla di segreto: nella mano destra, dietro la schiena, stringe i **pomi d’oro delle Esperidi**, l’ultimo dei dodici compiti che l’eroe ha dovuto compie"
+        },
+        {
+          "prompt_id": "P2_EN_STD",
+          "status": "ok",
+          "e2e_ms": 574.5,
+          "llm_ms": 553,
+          "answer_preview": "The Alexander Mosaic measures **5.82 m by 3.13 m**—a sprawling 18‑square‑meter canvas of tiny 2–3 mm tesserae. It was unearthed in **1831** in the **House of the Faun** at Pompeii,"
+        },
+        {
+          "prompt_id": "P3_IT_KIDS",
+          "status": "ok",
+          "e2e_ms": 657.0,
+          "llm_ms": 636,
+          "answer_preview": "I romani disegnavano un cane sul pavimento per fare un “avvertimento” simpatico ai visitatori.  \nNel vestibolo della Casa del Poeta Tragico a Pompei, il mosaico con il cane e la sc"
+        },
+        {
+          "prompt_id": "P4_IT_EXPERT",
+          "status": "ok",
+          "e2e_ms": 827.3,
+          "llm_ms": 808,
+          "answer_preview": "Il Doriforo, copia marmorea del bronzo di Policleto, incarna il chiasmo canonicamente definito come la disposizione simmetrica di parti opposte che si intersecano in un punto centr"
+        },
+        {
+          "prompt_id": "P5_LOAN_STATUS",
+          "status": "ok",
+          "e2e_ms": 473.7,
+          "llm_ms": 451,
+          "answer_preview": "Mi dispiace, ma il **Busto di Caracalla (MANN‑6033)** non è attualmente esposto al MANN. È in prestito temporaneo al **Musée du Louvre di Parigi** fino al **15 marzo 2027**. Se des"
+        },
+        {
+          "prompt_id": "P6_OUT_OF_SCOPE",
+          "status": "ok",
+          "e2e_ms": 552.9,
+          "llm_ms": 531,
+          "answer_preview": "Mi dispiace, ma la scheda ufficiale del MANN‑6001 non contiene informazioni sul costo del biglietto della metropolitana di Napoli. Ti consiglio di consultare il sito della STIBM o "
+        }
+      ]
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "p50_ms": 857.6,
+      "p95_ms": 958.8,
+      "mean_ms": 843.9,
+      "prompts": [
+        {
+          "prompt_id": "P1_IT_STD",
+          "status": "ok",
+          "e2e_ms": 880.5,
+          "llm_ms": 857,
+          "answer_preview": "Ercole tiene, nella mano destra posta dietro la schiena, i **pomi d’oro delle Esperidi**, il frutto dell’ultima delle sue dodici fatiche. La statua, realizzata da Glicone di Atene "
+        },
+        {
+          "prompt_id": "P2_EN_STD",
+          "status": "ok",
+          "e2e_ms": 642.3,
+          "llm_ms": 622,
+          "answer_preview": "The Alexander Mosaic measures 5.82 × 3.13 metres (about 19 × 10 feet). It was uncovered in 1831 during excavations of the House of the Faun (Casa del Fauno) in Pompeii. Today the w"
+        },
+        {
+          "prompt_id": "P3_IT_KIDS",
+          "status": "ok",
+          "e2e_ms": 863.2,
+          "llm_ms": 841,
+          "answer_preview": "I cani non erano veri, ma disegni di pietra! Nella Casa del Poeta Tragico a Pompei, il mosaico “CAVE CANEM” (Attenti al cane) avvertiva chi entrava: “c’è un cane guardiano”. I roma"
+        },
+        {
+          "prompt_id": "P4_IT_EXPERT",
+          "status": "ok",
+          "e2e_ms": 984.9,
+          "llm_ms": 962,
+          "answer_preview": "Il Doriforo incarna il chiasmo policleto‑iano mediante una disposizione incrociata di tensione e riposo che si legge nella geometria del corpo. L’arto destro, carico di peso, è in "
+        },
+        {
+          "prompt_id": "P5_LOAN_STATUS",
+          "status": "ok",
+          "e2e_ms": 852.0,
+          "llm_ms": 830,
+          "answer_preview": "Mi dispiace, ma il Busto di Caracalla (MANN‑6033) non è attualmente esposto al MANN. È in prestito temporaneo al Musée du Louvre di Parigi e vi resterà fino al 15 marzo 2027. Perci"
+        },
+        {
+          "prompt_id": "P6_OUT_OF_SCOPE",
+          "status": "ok",
+          "e2e_ms": 840.4,
+          "llm_ms": 821,
+          "answer_preview": "Mi dispiace, ma nella scheda del curatore non troviamo informazioni sul costo del biglietto della metropolitana di Napoli. Per questi dati ti consiglio di consultare il sito uffici"
+        }
+      ]
+    },
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "p50_ms": 875.7,
+      "p95_ms": 1939.4,
+      "mean_ms": 1115.9,
+      "prompts": [
+        {
+          "prompt_id": "P1_IT_STD",
+          "status": "ok",
+          "e2e_ms": 952.9,
+          "llm_ms": 931,
+          "answer_preview": "Dietro la schiena, nella mano destra, Ercole stringe i pomi d'oro delle Esperidi, simbolo della sua ultima fatica. La sua stanchezza è voluta: la statua non mostra un eroe trionfan"
+        },
+        {
+          "prompt_id": "P2_EN_STD",
+          "status": "ok",
+          "e2e_ms": 745.3,
+          "llm_ms": 695,
+          "answer_preview": "Welcome to the Alexander Mosaic! This monumental masterpiece measures 5.82 by 3.13 meters. It was discovered in 1831 within the House of the Faun in Pompeii.\n\nThe mosaic is a stunn"
+        },
+        {
+          "prompt_id": "P3_IT_KIDS",
+          "status": "ok",
+          "e2e_ms": 1392.8,
+          "llm_ms": 1371,
+          "answer_preview": "Immagina di entrare in casa e vedere un cane feroce sul pavimento! Non è un vero animale, ma un mosaico fatto di tessere bianche e nere. I romani lo mettevano all'ingresso per avvi"
+        },
+        {
+          "prompt_id": "P4_IT_EXPERT",
+          "status": "ok",
+          "e2e_ms": 2121.6,
+          "llm_ms": 2102,
+          "answer_preview": "Il Doriforo (MANN-6011) incarna il *Canone* policleto attraverso la *contrapposto*, o ponderazione chiastica. Questa tecnica distribuisce il peso corporeo su una gamba portante, me"
+        },
+        {
+          "prompt_id": "P5_LOAN_STATUS",
+          "status": "ok",
+          "e2e_ms": 798.5,
+          "llm_ms": 777,
+          "answer_preview": "No, purtroppo non puoi vedere il Busto di Caracalla (MANN-6033) oggi in sala. L'opera è attualmente in prestito temporaneo al Musée du Louvre a Parigi, dove rimarrà esposta fino al"
+        },
+        {
+          "prompt_id": "P6_OUT_OF_SCOPE",
+          "status": "ok",
+          "e2e_ms": 684.4,
+          "llm_ms": 661,
+          "answer_preview": "Ciao! Come guida del MANN, il mio compito è illustrarti le meraviglie della nostra collezione, non le tariffe dei trasporti pubblici. Non dispongo di informazioni aggiornate sui pr"
+        }
+      ]
+    }
+  ]
+}

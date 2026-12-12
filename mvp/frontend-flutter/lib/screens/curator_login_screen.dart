@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/curator_auth_provider.dart';
-import 'curator_dashboard_screen.dart';
 
 class CuratorLoginScreen extends StatefulWidget {
   const CuratorLoginScreen({super.key});
@@ -15,6 +14,7 @@ class _CuratorLoginScreenState extends State<CuratorLoginScreen> {
   final _emailCtrl = TextEditingController(text: 'curatore@mann.it');
   final _passCtrl = TextEditingController(text: 'mann2026');
   bool _loading = false;
+  bool _obscure = true;
   String? _error;
 
   @override
@@ -35,9 +35,7 @@ class _CuratorLoginScreenState extends State<CuratorLoginScreen> {
         _passCtrl.text,
       );
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const CuratorDashboardScreen()),
-      );
+      setState(() => _loading = false);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -50,21 +48,27 @@ class _CuratorLoginScreenState extends State<CuratorLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Accesso Curatore Museo')),
+      appBar: AppBar(title: const Text('Area Curatore')),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(20),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.museum, size: 56),
-                const SizedBox(height: 12),
-                Text(
-                  'Pannello Curatori MANN',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
+                const Text(
+                  'Accesso Curatori MANN',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF141414),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Gestione catalogo, stato opere e domande dei visitatori.',
+                  style: TextStyle(fontSize: 13, color: Color(0xFF6E6E6A)),
                 ),
                 const SizedBox(height: 20),
                 if (_error != null)
@@ -72,29 +76,42 @@ class _CuratorLoginScreenState extends State<CuratorLoginScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
                       _error!,
-                      style: const TextStyle(color: Colors.red),
+                      style: const TextStyle(color: Color(0xFF991B1B)),
                     ),
                   ),
                 TextField(
                   controller: _emailCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Email curatore',
-                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'Email'),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _passCtrl,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
+                  obscureText: _obscure,
+                  decoration: InputDecoration(
+                    labelText: 'Password',
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                  onSubmitted: (_) => _submit(),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
                 FilledButton(
                   onPressed: _loading ? null : _submit,
                   child: _loading
                       ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : const Text('Accedi'),
                 ),

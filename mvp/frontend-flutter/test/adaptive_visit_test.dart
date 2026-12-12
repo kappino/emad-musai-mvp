@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:musai_app/models/artwork.dart';
+import 'package:musai_app/providers/visit_plan_provider.dart';
+import 'package:musai_app/repositories/museum_repository.dart';
+import 'package:musai_app/screens/route_map_screen.dart';
+import 'package:musai_app/services/tour_planner.dart';
+import 'package:provider/provider.dart';
+
+Artwork artwork(
+  int id,
+  String title, {
+  String museumId = 'mann',
+  int floor = 0,
+  String room = 'Sala 11',
+  String status = 'exhibited',
+  String updatedAt = '2026-12-09T10:00:00Z',
+  double x = 0.6,
+}) => Artwork.fromJson({
+  'id': id,
+  'title': title,
+  'museum_id': museumId,
+  'floor': floor,
+  'room': room,
+  'map_x': x,
+  'map_y': 0.7,
+  'status': status,
+  'updated_at': updatedAt,
+});
+
+class TestMuseumRepository implements MuseumRepository {
+  List<Artwork> catalog;
+  bool offline = false;
+
+  TestMuseumRepository(this.catalog);
+
+  @override
+  Future<List<Artwork>> getArtworks({
+    String museumId = 'mann',
+    int? floor,
+    String? query,
+  }) async {
+    if (offline) throw const RepositoryException('Offline');
+    return catalog.where((artwork) => artwork.museumId == museumId).toList();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  test('prefers the same room and skips unmapped and ineligible artworks', () {
+    final missing = artwork(1, 'Ercole', status: 'on_loan');
+    final sameRoom = artwork(2, 'Scultura nella stessa sala', x: 0.7);
+    final anotherRoom = artwork(
+      3,
+      'Scultura nella sala a fianco',
+      room: 'Sala 12',
+    );
+    final catalog = [
+      missing,
+      sameRoom,
+      anotherRoom,
+      artwork(4, 'Scultura Open Data mappata', room: 'Sala 11 (Open Data)'),
+      artwork(5, 'Dipinto di Firenze', museumId: 'uffizi'),
+      artwork(6, 'Opera già vista'),
+      artwork(7, 'Al piano di sopra', floor: 1),
+      artwork(8, 'In restauro', status: 'restoration'),
+    ];
+
+    expect(
+      TourPlanner.suggestReplacement(missing, catalog, excludedIds: {6})?.id,
+      sameRoom.id,
+    );
+    expect(
+      TourPlanner.suggestReplacement(missing, catalog, excludedIds: {2, 6})?.id,
+      anotherRoom.id,
+    );
+    expect(
+      TourPlanner.suggestReplacement(missing, catalog, excludedIds: {2, 3, 6}),
+      isNull,
+    );
+    final tour = TourPlanner.buildCircularTour(
+      allArtworks: catalog.where((art) => art.museumId == 'mann').toList(),
+      minutesBudget: null,
+    );
+    expect(tour.stops.map((art) => art.id), contains(4));
+  });
+
+  testWidgets(
+    'a curator change reaches an open map and the visitor can replan',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final original = artwork(1, 'Ercole');
+      final replacement = artwork(2, 'Atlante', x: 0.8);
+      final olderLoan = artwork(3, 'Caracalla', status: 'on_loan');
+      final repo = TestMuseumRepository([olderLoan, original, replacement]);
+      final plan = VisitPlanProvider()
+        ..setFocusIds([olderLoan.id, original.id]);
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<MuseumRepository>.value(value: repo),
+            ChangeNotifierProvider<VisitPlanProvider>.value(value: plan),
+          ],
+          child: const MaterialApp(home: RouteMapScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Caracalla · In prestito'), findsOneWidget);
+
+      repo.catalog = [
+        olderLoan,
+        artwork(
+          1,
+          'Ercole',
+          status: 'on_loan',
+          updatedAt: '2026-12-12T19:00:00Z',
+        ),
+        replacement,
+      ];
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+      expect(find.text('Ercole · In prestito'), findsOneWidget);
+      expect(find.text('Alternativa nella stessa sala'), findsOneWidget);
+
+      await tester.tap(find.text('Sostituisci tappa'));
+      await tester.pumpAndSettle();
+      expect(plan.focusIds, {olderLoan.id, replacement.id});
+      expect(find.text('Ercole · In prestito'), findsNothing);
+
+      repo.offline = true;
+      await tester.tap(find.byTooltip('Aggiorna disponibilità'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Aggiornamento non riuscito'), findsOneWidget);
+      expect(plan.focusIds, {olderLoan.id, replacement.id});
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      plan.dispose();
+    },
+  );
+}

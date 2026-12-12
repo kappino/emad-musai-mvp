@@ -115,11 +115,14 @@ def main() -> None:
         bench_backend("FastAPI Self-Hosted", f"{args.fastapi_url}/api/artworks", {}, args.runs)
     )
     if args.supabase_url and args.supabase_key:
+        sb_headers = {"apikey": args.supabase_key}
+        if not args.supabase_key.startswith("sb_publishable_"):
+            sb_headers["Authorization"] = f"Bearer {args.supabase_key}"
         report["backends"].append(
             bench_backend(
                 "Supabase BaaS",
                 f"{args.supabase_url.rstrip('/')}/rest/v1/artworks?select=*",
-                {"apikey": args.supabase_key, "Authorization": f"Bearer {args.supabase_key}"},
+                sb_headers,
                 args.runs,
             )
         )

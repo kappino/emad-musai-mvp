@@ -1,11 +1,14 @@
 import sqlite3
+from hashlib import sha256
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
+from pydantic import TypeAdapter
 
 from ..database import get_db
 from ..deps import AuthenticatedCurator, get_current_curator
 from ..llm import generate_text, parse_json_draft
 from ..schemas import (
+    ArtworkAvailabilityRequest,
     ArtworkDoubtSummaryOut,
     ArtworkOut,
     ArtworkUpsertRequest,
@@ -22,6 +25,7 @@ from ..schemas import (
 from ..security import utc_now_iso
 
 router = APIRouter(tags=["museum"])
+_ARTWORK_LIST = TypeAdapter(list[ArtworkOut])
 
 _LANG_LABEL = {
     "it": "italiano",
@@ -37,13 +41,21 @@ _TONE_INSTRUCTION = {
 }
 
 
+_MUSEUM_NAMES = {
+    "mann": "MANN (Museo Archeologico Nazionale di Napoli)",
+    "uffizi": "Galleria degli Uffizi di Firenze",
+}
+
+
 @router.get("/api/artworks", response_model=list[ArtworkOut])
 def list_artworks(
+    museum_id: str = Query("mann"),
     floor: int | None = Query(None, ge=0, le=5),
     q: str | None = Query(None),
+    if_none_match: str | None = Header(None),
 ):
-    sql = "SELECT * FROM artworks WHERE 1=1"
-    params: list[object] = []
+    sql = "SELECT * FROM artworks WHERE museum_id = ?"
+    params: list[object] = [museum_id.strip().lower()]
     if floor is not None:
         sql += " AND floor = ?"
         params.append(floor)
@@ -55,7 +67,15 @@ def list_artworks(
 
     with get_db() as conn:
         rows = conn.execute(sql, tuple(params)).fetchall()
-    return [ArtworkOut(**dict(r)) for r in rows]
+    body = _ARTWORK_LIST.dump_json([ArtworkOut(**dict(r)) for r in rows])
+    etag = f'"{sha256(body).hexdigest()}"'
+    headers = {"Cache-Control": "private, no-cache", "ETag": etag}
+    if if_none_match and any(
+        candidate.strip().removeprefix("W/") in (etag, "*")
+        for candidate in if_none_match.split(",")
+    ):
+        return Response(status_code=304, headers=headers)
+    return Response(content=body, media_type="application/json", headers=headers)
 
 
 @router.get("/api/artworks/{artwork_id}", response_model=ArtworkOut)
@@ -85,11 +105,13 @@ def build_focus_route(payload: RouteRequest):
     step = 0
     for r in rows:
         art = ArtworkOut(**dict(r))
-        available = art.status == "exhibited"
+        available = art.status == "exhibited" and art.has_mapped_location
         if available:
             available_count += 1
             step += 1
             warning = ""
+        elif art.status == "exhibited":
+            warning = "Posizione in planimetria da verificare."
         elif art.status == "on_loan":
             warning = art.status_note or "Opera temporaneamente in prestito presso un altro museo."
         else:
@@ -128,8 +150,12 @@ async def ask_artwork_guide(artwork_id: int, payload: AskRequest):
         "restoration": f"NON esposta: in restauro. {art['status_note']}",
     }[art["status"]]
 
+    museum_name = _MUSEUM_NAMES.get(
+        art.get("museum_id", "mann"),
+        "MANN (Museo Archeologico Nazionale di Napoli)",
+    )
     system_prompt = (
-        "Sei MusAI, guida museale ufficiale del MANN (Museo Archeologico Nazionale di Napoli). "
+        f"Sei MusAI, guida museale ufficiale di {museum_name}. "
         f"Rispondi ESCLUSIVAMENTE in {_LANG_LABEL[payload.language]}. "
         f"{_TONE_INSTRUCTION[payload.tone]} "
         "Basa la risposta in modo fedele sui dati della scheda ufficiale del curatore qui sotto. "
@@ -201,11 +227,12 @@ def create_artwork(
             cur = conn.execute(
                 """
                 INSERT INTO artworks (
-                    code, title, artist, period, floor, floor_label, room, room_order,
+                    museum_id, code, title, artist, period, floor, floor_label, room, room_order,
                     map_x, map_y, status, status_note, summary, description, image_url, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
+                    payload.museum_id.lower(),
                     payload.code,
                     payload.title,
                     payload.artist,
@@ -272,6 +299,31 @@ def update_artwork(
             row = conn.execute("SELECT * FROM artworks WHERE id = ?", (artwork_id,)).fetchone()
     except sqlite3.IntegrityError:
         raise HTTPException(status_code=409, detail="Codice inventario opera già esistente.")
+    return ArtworkOut(**dict(row))
+
+
+@router.patch("/api/curator/artworks/{artwork_id}/availability", response_model=ArtworkOut)
+def update_artwork_availability(
+    artwork_id: int,
+    payload: ArtworkAvailabilityRequest,
+    _: AuthenticatedCurator = Depends(get_current_curator),
+):
+    with get_db() as conn:
+        row = conn.execute(
+            """
+            UPDATE artworks SET status = ?, status_note = ?, updated_at = ?
+            WHERE id = ?
+            RETURNING *
+            """,
+            (
+                payload.status,
+                "" if payload.status == "exhibited" else payload.status_note,
+                utc_now_iso(),
+                artwork_id,
+            ),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Opera non trovata.")
     return ArtworkOut(**dict(row))
 
 

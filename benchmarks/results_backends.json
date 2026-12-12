@@ -1,0 +1,23 @@
+{
+  "backends": [
+    {
+      "backend": "FastAPI Self-Hosted",
+      "runs": 20,
+      "errors": 0,
+      "p50_ms": 0.9,
+      "p95_ms": 1.6,
+      "p99_ms": 3.1,
+      "mean_ms": 1.1
+    },
+    {
+      "backend": "Supabase BaaS",
+      "runs": 20,
+      "errors": 0,
+      "p50_ms": 109.4,
+      "p95_ms": 200.3,
+      "p99_ms": 465.8,
+      "mean_ms": 134.7
+    }
+  ],
+  "llms": []
+}

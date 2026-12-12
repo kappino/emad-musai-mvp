@@ -14,7 +14,7 @@ SESSION_TTL_DAYS = int(os.getenv("SESSION_TTL_DAYS", "7"))
 
 # Multi-LLM dynamic configuration
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq").strip().lower()
-LLM_MODEL = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile").strip()
+LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-20b").strip()
 LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()

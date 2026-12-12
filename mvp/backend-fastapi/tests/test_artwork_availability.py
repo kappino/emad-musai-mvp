@@ -1,0 +1,153 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import httpx
+
+from app import database
+from app.main import app
+
+
+class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        data_dir = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(
+            patch.multiple(
+                database,
+                DATA_DIR=data_dir,
+                DB_PATH=data_dir / "musai.db",
+                CURATOR_DEMO_EMAIL="curator@example.org",
+                CURATOR_DEMO_PASSWORD="demo-password",
+            )
+        )
+        await self.enterAsyncContext(app.router.lifespan_context(app))
+        self.client = await self.enterAsyncContext(
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app),
+                base_url="http://test",
+            )
+        )
+        login = await self.client.post(
+            "/api/auth/login",
+            json={"email": "curator@example.org", "password": "demo-password"},
+        )
+        self.assertEqual(login.status_code, 200)
+        self.curator = {"Authorization": f"Bearer {login.json()['token']}"}
+
+    async def catalog(self, museum_id):
+        response = await self.client.get("/api/artworks", params={"museum_id": museum_id})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["Cache-Control"], "private, no-cache")
+        return {art["id"]: art for art in response.json()}
+
+    async def test_creation_and_availability_stay_in_the_selected_museum(self):
+        uffizi = await self.catalog("uffizi")
+        seed = next(iter(uffizi.values()))
+        response = await self.client.post(
+            "/api/curator/artworks",
+            headers=self.curator,
+            json={**seed, "code": "UFF-TEST-01"},
+        )
+        self.assertEqual(response.status_code, 201)
+        created = response.json()
+        artwork_id = created["id"]
+        self.assertEqual(created["museum_id"], "uffizi")
+        self.assertNotIn(artwork_id, await self.catalog("mann"))
+
+        path = f"/api/curator/artworks/{artwork_id}/availability"
+        loan = {"status": "on_loan", "status_note": "Prestito per una mostra."}
+        anonymous = await self.client.patch(path, json=loan)
+        self.assertEqual(anonymous.status_code, 401)
+
+        update = await self.client.patch(path, json=loan, headers=self.curator)
+        self.assertEqual(update.status_code, 200)
+        published = (await self.catalog("uffizi"))[artwork_id]
+        self.assertEqual(published["status"], "on_loan")
+        self.assertEqual(published["status_note"], loan["status_note"])
+        for field in ("museum_id", "title", "room", "floor", "map_x", "map_y", "description"):
+            self.assertEqual(published[field], created[field])
+
+        route = await self.client.post("/api/route", json={"artwork_ids": [artwork_id]})
+        self.assertEqual(route.status_code, 200)
+        self.assertFalse(route.json()["stops"][0]["available"])
+
+        restored = await self.client.patch(
+            path,
+            json={**loan, "status": "exhibited"},
+            headers=self.curator,
+        )
+        self.assertEqual(restored.status_code, 200)
+        self.assertEqual(restored.json()["status_note"], "")
+
+    async def test_unmapped_artworks_are_not_route_stops(self):
+        seed = next(iter((await self.catalog("mann")).values()))
+        created = await self.client.post(
+            "/api/curator/artworks",
+            headers=self.curator,
+            json={**seed, "code": "MANN-UNMAPPED-TEST", "map_x": 0.5, "map_y": 0.5},
+        )
+        self.assertEqual(created.status_code, 201)
+        route = await self.client.post(
+            "/api/route",
+            json={"artwork_ids": [created.json()["id"]]},
+        )
+        self.assertEqual(route.status_code, 200)
+        stop = route.json()["stops"][0]
+        self.assertFalse(stop["available"])
+        self.assertEqual(stop["warning"], "Posizione in planimetria da verificare.")
+
+    async def test_mapped_open_data_artwork_is_a_focus_stop(self):
+        seed = next(iter((await self.catalog("mann")).values()))
+        created = await self.client.post(
+            "/api/curator/artworks",
+            headers=self.curator,
+            json={**seed, "code": "MANN-OPEN-DATA-TEST", "room": "Sala 12 (Open Data)"},
+        )
+        self.assertEqual(created.status_code, 201)
+        route = await self.client.post(
+            "/api/route", json={"artwork_ids": [created.json()["id"]]}
+        )
+        self.assertEqual(route.status_code, 200)
+        stop = route.json()["stops"][0]
+        self.assertTrue(stop["available"])
+        self.assertEqual(stop["step"], 1)
+        self.assertEqual(stop["warning"], "")
+
+    async def test_unchanged_catalog_returns_304_until_a_curator_updates_it(self):
+        initial = await self.client.get("/api/artworks", params={"museum_id": "mann"})
+        self.assertEqual(initial.status_code, 200)
+        etag = initial.headers["ETag"]
+        artwork_id = initial.json()[0]["id"]
+
+        unchanged = await self.client.get(
+            "/api/artworks",
+            params={"museum_id": "mann"},
+            headers={"If-None-Match": f'"old", W/{etag}'},
+        )
+        self.assertEqual(unchanged.status_code, 304)
+        self.assertEqual(unchanged.content, b"")
+        self.assertEqual(unchanged.headers["ETag"], etag)
+
+        uffizi = await self.client.get(
+            "/api/artworks",
+            params={"museum_id": "uffizi"},
+            headers={"If-None-Match": etag},
+        )
+        self.assertEqual(uffizi.status_code, 200)
+        self.assertNotEqual(uffizi.headers["ETag"], etag)
+
+        updated = await self.client.patch(
+            f"/api/curator/artworks/{artwork_id}/availability",
+            headers=self.curator,
+            json={"status": "restoration"},
+        )
+        self.assertEqual(updated.status_code, 200)
+        fresh = await self.client.get(
+            "/api/artworks",
+            params={"museum_id": "mann"},
+            headers={"If-None-Match": etag},
+        )
+        self.assertEqual(fresh.status_code, 200)
+        self.assertNotEqual(fresh.headers["ETag"], etag)
+        self.assertEqual(fresh.json()[0]["status"], "restoration")

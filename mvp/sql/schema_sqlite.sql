@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 CREATE TABLE IF NOT EXISTS artworks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    museum_id TEXT NOT NULL DEFAULT 'mann',
     code TEXT NOT NULL UNIQUE,
     title TEXT NOT NULL,
     artist TEXT NOT NULL,
@@ -60,5 +61,16 @@ CREATE TABLE IF NOT EXISTS llm_metrics (
     latency_ms INTEGER NOT NULL,
     prompt_tokens INTEGER NOT NULL DEFAULT 0,
     completion_tokens INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS curated_tours (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    museum_id TEXT NOT NULL DEFAULT 'mann',
+    title TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'Collezione', -- Collezione | Piano | Tema
+    description TEXT NOT NULL DEFAULT '',
+    estimated_minutes INTEGER NOT NULL DEFAULT 25,
+    artwork_ids_json TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL
 );

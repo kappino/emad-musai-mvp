@@ -14,7 +14,11 @@ class RepositoryException implements Exception {
 abstract class MuseumRepository {
   String get backendLabel;
 
-  Future<List<Artwork>> getArtworks({int? floor, String? query});
+  Future<List<Artwork>> getArtworks({
+    String museumId = 'mann',
+    int? floor,
+    String? query,
+  });
 
   Future<FocusRoute> buildRoute(List<int> artworkIds);
 
@@ -32,6 +36,12 @@ abstract class MuseumRepository {
 
   Future<Artwork> saveArtwork(Artwork artwork, {bool isNew = false});
 
+  Future<Artwork> updateArtworkStatus(
+    int artworkId, {
+    required String status,
+    required String note,
+  });
+
   Future<CuratorDraft> generateCuratorDraft({
     required String title,
     required String artist,
@@ -42,4 +52,25 @@ abstract class MuseumRepository {
   Future<List<ArtworkDoubts>> getCuratorDoubts();
 
   Future<String> synthesizeDoubts(int artworkId);
+
+  // --- Percorsi curati stackabili ---
+  Future<List<CuratedTour>> getTours({String museumId = 'mann'});
+
+  Future<CuratedTour> createTour({
+    String museumId = 'mann',
+    required String title,
+    required String category,
+    required String description,
+    required int estimatedMinutes,
+    required List<int> artworkIds,
+  });
+
+  Future<void> deleteTour(int tourId);
+
+  // --- Assistente conversazionale globale in-app ---
+  Future<AssistantReply> chatAssistant({
+    required String museumId,
+    required String message,
+    String language = 'it',
+  });
 }

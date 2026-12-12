@@ -13,6 +13,7 @@ class FastApiMuseumRepository implements MuseumRepository {
   static const _tokenKey = 'musai_fastapi_token';
 
   final http.Client _client = http.Client();
+  final Map<String, ({String etag, List<Artwork> artworks})> _catalogCache = {};
   String? _token;
 
   @override
@@ -23,6 +24,14 @@ class FastApiMuseumRepository implements MuseumRepository {
     String path, {
     Map<String, String>? query,
     Object? body,
+  }) async => _decode(await _send(method, path, query: query, body: body));
+
+  Future<http.Response> _send(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Object? body,
+    String? etag,
   }) async {
     var uri = Uri.parse('${AppConfig.apiBaseUrl}$path');
     if (query != null && query.isNotEmpty) {
@@ -31,6 +40,7 @@ class FastApiMuseumRepository implements MuseumRepository {
 
     final req = http.Request(method, uri);
     req.headers['Accept'] = 'application/json';
+    if (etag != null) req.headers['If-None-Match'] = etag;
     if (_token != null) {
       req.headers['Authorization'] = 'Bearer $_token';
     }
@@ -39,10 +49,10 @@ class FastApiMuseumRepository implements MuseumRepository {
       req.body = jsonEncode(body);
     }
 
-    http.Response res;
     try {
       final streamed = await _client.send(req).timeout(AppConfig.timeout);
-      res = await http.Response.fromStream(streamed).timeout(AppConfig.timeout);
+      return await http.Response.fromStream(streamed)
+          .timeout(AppConfig.timeout);
     } on TimeoutException {
       throw const RepositoryException('Timeout connessione al server FastAPI.');
     } on SocketException {
@@ -54,7 +64,9 @@ class FastApiMuseumRepository implements MuseumRepository {
         'Errore di rete verso il server FastAPI.',
       );
     }
+  }
 
+  dynamic _decode(http.Response res) {
     if (res.statusCode == 204 || res.bodyBytes.isEmpty) {
       return null;
     }
@@ -73,14 +85,37 @@ class FastApiMuseumRepository implements MuseumRepository {
   }
 
   @override
-  Future<List<Artwork>> getArtworks({int? floor, String? query}) async {
-    final q = <String, String>{};
+  Future<List<Artwork>> getArtworks({
+    String museumId = 'mann',
+    int? floor,
+    String? query,
+  }) async {
+    museumId = museumId.trim().toLowerCase();
+    final q = <String, String>{'museum_id': museumId};
     if (floor != null) q['floor'] = '$floor';
     if (query != null && query.trim().isNotEmpty) q['q'] = query.trim();
-    final data = await _request('GET', '/api/artworks', query: q) as List;
-    return data
-        .map((e) => Artwork.fromJson((e as Map).cast<String, dynamic>()))
-        .toList();
+    final fullCatalog = q.length == 1;
+    final cached = fullCatalog ? _catalogCache[museumId] : null;
+    final res = await _send(
+      'GET',
+      '/api/artworks',
+      query: q,
+      etag: cached?.etag,
+    );
+    if (res.statusCode == 304 && cached != null) return cached.artworks;
+    final data = _decode(res) as List;
+    final artworks = List<Artwork>.unmodifiable(
+      data.map((e) => Artwork.fromJson((e as Map).cast<String, dynamic>())),
+    );
+    if (fullCatalog) {
+      final etag = res.headers['etag'];
+      if (etag == null) {
+        _catalogCache.remove(museumId);
+      } else {
+        _catalogCache[museumId] = (etag: etag, artworks: artworks);
+      }
+    }
+    return artworks;
   }
 
   @override
@@ -159,7 +194,10 @@ class FastApiMuseumRepository implements MuseumRepository {
                 ? await _request(
                     'POST',
                     '/api/curator/artworks',
-                    body: artwork.toUpsertJson(),
+                    body: {
+                      ...artwork.toUpsertJson(),
+                      'museum_id': artwork.museumId,
+                    },
                   )
                 : await _request(
                     'PUT',
@@ -167,6 +205,20 @@ class FastApiMuseumRepository implements MuseumRepository {
                     body: artwork.toUpsertJson(),
                   ))
             as Map<String, dynamic>;
+    return Artwork.fromJson(data);
+  }
+
+  @override
+  Future<Artwork> updateArtworkStatus(
+    int artworkId, {
+    required String status,
+    required String note,
+  }) async {
+    final data = await _request(
+      'PATCH',
+      '/api/curator/artworks/$artworkId/availability',
+      body: {'status': status, 'status_note': note},
+    ) as Map<String, dynamic>;
     return Artwork.fromJson(data);
   }
 
@@ -205,5 +257,71 @@ class FastApiMuseumRepository implements MuseumRepository {
       '/api/curator/artworks/$artworkId/doubts-summary',
     ) as Map<String, dynamic>;
     return data['synthesis'] as String;
+  }
+
+  @override
+  Future<List<CuratedTour>> getTours({String museumId = 'mann'}) async {
+    final data = await _request(
+      'GET',
+      '/api/tours',
+      query: {'museum_id': museumId},
+    ) as List;
+    return data
+        .map((e) => CuratedTour.fromJson((e as Map).cast<String, dynamic>()))
+        .toList();
+  }
+
+  @override
+  Future<CuratedTour> createTour({
+    String museumId = 'mann',
+    required String title,
+    required String category,
+    required String description,
+    required int estimatedMinutes,
+    required List<int> artworkIds,
+  }) async {
+    final data = await _request(
+      'POST',
+      '/api/tours',
+      body: {
+        'museum_id': museumId,
+        'title': title,
+        'category': category,
+        'description': description,
+        'estimated_minutes': estimatedMinutes,
+        'artwork_ids': artworkIds,
+      },
+    ) as Map<String, dynamic>;
+    return CuratedTour.fromJson(data);
+  }
+
+  @override
+  Future<void> deleteTour(int tourId) async {
+    await _request('DELETE', '/api/tours/$tourId');
+  }
+
+  @override
+  Future<AssistantReply> chatAssistant({
+    required String museumId,
+    required String message,
+    String language = 'it',
+  }) async {
+    final data = await _request(
+      'POST',
+      '/api/assistant/chat',
+      body: {'museum_id': museumId, 'message': message, 'language': language},
+    ) as Map<String, dynamic>;
+    final refs = ((data['suggested_artworks'] as List?) ?? const [])
+        .map(
+          (e) =>
+              AssistantArtworkRef.fromJson((e as Map).cast<String, dynamic>()),
+        )
+        .toList();
+    return AssistantReply(
+      userMessage: message,
+      reply: (data['reply'] ?? '') as String,
+      suggestedArtworks: refs,
+      latencyMs: (data['latency_ms'] as num?)?.toInt() ?? 0,
+    );
   }
 }

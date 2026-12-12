@@ -8,7 +8,7 @@ Progetto MVP per il corso **Enterprise Mobile Application Development (EMAD)**, 
 ## Panoramica del Prodotto
 **MusAI** risolve in un unico ecosistema "Zero Hardware" i tre problemi del contesto museale:
 1. **Curatore — AI Copilot Catalogo:** da appunti grezzi genera riassunto breve e scheda completa via LLM; gestisce **Sala** e **Stato live** (*Esposta / In prestito / In restauro*).
-2. **Visitatore — Opere Focus, Mappa & Guida AI Adattiva:** seleziona le opere che non vuole perdersi, riceve un **percorso ordinato per piano e sala** con mappa schematica del MANN (e alert immediati per opere in prestito/restauro), e dialoga con una guida AI multilingua (`IT/EN/ES/FR`) e adattiva (`Standard / Bambini / Esperto`) ancorata alla scheda ufficiale.
+2. **Visitatore — Opere Focus, Mappa & Guida AI Adattiva:** seleziona le opere che non vuole perdersi e riceve un **percorso ordinato per piano e sala**. Quando una tappa diventa indisponibile, può sostituirla con un’opera esposta sullo stesso piano. La guida AI risponde in `IT/EN/ES/FR`, con registro `Standard / Bambini / Esperto`, usando la scheda dell’opera.
 3. **Feedback Loop — Dashboard Dubbi:** ogni domanda dei visitatori viene registrata per opera e sintetizzata con l'AI per i curatori.
 
 ---
@@ -59,8 +59,8 @@ task4/
   flutter pub get
   flutter run --dart-define=BACKEND=fastapi --dart-define=API_BASE_URL=http://127.0.0.1:8001
   ```
-- **Con Supabase + Groq:**
-  Esegui `mvp/sql/supabase_setup.sql` + `seed_mann.sql` nello SQL Editor di Supabase, poi:
+- **Con Supabase + Groq (variante sperimentale per il MANN):**
+  Esegui `mvp/sql/supabase_setup.sql` e `mvp/sql/seed_mann_postgres.sql` nello SQL Editor di Supabase, poi:
   ```bash
   flutter run \
     --dart-define=BACKEND=supabase \
@@ -68,3 +68,36 @@ task4/
     --dart-define=SUPABASE_ANON_KEY=<ANON_KEY> \
     --dart-define=GROQ_API_KEY=<GROQ_KEY>
   ```
+
+## Demo in aula · Il percorso cambia durante la visita
+
+> **«Sono qui per vedere l’Ercole Farnese. Se oggi non è in sala, come continuo la visita?»**
+
+Mostra la mappa del visitatore e il pannello del curatore in due sessioni del browser. La demo usa FastAPI, il catalogo dimostrativo del MANN e una simulazione di cambio stato.
+
+[Anteprima della mappa dopo il cambio di stato](screenshots/percorso-adattivo.png)
+
+1. **Visitatore.** Cerca *Ercole Farnese* e aggiungilo al percorso. Apri **Mappa** e lascia la pagina visibile.
+2. **Curatore.** In un’altra finestra, apri **Curatore → Opere**. Dal menu dell’Ercole Farnese scegli **Segna In restauro**.
+3. **Visitatore.** Attendi l’aggiornamento della mappa attiva, che controlla i dati ogni 15 secondi, oppure premi **Aggiorna disponibilità**. La mappa mostra il nuovo stato e propone un’opera esposta sullo stesso piano. Premi **Sostituisci tappa** per aggiornare il percorso e vedere il nuovo pin.
+4. **Ripeti.** Prima della prossima demo, rimetti l’Ercole Farnese su **Esposta** e ricrea il percorso del visitatore.
+
+### Avvio della demo web
+
+Da `task4`, genera l’app web per servirla insieme all’API. Il database temporaneo viene inizializzato con i dati inclusi nel progetto.
+
+```bash
+(cd mvp/frontend-flutter && flutter build web --base-href /app/ --dart-define=API_BASE_URL=)
+cd mvp/backend-fastapi
+musai_demo_data="$(mktemp -d)"
+DATA_DIR="$musai_demo_data" DB_PATH="$musai_demo_data/musai.db" \
+  .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+Apri `http://127.0.0.1:8001/app/?tab=map` per il visitatore e `http://127.0.0.1:8001/app/?tab=curator` in un profilo separato per il curatore. Se hai configurato credenziali personalizzate in `.env`, usa quelle. Il cambio di percorso funziona anche senza una chiave LLM.
+
+Per il pitch, puoi dire che la mappa controlla la disponibilità ogni 15 secondi e che FastAPI risponde con `304 Not Modified` e senza corpo quando il catalogo è invariato. Se il numero di visitatori cresce, il server può inviare con SSE il solo evento di cambio stato e ridurre anche il numero di richieste.
+
+### Primo pilota proposto
+
+Con un museo partner, mappa a mano un piano e coinvolgi un curatore nella gestione degli aggiornamenti. Durante il test, misura quanto impiega il visitatore a trovare una tappa valida, quante persone accettano l’alternativa e quali indicazioni chiedono ancora al personale. Per il curatore, misura il tempo fra il cambio di disponibilità e la sua comparsa sulla mappa. I dati servono per decidere se estendere il prodotto agli altri piani.

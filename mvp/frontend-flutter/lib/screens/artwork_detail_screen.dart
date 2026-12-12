@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/artwork.dart';
+import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
+import '../widgets/artwork_photo.dart';
 import '../widgets/status_badge.dart';
+import 'tour_player_screen.dart';
 
 class ArtworkDetailScreen extends StatefulWidget {
   final Artwork artwork;
@@ -15,12 +18,79 @@ class ArtworkDetailScreen extends StatefulWidget {
 }
 
 class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
-  final _questionCtrl = TextEditingController();
+  final TextEditingController _questionCtrl = TextEditingController();
   final List<GuideAnswer> _messages = [];
   String _language = 'it';
   String _tone = 'standard';
   bool _asking = false;
-  String? _error;
+
+  static const _languages = [
+    ('it', 'Italiano'),
+    ('en', 'English'),
+    ('es', 'Español'),
+    ('fr', 'Français'),
+  ];
+
+  static const _tones = [
+    ('standard', 'Divulgativo'),
+    ('kids', 'Semplice / Bambini'),
+    ('expert', 'Approfondito'),
+  ];
+
+  void _openStyleSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModal) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Lingua e stile della guida',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final (code, label) in _languages)
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _language == code,
+                      onSelected: (_) {
+                        setState(() => _language = code);
+                        setModal(() {});
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final (code, label) in _tones)
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _tone == code,
+                      onSelected: (_) {
+                        setState(() => _tone = code);
+                        setModal(() {});
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -28,14 +98,11 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
     super.dispose();
   }
 
-  Future<void> _ask([String? preset]) async {
+  Future<void> _sendQuestion([String? preset]) async {
     final q = (preset ?? _questionCtrl.text).trim();
-    if (q.isEmpty || _asking) return;
-    _questionCtrl.clear();
-    setState(() {
-      _asking = true;
-      _error = null;
-    });
+    if (q.length < 3 || _asking) return;
+    setState(() => _asking = true);
+    if (preset == null) _questionCtrl.clear();
     try {
       final repo = context.read<MuseumRepository>();
       final ans = await repo.askGuide(
@@ -51,208 +118,323 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _error = e.toString();
-        _asking = false;
-      });
+      setState(() => _asking = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Errore risposta: $e')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final art = widget.artwork;
+    final plan = context.watch<VisitPlanProvider>();
+    final art =
+        plan.allArtworks.where((a) => a.id == widget.artwork.id).firstOrNull ??
+        widget.artwork;
+    final inFocus = plan.isInFocus(art.id);
+
     return Scaffold(
-      appBar: AppBar(title: Text(art.title)),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (art.imageUrl.isNotEmpty)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.network(
-                      art.imageUrl,
-                      height: 210,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  ),
-                const SizedBox(height: 14),
-                Text(
-                  art.title,
-                  style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                Text('${art.artist} · ${art.period}'),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    StatusBadge(artwork: art),
-                    Chip(
-                      avatar: const Icon(Icons.place, size: 15),
-                      label: Text('${art.floorLabel} · ${art.room}'),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ],
-                ),
-                if (art.statusNote.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      art.statusNote,
-                      style: const TextStyle(color: Color(0xFF92400E)),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Text(
-                  art.description,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const Divider(height: 28),
-                Text(
-                  'Chiedi alla Guida AI MusAI',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    for (final entry in const {
-                      'standard': 'Standard',
-                      'kids': 'Bambini',
-                      'expert': 'Esperto',
-                    }.entries)
-                      ChoiceChip(
-                        label: Text(entry.value),
-                        selected: _tone == entry.key,
-                        onSelected: (_) => setState(() => _tone = entry.key),
-                      ),
-                    DropdownButton<String>(
-                      value: _language,
-                      underline: const SizedBox.shrink(),
-                      items: const [
-                        DropdownMenuItem(value: 'it', child: Text('🇮🇹 IT')),
-                        DropdownMenuItem(value: 'en', child: Text('🇬🇧 EN')),
-                        DropdownMenuItem(value: 'es', child: Text('🇪🇸 ES')),
-                        DropdownMenuItem(value: 'fr', child: Text('🇫🇷 FR')),
-                      ],
-                      onChanged: (v) {
-                        if (v != null) setState(() => _language = v);
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    ActionChip(
-                      label: const Text('Qual è il dettaglio nascosto?'),
-                      onPressed: () => _ask(
-                        'Qual è il dettaglio più curioso di questa opera?',
-                      ),
-                    ),
-                    ActionChip(
-                      label: const Text('Spiegamela in 30 secondi'),
-                      onPressed: () => _ask(
-                        'Spiegami questa opera in modo semplice in 30 secondi.',
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(
-                      _error!,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  ),
-                for (final msg in _messages) ...[
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 6, left: 40),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(msg.question),
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 12, right: 24),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF3F4F6),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(msg.answer),
-                          const SizedBox(height: 6),
-                          Text(
-                            '${msg.llmProvider}/${msg.llmModel} · ${msg.latencyMs} ms',
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: Colors.grey.shade600),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                if (_asking)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-              ],
+      appBar: AppBar(
+        title: Text(art.title, overflow: TextOverflow.ellipsis),
+        actions: [
+          TextButton(
+            onPressed: () => plan.toggleFocus(art.id),
+            child: Text(
+              inFocus ? 'Nel percorso ✓' : '+ Percorso',
+              style: TextStyle(
+                color: inFocus
+                    ? const Color(0xFF1F5C4E)
+                    : const Color(0xFF8C2D19),
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: Hero(
+                tag: 'artwork_${art.code}',
+                child: ArtworkPhoto(artwork: art),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          Row(
+            children: [
+              StatusBadge(status: art.status, compact: true),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  art.hasMappedLocation
+                      ? '${art.floorLabel} · ${art.room}'
+                      : 'Posizione in planimetria da verificare',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF52524E),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          Text(
+            art.title,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+              color: Color(0xFF141414),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${art.artist} · ${art.period} · ${art.code}',
+            style: const TextStyle(fontSize: 13, color: Color(0xFF6E6E6A)),
+          ),
+
+          if (!art.isExhibited && art.statusNote.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFF59E0B)),
+              ),
+              child: Text(
+                art.statusNote,
+                style: const TextStyle(
+                  color: Color(0xFF78350F),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 12),
+          if (art.hasMappedLocation)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  plan.focusOnMap(art);
+                  Navigator.of(context).pop();
+                },
+                icon: const Icon(Icons.map_outlined, size: 18),
+                label: const Text('Mostra sulla planimetria'),
+              ),
+            ),
+
+          const SizedBox(height: 16),
+          Text(
+            art.description,
+            style: const TextStyle(
+              fontSize: 15,
+              height: 1.55,
+              color: Color(0xFF262624),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+          const Divider(),
+          const SizedBox(height: 14),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Curiosità su quest\'opera',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF141414),
+                ),
+              ),
+              TextButton(
+                onPressed: _openStyleSheet,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  '${_language.toUpperCase()} · ${_tone == 'kids'
+                      ? 'Bambini'
+                      : _tone == 'expert'
+                      ? 'Esperto'
+                      : 'Standard'} ▾',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF52524E),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          for (final hook in curiosityHooksFor(art))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: _asking ? null : () => _sendQuestion(hook),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFE4E4E0)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          hook,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF141414),
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.arrow_forward_ios,
+                        size: 13,
+                        color: Color(0xFF8C2D19),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          if (_messages.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            for (final m in _messages) _MessageCard(answer: m),
+          ],
+
+          if (_asking)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _questionCtrl,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _ask(),
-                      decoration: const InputDecoration(
-                        hintText: 'Fai una domanda su questa opera...',
-                        isDense: true,
-                      ),
-                    ),
+                  SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
-                    onPressed: _asking ? null : () => _ask(),
-                    icon: const Icon(Icons.send),
+                  SizedBox(width: 10),
+                  Text(
+                    'Elaborazione risposta...',
+                    style: TextStyle(fontSize: 13, color: Color(0xFF6E6E6A)),
                   ),
                 ],
               ),
+            ),
+
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _questionCtrl,
+                  decoration: const InputDecoration(
+                    hintText: 'Scrivi una domanda...',
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                  ),
+                  onSubmitted: (_) => _sendQuestion(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                onPressed: _asking ? null : () => _sendQuestion(),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.all(12),
+                  minimumSize: const Size(46, 46),
+                ),
+                child: const Icon(Icons.arrow_upward, size: 20),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MessageCard extends StatelessWidget {
+  final GuideAnswer answer;
+
+  const _MessageCard({required this.answer});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF141414),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                answer.question,
+                style: const TextStyle(color: Colors.white, fontSize: 13.5),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE4E4E0)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  answer.answer,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.48,
+                    color: Color(0xFF141414),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${answer.llmProvider} · ${answer.llmModel} · ${answer.latencyMs} ms',
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: Color(0xFF8C8C87),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

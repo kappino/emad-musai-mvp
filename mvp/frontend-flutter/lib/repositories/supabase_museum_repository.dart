@@ -55,7 +55,12 @@ class SupabaseMuseumRepository implements MuseumRepository {
   }
 
   @override
-  Future<List<Artwork>> getArtworks({int? floor, String? query}) async {
+  Future<List<Artwork>> getArtworks({
+    String museumId = 'mann',
+    int? floor,
+    String? query,
+  }) async {
+    if (museumId != 'mann') return [];
     var req = _sb.from('artworks').select();
     if (floor != null) req = req.eq('floor', floor);
     if (query != null && query.trim().isNotEmpty) {
@@ -77,7 +82,7 @@ class SupabaseMuseumRepository implements MuseumRepository {
     var step = 0;
     var available = 0;
     for (final art in selected) {
-      final ok = art.isExhibited;
+      final ok = art.isExhibited && art.hasMappedLocation;
       if (ok) {
         available++;
         step++;
@@ -89,6 +94,8 @@ class SupabaseMuseumRepository implements MuseumRepository {
           available: ok,
           warning: ok
               ? ''
+              : art.isExhibited
+              ? 'Posizione in planimetria da verificare.'
               : (art.statusNote.isNotEmpty
                     ? art.statusNote
                     : 'Opera non esposta (${art.statusLabel}).'),
@@ -155,6 +162,11 @@ class SupabaseMuseumRepository implements MuseumRepository {
 
   @override
   Future<Artwork> saveArtwork(Artwork artwork, {bool isNew = false}) async {
+    if (artwork.museumId != 'mann') {
+      throw const RepositoryException(
+        'Il catalogo Supabase include solo il MANN.',
+      );
+    }
     final payload = artwork.toUpsertJson();
     final row = isNew
         ? await _sb.from('artworks').insert(payload).select().single()
@@ -164,6 +176,25 @@ class SupabaseMuseumRepository implements MuseumRepository {
               .eq('id', artwork.id)
               .select()
               .single();
+    return Artwork.fromJson(row);
+  }
+
+  @override
+  Future<Artwork> updateArtworkStatus(
+    int artworkId, {
+    required String status,
+    required String note,
+  }) async {
+    final row = await _sb
+        .from('artworks')
+        .update({
+          'status': status,
+          'status_note': status == 'exhibited' ? '' : note,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        })
+        .eq('id', artworkId)
+        .select()
+        .single();
     return Artwork.fromJson(row);
   }
 
@@ -237,5 +268,55 @@ class SupabaseMuseumRepository implements MuseumRepository {
       joined,
     );
     return llm.text;
+  }
+
+  final List<CuratedTour> _localTours = [];
+
+  @override
+  Future<List<CuratedTour>> getTours({String museumId = 'mann'}) async =>
+      List.unmodifiable(_localTours);
+
+  @override
+  Future<CuratedTour> createTour({
+    String museumId = 'mann',
+    required String title,
+    required String category,
+    required String description,
+    required int estimatedMinutes,
+    required List<int> artworkIds,
+  }) async {
+    final tour = CuratedTour(
+      id: DateTime.now().millisecondsSinceEpoch,
+      title: title,
+      category: category,
+      description: description,
+      estimatedMinutes: estimatedMinutes,
+      artworkIds: artworkIds,
+    );
+    _localTours.add(tour);
+    return tour;
+  }
+
+  @override
+  Future<void> deleteTour(int tourId) async {
+    _localTours.removeWhere((t) => t.id == tourId);
+  }
+
+  @override
+  Future<AssistantReply> chatAssistant({
+    required String museumId,
+    required String message,
+    String language = 'it',
+  }) async {
+    final llm = await _callGroq(
+      'Sei l\'assistente del museo ($museumId). Rispondi in modo breve e pratico in $language.',
+      message,
+    );
+    return AssistantReply(
+      userMessage: message,
+      reply: llm.text,
+      suggestedArtworks: const [],
+      latencyMs: llm.latencyMs,
+    );
   }
 }

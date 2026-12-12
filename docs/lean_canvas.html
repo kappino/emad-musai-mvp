@@ -62,8 +62,8 @@
       border: 1.5px solid #0f766e;
       background: #f0fdfa;
     }
-    .box-tall { height: 128mm; }
-    .box-half { height: 62.8mm; }
+    .box-tall { height: 131mm; }
+    .box-half { height: 64.3mm; }
     .box-bottom { height: 39mm; }
     .box-title {
       font-size: 7.4pt;
@@ -83,7 +83,7 @@
       padding-left: 3.4mm;
     }
     li {
-      margin-bottom: 1.1mm;
+      margin-bottom: 0.85mm;
     }
     .lead {
       font-weight: 700;
@@ -100,7 +100,7 @@
 </head>
 <body>
   <div class="header">
-    <h1>LEAN CANVAS — MusAI (Guida Museale AI · Pilota MANN Napoli)</h1>
+    <h1>LEAN CANVAS — MusAI · Pilota MANN Napoli &amp; Uffizi Firenze</h1>
     <div class="meta">Crescenzo Esposito · EMAD a.a. 2026-2027</div>
   </div>
 
@@ -119,9 +119,9 @@
         <div class="box-title">Alternative Esistenti</div>
         <ul class="small">
           <li>Cartellini cartacei, audioguide fisiche (6–8€), guide umane</li>
-          <li>Directory statiche (Bloomberg Connects, izi.TRAVEL)</li>
-          <li>Visual ID statico (Smartify), app enterprise costose (Cuseum)</li>
-          <li>Chat AI solo B2C (Ask Mona, Amuseapp)</li>
+          <li>Directory statiche (Bloomberg Connects, izi.TRAVEL, Smartify)</li>
+          <li>AI-native B2B chiuse (<strong>musa.guide</strong> da 1.200€/anno, Ask Mona)</li>
+          <li>App enterprise ad alto setup (Cuseum, Google Arts &amp; Culture)</li>
         </ul>
       </div>
     </div>
@@ -132,9 +132,9 @@
         <div>
           <div class="box-title">Soluzione</div>
           <ul>
-            <li><strong>AI Copilot Curatore:</strong> genera/aggiorna schede e riassunti da appunti + stato live (<em>Esposta / In prestito</em>) e sala.</li>
-            <li><strong>Percorso &amp; Mappa Opere Focus:</strong> percorso su misura per piano/sala senza beacon né QR obbligatori.</li>
-            <li><strong>Guida AI Multilingua &amp; Adattiva:</strong> Q&amp;A ancorato alla scheda (<em>Standard / Bambini / Esperto</em>).</li>
+            <li><strong>AI Copilot Curatore &amp; Percorsi:</strong> bozze schede da appunti, stato live (<em>Esposta / Prestito / Restauro</em>) e percorsi tematici stackabili.</li>
+            <li><strong>Planimetria &amp; Tour Circolari a Tempo:</strong> giro su misura (30m/1h/2h/Tutto) sulle mappe ufficiali senza beacon né QR obbligatori.</li>
+            <li><strong>Assistente &amp; Audioguida AI (TTS):</strong> Q&amp;A multilingua ancorato alle schede (<em>Standard / Bambini / Esperto</em>) + bolla concierge in-app.</li>
             <li><strong>Dashboard Dubbi:</strong> aggrega e sintetizza con AI le domande reali emerse in sala.</li>
           </ul>
         </div>
@@ -173,8 +173,8 @@
         <div>
           <div class="box-title">Vantaggio Sleale</div>
           <ul>
-            <li><strong>Data Flywheel proprietario:</strong> ogni domanda dei visitatori migliora le schede ufficiali del museo creando un dataset vivo non replicabile da guide generiche.</li>
-            <li><strong>Zero lock-in hardware:</strong> attivazione in 1 giorno importando Open Data MiC/ICCD (zero beacon/dispositivi fisici).</li>
+            <li><strong>Data Flywheel proprietario:</strong> ogni domanda dei visitatori migliora le schede ufficiali del museo creando un dataset vivo non replicabile.</li>
+            <li><strong>Onboarding Open Data (3 sec) + Opzione On-Premise GDPR:</strong> import SPARQL Wikidata/MiC (MANN + Uffizi già attivi) e supporto LLM locale (0€ API, sovranità dati PA) vs competitor SaaS chiusi.</li>
           </ul>
         </div>
       </div>
@@ -183,7 +183,7 @@
           <div class="box-title">Canali</div>
           <ul>
             <li><strong>B2B:</strong> Direzioni regionali musei, reti civiche (ANCI/Comuni, ICOM Italia), bandi PNRR cultura, piloti territoriali.</li>
-            <li><strong>B2C (in sala):</strong> QR/locandina in biglietteria e sul ticket d'ingresso, sito web del museo, app store.</li>
+            <li><strong>B2C (zero-download BYOD):</strong> Web PWA istantanea da QR in biglietteria/ticket (stile musa.guide) + app mobile Flutter.</li>
           </ul>
         </div>
       </div>
@@ -202,7 +202,7 @@
         <div class="box-title">Early Adopter</div>
         <ul class="small">
           <li>Piccoli e medi musei civici italiani (&gt;2.100 istituti su 4.677 totali, ISTAT 2025) senza budget per app enterprise.</li>
-          <li>Poli ad alta affluenza in Campania: pilota dimostrativo sul <strong>MANN di Napoli</strong> su Open Data reali.</li>
+          <li>Pilota multi-museo già operativo su Open Data reali: <strong>MANN Napoli</strong> (123 opere) e <strong>Galleria degli Uffizi</strong> (50 opere).</li>
         </ul>
       </div>
     </div>
@@ -226,8 +226,8 @@
       <div>
         <div class="box-title">Flussi di Ricavo</div>
         <ul>
-          <li><strong>SaaS B2B ai musei (abbonamento mensile):</strong> Small <strong>79€/mese</strong> (&le;100 opere), Medium <strong>199€/mese</strong>, Large <strong>499€/mese</strong> (include Copilot Curatori, Dashboard Dubbi e Guida AI inclusa nel biglietto).</li>
-          <li><strong>Opzione Zero-Cost per piccoli musei:</strong> micro-pass visitatore <strong>2,99€/visita</strong> (vs 6–8€ audioguida fisica) con revenue-share 70/30 col museo.</li>
+          <li><strong>SaaS B2B ai musei (benchmark musa.guide 1.200€/anno):</strong> Small <strong>79€/mese</strong> (950€/anno, &le;100 opere), Medium <strong>199€/mese</strong>, Large/On-Premise <strong>499€/mese</strong> (include Copilot, Dashboard Dubbi, PWA zero-download).</li>
+          <li><strong>Opzione Zero-Setup / Revenue Share:</strong> micro-pass visitatore <strong>2,99€/visita</strong> (vs 6–8€ audioguida hardware) con ripartizione 70/30 col museo.</li>
         </ul>
       </div>
     </div>

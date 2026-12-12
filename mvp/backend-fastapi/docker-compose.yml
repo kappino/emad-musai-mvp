@@ -11,6 +11,7 @@ services:
       - .env
     volumes:
       - musai_data:/app/data
+      - ./web:/app/web:ro
 
 volumes:
   musai_data:

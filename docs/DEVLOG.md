@@ -90,3 +90,54 @@
 
 ## 6. Diario Cronologico
 - **2026-12-09:** Analisi traccia Task 4, studio `L11 - Preparazione di un Pitch.pdf`, analisi concorrenti e dati ISTAT/MiC, intervista Customer Discovery (`aleianny`), scelta museo pilota (**MANN Napoli**), definizione architettura Dual-Backend + Multi-LLM e stesura dell'`implementation_plan.md`.
+- **2026-12-09 (Benchmark #1 — FastAPI + Groq live):**
+  - Scoperto via `GET /openai/v1/models` che Groq ha deprecato `llama-3.3-70b-versatile` e `llama-3.1-8b-instant`; aggiornato default a `openai/gpt-oss-20b`.
+  - **FastAPI Self-Hosted** (`GET /api/artworks`, 20 run, `results_groq.json`): `p50 = 0.9 ms`, `p95 = 2.8 ms`, `p99 = 12.7 ms`, `errors = 0`.
+  - **Multi-LLM su Groq** (6 prompt MANN fissi, `P1`–`P6`):
+    - `openai/gpt-oss-20b`: `p50 = 615.8 ms`, `p95 = 834.4 ms` — velocissimo, ok stato prestito (`P5`), ma lieve allucinazione fuori dominio (`STIBM` invece di ANM su `P6`).
+    - `openai/gpt-oss-120b`: `p50 = 857.6 ms`, `p95 = 958.8 ms` — 0 allucinazioni su tutti e 6 i prompt, rigoroso sul grounding.
+    - `qwen/qwen3.8-27b`: `p50 = 875.7 ms`, `p95 = 1939.4 ms` — miglior italiano narrativo (specie tono `kids` e tono guida museale su `P6`).
+- **2026-12-09 (Benchmark #2 — Local LLM `Qwen3.6-35B-A3B` via `llama-server` su RTX 5070 Ti Laptop 12 GB + RAM):**
+  - Avviato con `--fit on -c 4096 --reasoning off` (file `results_local_qwen.json`, 6 prompt MANN fissi):
+    - `local/qwen3.6-35b-a3b`: `p50 = 3715.3 ms`, `p95 = 4942.4 ms`, `mean = 3719.6 ms`, `errors = 0`.
+    - **Qualità:** 0 allucinazioni su tutti e 6 i prompt; miglior rifiuto fuori-dominio (`P6` in `1948 ms`) e tono `kids` naturale (*"Ciao piccolo esploratore! 🐕"*).
+    - **Trade-off Cloud vs Locale:** Groq è ~4,2×–6× più veloce (`616–876 ms` vs `3715 ms`), ma il modello locale ha costo marginale `€ 0`, 100% sovranità dei dati (GDPR PA/musei) e zero dipendenza da API terze.
+  - Creato anche `mvp/sql/seed_mann_postgres.sql` (con `on conflict (code) do nothing`) pronto per Supabase SQL Editor.
+- **2026-12-09 (Benchmark #3 — Dual-Backend: FastAPI Self-Hosted vs Supabase BaaS):**
+  - Scoperta operativa reale su Supabase: con le nuove chiavi `sb_publishable_` PostgREST non vuole `Authorization: Bearer <key>` (solo header `apikey`), e le policy RLS da sole non bastano senza `GRANT` espliciti su tabelle e sequenze ai ruoli `anon`/`authenticated` (aggiunti a `mvp/sql/supabase_setup.sql`).
+  - Verifica E2E su Supabase Cloud (`eu-central-1`): **12/12 opere MANN** caricate, **Auth Curatore** (`curatore@mann.it`) verificata `OK`.
+  - **Latenza `GET artworks` (20 run, `results_backends.json`):**
+    - **FastAPI Self-Hosted (localhost/LAN):** `p50 = 0.9 ms`, `p95 = 1.6 ms`, `p99 = 3.1 ms`, `mean = 1.1 ms`, `errors = 0`.
+    - **Supabase BaaS (Cloud EU):** `p50 = 109.4 ms`, `p95 = 200.3 ms`, `p99 = 465.8 ms`, `mean = 134.7 ms`, `errors = 0`.
+  - **Pro/Contro emersi sul campo (per articolo blog & Pitch):**
+    - *FastAPI Self-Hosted:* ~120× più veloce in rete locale/edge museale, chiavi LLM tenute 100% lato server (zero leak nell'APK), supporto nativo a modelli locali (`llama-server`), nessun vendor lock-in; richiede però gestione server/Docker/TLS.
+    - *Supabase BaaS:* setup in ~5 minuti (Postgres + Auth + REST + RLS gestiti), zero DevOps, ottimo per prototipazione rapida; introduce però latenza WAN (~109 ms p50), dipendenza da Edge Functions per proteggere le chiavi LLM in produzione e regole `GRANT`+RLS da curare con attenzione.
+- **2026-12-09 (UI v3 + Planimetria Pratica MANN + PWA iOS/Web):**
+  - Scaricate, orientate e ottimizzate le **12 foto reali CC del MANN** in `assets/images/artworks/` (caricamento istantaneo anche offline).
+  - Introdotta architettura `HomeShell` con NavigationBar a 3 tab (`Esplora`, `Mappa MANN` con badge Focus, `Curatore`) e stato condiviso `VisitPlanProvider`.
+  - **Planimetria MANN pratica (Palazzo degli Studi):** ricerca rapida *"Dove si trova...?"* sulla mappa, selettore *"Sono qui"* (Ingresso, Atrio Farnese, Scalone, Salone della Meridiana), controlli zoom `+`/`-`/`Reset` + pinch-to-zoom, bottom sheet con azioni `+ Focus` / `Vista ✓` / `Guida AI`, barra progresso visita e indicazioni passo-passo per ala/sala.
+  - Compilata **PWA Flutter Web** servita same-origin da FastAPI (`http://192.168.1.152:8001`) per test su iPhone Safari (zero chiavi LLM esposte nel browser).
+- **2026-12-09 (Planimetria Ufficiale PDF MANN + 123 Opere Wikidata + Tour Circolari & Stackabili + Verifica E2E Finale):**
+  - Estratte le 3 planimetrie ufficiali dal PDF del MANN (`Livello 0`, `Livello 1 Mosaici`, `Livello 2 Meridiana/Affreschi/Papiri`) e calibrate tutte le 12 opere flagship sui numeri di sala ufficiali.
+  - Scritto `mvp/sql/import_museum_opendata.py` (SPARQL Wikidata + Wikimedia Commons): importate **111 opere reali aggiuntive** del MANN (**123 totali live**) e dimostrato l'onboarding in 3 secondi anche su **Uffizi (`Q51252`)**.
+  - Aggiunti **Modalità Audioguida fluida (`TourPlayerScreen`)**, **domande curiose per opera**, **pianificatore circolare a tempo (`30m`/`1h`/`2h`/`Tutto`)** e **percorsi tematici stackabili** creabili dai curatori (`GET/POST/DELETE /api/tours`).
+  - **Verifica E2E completa (0 errori):**
+    - FastAPI (`:8001`): `123 artworks`, `3 curated tours` + CRUD create/delete, `ask_guide` (`878 ms`), `curator_draft` (`1815 ms`), `doubts_summary` (`2435 ms`), Cloudflare HTTPS PWA (`200 OK`).
+    - Supabase BaaS (`eu-central-1`): `12 artworks` (`p50 = 109.4 ms`, `p95 = 200.3 ms`, cold check `971 ms`), `Auth curatore = OK`.
+    - Modelli AI confrontati (6 prompt MANN fissi):
+      - `groq/openai/gpt-oss-20b`: `p50 = 615.8 ms` (più veloce, lieve sbavatura fuori dominio `STIBM` su P6).
+      - `groq/openai/gpt-oss-120b`: `p50 = 857.6 ms` (0 allucinazioni, massimo rigore).
+      - `groq/qwen/qwen3.8-27b`: `p50 = 875.7 ms` (miglior italiano narrativo/kids).
+      - `local/qwen3.6-35b-a3b` (RTX 5070 Ti): `p50 = 3715.3 ms` (0 allucinazioni, costo API €0, 100% GDPR/offline).
+- **2026-12-12 (Estensione Multi-Museo Uffizi Firenze + Identità Visiva MANN/Uffizi + Bolla Assistente Globale):**
+  - Estratte le planimetrie ufficiali **Galleria degli Uffizi (Ottobre 2026)** (`uffizi_level_2.png` e `uffizi_level_1.png`, 1713×1132) dal PDF ufficiale e calibrate tutte le 10 opere flagship sulle sale reali (`A4`, `A11–A12`, `A35`, `A38`, `D23`, `E4`, `E5`).
+  - Applicato sistema visivo editoriale dinamico ([museum_theme.dart](file:///home/enzo/EMAD/LAB/task4/mvp/frontend-flutter/lib/theme/museum_theme.dart)) studiato sui siti ufficiali: **Rosso Pompeiano `#9B2B23`** per MANN (`museoarcheologiconapoli.it`) ↔ **Oro Mediceo `#8F6D2E`** per Uffizi (`uffizi.it`, Compasso d'Oro Carmi e Ubertis), con titoli serif (`Georgia`) e flusso Home guidato.
+  - Aggiunto endpoint globale `POST /api/assistant/chat` ([assistant.py](file:///home/enzo/EMAD/LAB/task4/mvp/backend-fastapi/app/routers/assistant.py)) + bolla flottante in [home_shell.dart](file:///home/enzo/EMAD/LAB/task4/mvp/frontend-flutter/lib/screens/home_shell.dart) e chat sheet [museum_assistant_sheet.dart](file:///home/enzo/EMAD/LAB/task4/mvp/frontend-flutter/lib/widgets/museum_assistant_sheet.dart) con jump diretti su scheda opera e planimetria (verificato live: Uffizi `823 ms`, MANN `952 ms`) + predisposizione icona microfono per il prossimo step TTS/STT.
+- **2026-12-12 (Competitive Teardown `musa.guide` & Allineamento Business/Pitch):**
+  - Analizzata `https://www.musa.guide/it` (piattaforma B2B AI-native per musei: BYOD browser senza download, dual-flow percorsi + chat, closed knowledge base *Musa Studio*, pricing da **€1.200/anno** o revenue share, analytics visitatori).
+  - **Cosa adottiamo/rafforziamo:** distribuzione zero-download via Flutter Web PWA (oltre ad APK), closed knowledge base controllata dal curatore, opzione commerciale ibrida **SaaS annuo (da €950/anno) + Revenue Share**.
+  - **Dove MusAI perfeziona e supera `musa.guide`:**
+    1. *Onboarding universale Open Data (Wikidata SPARQL / MiC ICCD):* catalogo base pronto in 3 secondi per qualsiasi museo (dimostrato live su MANN 123 opere e Uffizi 50 opere) senza attendere contratti B2B.
+    2. *Planimetria ufficiale interattiva + Percorsi circolari a tempo (`30m`/`1h`/`2h`/`Tutto`) + Percorsi stackabili* combinabili dal visitatore.
+    3. *Stato opere live (`Esposta`/`In prestito`/`In restauro`)* integrato sia sulla mappa sia nelle risposte dell'assistente AI.
+    4. *Architettura Dual-Backend (`FastAPI` vs `Supabase`) + Multi-LLM con opzione On-Premise (`Qwen3.6-35B-A3B` locale, €0 API, 100% GDPR PA).*
