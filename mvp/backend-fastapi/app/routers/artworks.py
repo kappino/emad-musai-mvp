@@ -190,6 +190,31 @@ def _tour_block(conn, art: dict, tour) -> str:
     )
 
 
+_GAP_MARKERS = (
+    "non è presente nella scheda",
+    "non è indicato nella scheda",
+    "non è indicata nella scheda",
+    "non contiene informazioni",
+    "non riporta informazioni",
+    "non fornisce informazioni",
+    "non dispone di informazioni",
+    "non ho informazioni",
+    "non ci sono informazioni",
+    "non sono presenti nella scheda",
+    "non sono disponibili nella scheda",
+    "informazioni non presenti",
+    "not in the official",
+    "not present in the",
+    "no information available",
+    "does not contain information",
+)
+
+
+def _detect_knowledge_gap(answer: str) -> bool:
+    low = answer.lower()
+    return any(m in low for m in _GAP_MARKERS)
+
+
 @router.post("/api/artworks/{artwork_id}/ask", response_model=AskResponse)
 async def ask_artwork_guide(
     artwork_id: int,
@@ -270,12 +295,13 @@ async def ask_artwork_guide(
         )
 
     created_at = utc_now_iso()
+    is_gap = 1 if _detect_knowledge_gap(res.text) else 0
     with get_db() as conn:
         cur = conn.execute(
             """
             INSERT INTO visitor_questions
-                (artwork_id, question, answer, language, tone, llm_provider, llm_model, latency_ms, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (artwork_id, question, answer, language, tone, llm_provider, llm_model, latency_ms, is_gap, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 artwork_id,
@@ -286,6 +312,7 @@ async def ask_artwork_guide(
                 res.provider,
                 res.model,
                 res.latency_ms,
+                is_gap,
                 created_at,
             ),
         )

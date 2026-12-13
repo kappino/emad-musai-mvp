@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS visitor_questions (
     llm_provider TEXT NOT NULL DEFAULT 'groq',
     llm_model TEXT NOT NULL DEFAULT '',
     latency_ms INTEGER NOT NULL DEFAULT 0,
+    is_gap INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     FOREIGN KEY (artwork_id) REFERENCES artworks(id) ON DELETE CASCADE
 );

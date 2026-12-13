@@ -7,6 +7,7 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
+import '../widgets/curator_report_sheet.dart';
 import '../widgets/simple_markdown_text.dart';
 import '../widgets/status_badge.dart';
 import 'admin_settings_screen.dart';
@@ -113,6 +114,29 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Errore eliminazione: $e')));
+    }
+  }
+
+  Future<void> _openReport() async {
+    final auth = context.read<CuratorAuthProvider>();
+    try {
+      final report = await context.read<MuseumRepository>().getCuratorReport();
+      if (!mounted) return;
+      showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: Colors.white,
+        isScrollControlled: true,
+        shape: MuseumTheme.sheetShape,
+        builder: (_) => CuratorReportSheet(
+          report: report,
+          museumLabel: auth.museumLabel,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Errore caricamento report: $e')));
     }
   }
 
@@ -280,6 +304,11 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
           isUffiziCurator ? 'Area Curatore · Uffizi' : 'Area Curatore · MANN',
         ),
         actions: [
+          IconButton(
+            tooltip: 'Report Direzione',
+            icon: const Icon(Icons.assessment_outlined),
+            onPressed: _openReport,
+          ),
           IconButton(
             tooltip: 'Impostazioni sistema',
             icon: const Icon(Icons.tune_rounded),
@@ -763,20 +792,49 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                 _doubtsMetaLine(d),
                 style: const TextStyle(fontSize: 12, color: Color(0xFF78716C)),
               ),
-              trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF9A3424).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  '${d.questionsCount} domande',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF9A3424),
+              trailing: Wrap(
+                spacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (d.gapsCount > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFFDE68A)),
+                      ),
+                      child: Text(
+                        '${d.gapsCount} ${d.gapsCount == 1 ? 'lacuna' : 'lacune'}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF92400E),
+                        ),
+                      ),
+                    ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF9A3424).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      '${d.questionsCount} domande',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF9A3424),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
               children: [
                 if (d.recentQuestions.isEmpty)
@@ -805,8 +863,14 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                         style: const TextStyle(fontSize: 13),
                       ),
                       subtitle: Text(
-                        'Tono: ${q.tone}',
-                        style: const TextStyle(fontSize: 11),
+                        q.isGap
+                            ? 'Tono: ${q.tone} · Lacuna scheda (da integrare)'
+                            : 'Tono: ${q.tone}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: q.isGap ? const Color(0xFFB45309) : null,
+                          fontWeight: q.isGap ? FontWeight.w700 : null,
+                        ),
                       ),
                     ),
                   Padding(

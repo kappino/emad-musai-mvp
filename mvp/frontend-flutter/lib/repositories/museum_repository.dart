@@ -65,10 +65,18 @@ abstract class MuseumRepository {
 
   Future<List<ArtworkDoubts>> getCuratorDoubts();
 
+  Future<CuratorReport> getCuratorReport();
+
   Future<String> synthesizeDoubts(int artworkId);
 
   // --- Percorsi curati stackabili ---
   Future<List<CuratedTour>> getTours({String museumId = 'mann'});
+
+  Future<CustomTourPlan> buildCustomVoiceTour({
+    required String museumId,
+    required String requestText,
+    String language = 'it',
+  });
 
   Future<CuratedTour> createTour({
     String museumId = 'mann',

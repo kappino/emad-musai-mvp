@@ -396,7 +396,7 @@
           <ul>
             <li><strong>Groq Cloud:</strong> <code>qwen3.8-27b</code> (<code>589 ms</code> p50) e <code>gpt-oss-20b</code> (<code>870 ms</code> p50) — <strong>0 allucinazioni osservate</strong> su prestiti, lingue e domande fuori dominio.</li>
             <li><strong>Locale On-Premise (testo):</strong> <code>Qwen3.6-35B-A3B</code> (RTX 5070 Ti) — <code>3,35 s</code> p50, <strong>31/31 check</strong>, costo API <strong>€0</strong> e 100% GDPR per il testo (in produzione on-premise anche STT/TTS usano engine locali).</li>
-            <li><strong>Test automatici:</strong> <code>12/12</code> backend (isolamento musei 403, contesto tour, sicurezza 502/allowlist, QR, N+1) + <code>2/2</code> Flutter test.</li>
+            <li><strong>Test automatici:</strong> <code>14/14</code> backend (isolamento musei 403, lacune/report, tour vocale, sicurezza) + <code>2/2</code> Flutter test + GitHub CI.</li>
           </ul>
         </div>
       </div>
@@ -575,7 +575,7 @@
             <li>App Flutter Android + Web PWA zero-download con cambio piano interattivo.</li>
             <li>Pilota multi-museo reale: <strong>MANN (123 opere)</strong> &amp; <strong>Uffizi (50 opere)</strong> con curatori isolati.</li>
             <li>Voce bidirezionale funzionante: dettatura <strong>Groq Whisper</strong> + <strong>TTS neurale</strong> su percorsi e chat.</li>
-            <li>Benchmark completato: FastAPI vs Supabase e Groq vs Qwen locale (<code>12 + 2</code> test verdi).</li>
+            <li>Benchmark completato: FastAPI vs Supabase e Groq vs Qwen locale (<code>14 + 2</code> test verdi).</li>
           </ul>
         </div>
         <div class="card accent-uffizi">

@@ -190,6 +190,7 @@ class VisitorQuestionOut(BaseModel):
     llm_provider: str
     llm_model: str
     latency_ms: int
+    is_gap: bool = False
     created_at: str
 
 
@@ -199,7 +200,64 @@ class ArtworkDoubtSummaryOut(BaseModel):
     room: str
     status: ArtworkStatus
     questions_count: int
+    gaps_count: int = 0
     recent_questions: list[VisitorQuestionOut]
+
+
+class ReportArtworkStat(BaseModel):
+    artwork_id: int
+    title: str
+    room: str
+    questions_count: int
+    gaps_count: int
+
+
+class ReportGapItem(BaseModel):
+    artwork_id: int
+    artwork_title: str
+    room: str
+    question: str
+    language: str
+    created_at: str
+
+
+class CuratorReportOut(BaseModel):
+    museum_id: str
+    generated_at: str
+    total_artworks: int
+    exhibited_artworks: int
+    unavailable_artworks: int
+    enriched_artworks: int
+    total_questions: int
+    total_gaps: int
+    gap_rate_pct: float
+    unasked_exhibited_artworks: int
+    languages_breakdown: dict[str, int]
+    tones_breakdown: dict[str, int]
+    top_artworks: list[ReportArtworkStat]
+    top_gaps: list[ReportGapItem]
+
+
+class CustomTourPlanRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    museum_id: str = Field(default="mann", min_length=2, max_length=40)
+    request_text: str = Field(..., min_length=4, max_length=500)
+    language: GuideLanguage = "it"
+    provider: LlmProviderName | None = None
+    model: str | None = None
+
+
+class CustomTourPlanResponse(BaseModel):
+    museum_id: str
+    title: str
+    tone: GuideTone = "standard"
+    estimated_minutes: int
+    rationale: str
+    artwork_ids: list[int]
+    llm_provider: str
+    llm_model: str
+    latency_ms: int
 
 
 class DoubtsAiSynthesisOut(BaseModel):

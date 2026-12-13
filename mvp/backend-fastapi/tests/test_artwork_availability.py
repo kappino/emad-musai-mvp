@@ -367,3 +367,75 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("PROSSIMA TAPPA: 2.", seen["system_prompt"])
         self.assertIn("Atlante.", seen["user_prompt"])
         self.assertIn("Prova", seen["user_prompt"])
+
+    async def test_knowledge_gap_detection_and_curator_report(self):
+        from app.llm import LlmResult
+
+        mann = await self.catalog("mann")
+        art_id = next(iter(mann.keys()))
+        gap_res = LlmResult(
+            text="Mi dispiace, questa informazione non è presente nella scheda ufficiale dell'opera.",
+            provider="groq",
+            model="openai/gpt-oss-20b",
+            latency_ms=48,
+        )
+        with patch("app.routers.artworks.generate_text", return_value=gap_res):
+            ask = await self.client.post(
+                f"/api/artworks/{art_id}/ask",
+                json={"question": "Quanto pesa esattamente in chili?", "language": "it", "tone": "kids"},
+            )
+            self.assertEqual(ask.status_code, 200)
+
+        doubts = await self.client.get("/api/curator/doubts", headers=self.curator)
+        self.assertEqual(doubts.status_code, 200)
+        first = doubts.json()[0]
+        self.assertEqual(first["artwork_id"], art_id)
+        self.assertEqual(first["gaps_count"], 1)
+        self.assertTrue(first["recent_questions"][0]["is_gap"])
+
+        report = await self.client.get("/api/curator/report", headers=self.curator)
+        self.assertEqual(report.status_code, 200)
+        rep = report.json()
+        self.assertEqual(rep["museum_id"], "mann")
+        self.assertGreaterEqual(rep["total_questions"], 1)
+        self.assertEqual(rep["total_gaps"], 1)
+        self.assertGreater(rep["gap_rate_pct"], 0)
+        self.assertGreaterEqual(rep["tones_breakdown"].get("kids", 0), 1)
+        self.assertEqual(len(rep["top_gaps"]), 1)
+
+        # Il report del curatore Uffizi non vede le domande del MANN
+        uff_rep = (await self.client.get("/api/curator/report", headers=self.uffizi_curator)).json()
+        self.assertEqual(uff_rep["museum_id"], "uffizi")
+        self.assertEqual(uff_rep["total_questions"], 0)
+
+    async def test_custom_voice_tour_plan_filters_invalid_ids(self):
+        from app.llm import LlmResult
+
+        mann = await self.catalog("mann")
+        exhibited_ids = [a["id"] for a in mann.values() if a["status"] == "exhibited"][:3]
+        uffizi_id = next(iter((await self.catalog("uffizi")).keys()))
+        fake_json = (
+            '{"title":"Miti del MANN in famiglia","tone":"kids","estimated_minutes":40,'
+            f'"rationale":"Percorso sui miti per bambini.","artwork_ids":[{exhibited_ids[2]}, {uffizi_id}, 999999, {exhibited_ids[0]}]}}'
+        )
+        fake_res = LlmResult(
+            text=fake_json,
+            provider="groq",
+            model="openai/gpt-oss-20b",
+            latency_ms=65,
+        )
+        with patch("app.routers.tours.generate_text", return_value=fake_res):
+            res = await self.client.post(
+                "/api/tours/custom-plan",
+                json={
+                    "museum_id": "mann",
+                    "request_text": "Ho 40 minuti, sono con un bambino, ci piacciono i miti",
+                },
+            )
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body["tone"], "kids")
+        self.assertEqual(body["estimated_minutes"], 40)
+        self.assertNotIn(uffizi_id, body["artwork_ids"])
+        self.assertNotIn(999999, body["artwork_ids"])
+        self.assertEqual(set(body["artwork_ids"]), {exhibited_ids[0], exhibited_ids[2]})

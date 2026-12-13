@@ -1,0 +1,42 @@
+name: MusAI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    name: Backend FastAPI (unittest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mvp/backend-fastapi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run unittest suite
+        run: python -m unittest discover -s tests -v
+
+  flutter-tests:
+    name: Frontend Flutter (analyze & test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mvp/frontend-flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Install Flutter packages
+        run: flutter pub get
+      - name: Run flutter analyze
+        run: flutter analyze --no-fatal-infos
+      - name: Run flutter test
+        run: flutter test

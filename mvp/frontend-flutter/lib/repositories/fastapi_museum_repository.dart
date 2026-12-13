@@ -328,6 +328,37 @@ class FastApiMuseumRepository implements MuseumRepository {
   }
 
   @override
+  Future<CuratorReport> getCuratorReport() async {
+    final data =
+        await _request('GET', '/api/curator/report') as Map<String, dynamic>;
+    return CuratorReport.fromJson(data);
+  }
+
+  @override
+  Future<CustomTourPlan> buildCustomVoiceTour({
+    required String museumId,
+    required String requestText,
+    String language = 'it',
+  }) async {
+    final data =
+        await _request(
+              'POST',
+              '/api/tours/custom-plan',
+              body: {
+                'museum_id': museumId,
+                'request_text': requestText,
+                'language': language,
+                if (AppConfig.llmProviderOverride != null)
+                  'provider': AppConfig.llmProviderOverride,
+                if (AppConfig.llmModelOverride != null)
+                  'model': AppConfig.llmModelOverride,
+              },
+            )
+            as Map<String, dynamic>;
+    return CustomTourPlan.fromJson(data);
+  }
+
+  @override
   Future<String> synthesizeDoubts(int artworkId) async {
     final q = <String, String>{
       if (AppConfig.llmProviderOverride != null)

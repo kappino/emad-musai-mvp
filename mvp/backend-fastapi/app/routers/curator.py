@@ -14,7 +14,10 @@ from ..schemas import (
     ArtworkUpsertRequest,
     CuratorDraftRequest,
     CuratorDraftResponse,
+    CuratorReportOut,
     DoubtsAiSynthesisOut,
+    ReportArtworkStat,
+    ReportGapItem,
     VisitorQuestionOut,
 )
 from ..security import utc_now_iso
@@ -228,11 +231,13 @@ def list_curator_doubts(
         _assert_same_museum(curator, museum_id)
     effective_museum = curator.museum_id.strip().lower()
     sql = """
-        SELECT a.id, a.title, a.room, a.status, COUNT(q.id) AS questions_count
+        SELECT a.id, a.title, a.room, a.status,
+               COUNT(q.id) AS questions_count,
+               COALESCE(SUM(q.is_gap), 0) AS gaps_count
         FROM artworks a
         LEFT JOIN visitor_questions q ON q.artwork_id = a.id
         WHERE a.museum_id = ?
-        GROUP BY a.id ORDER BY questions_count DESC, a.id ASC
+        GROUP BY a.id ORDER BY gaps_count DESC, questions_count DESC, a.id ASC
     """
     params: list[object] = [effective_museum]
 
@@ -248,20 +253,22 @@ def list_curator_doubts(
                 f"""
                 WITH ranked AS (
                     SELECT *,
-                           ROW_NUMBER() OVER (PARTITION BY artwork_id ORDER BY id DESC) AS rn
+                           ROW_NUMBER() OVER (PARTITION BY artwork_id ORDER BY is_gap DESC, id DESC) AS rn
                     FROM visitor_questions
                     WHERE artwork_id IN ({placeholders})
                 )
                 SELECT id, artwork_id, question, answer, language, tone,
-                       llm_provider, llm_model, latency_ms, created_at
+                       llm_provider, llm_model, latency_ms, is_gap, created_at
                 FROM ranked
                 WHERE rn <= 10
-                ORDER BY artwork_id ASC, id DESC
+                ORDER BY artwork_id ASC, is_gap DESC, id DESC
                 """,
                 tuple(art_ids_with_q),
             ).fetchall()
             for q in q_rows:
-                questions_by_art[q["artwork_id"]].append(VisitorQuestionOut(**dict(q)))
+                qd = dict(q)
+                qd["is_gap"] = bool(qd.get("is_gap", 0))
+                questions_by_art[q["artwork_id"]].append(VisitorQuestionOut(**qd))
 
         return [
             ArtworkDoubtSummaryOut(
@@ -270,10 +277,140 @@ def list_curator_doubts(
                 room=art["room"],
                 status=art["status"],
                 questions_count=art["questions_count"],
+                gaps_count=art["gaps_count"],
                 recent_questions=questions_by_art[art["id"]],
             )
             for art in art_rows
         ]
+
+
+@router.get("/api/curator/report", response_model=CuratorReportOut)
+def get_curator_report(
+    curator: AuthenticatedCurator = Depends(get_current_curator),
+):
+    """Report direzionale aggregato per il museo del curatore (lingue, top opere, lacune schede)."""
+    museum_id = curator.museum_id.strip().lower()
+    with get_db() as conn:
+        stats = conn.execute(
+            """
+            SELECT COUNT(*) AS total,
+                   SUM(CASE WHEN status = 'exhibited' THEN 1 ELSE 0 END) AS exhibited,
+                   SUM(CASE WHEN status != 'exhibited' THEN 1 ELSE 0 END) AS unavailable,
+                   SUM(CASE WHEN LENGTH(description) >= 160 AND description NOT LIKE '%Fonte Open Data%' THEN 1 ELSE 0 END) AS enriched
+            FROM artworks WHERE museum_id = ?
+            """,
+            (museum_id,),
+        ).fetchone()
+
+        q_stats = conn.execute(
+            """
+            SELECT COUNT(q.id) AS total_q,
+                   COALESCE(SUM(q.is_gap), 0) AS total_gaps
+            FROM visitor_questions q
+            JOIN artworks a ON a.id = q.artwork_id
+            WHERE a.museum_id = ?
+            """,
+            (museum_id,),
+        ).fetchone()
+
+        lang_rows = conn.execute(
+            """
+            SELECT q.language, COUNT(*) AS cnt
+            FROM visitor_questions q
+            JOIN artworks a ON a.id = q.artwork_id
+            WHERE a.museum_id = ?
+            GROUP BY q.language ORDER BY cnt DESC
+            """,
+            (museum_id,),
+        ).fetchall()
+
+        tone_rows = conn.execute(
+            """
+            SELECT q.tone, COUNT(*) AS cnt
+            FROM visitor_questions q
+            JOIN artworks a ON a.id = q.artwork_id
+            WHERE a.museum_id = ?
+            GROUP BY q.tone ORDER BY cnt DESC
+            """,
+            (museum_id,),
+        ).fetchall()
+
+        top_art_rows = conn.execute(
+            """
+            SELECT a.id, a.title, a.room,
+                   COUNT(q.id) AS questions_count,
+                   COALESCE(SUM(q.is_gap), 0) AS gaps_count
+            FROM artworks a
+            JOIN visitor_questions q ON q.artwork_id = a.id
+            WHERE a.museum_id = ?
+            GROUP BY a.id
+            ORDER BY questions_count DESC, gaps_count DESC
+            LIMIT 5
+            """,
+            (museum_id,),
+        ).fetchall()
+
+        top_gap_rows = conn.execute(
+            """
+            SELECT q.artwork_id, a.title AS artwork_title, a.room,
+                   q.question, q.language, q.created_at
+            FROM visitor_questions q
+            JOIN artworks a ON a.id = q.artwork_id
+            WHERE a.museum_id = ? AND q.is_gap = 1
+            ORDER BY q.id DESC
+            LIMIT 5
+            """,
+            (museum_id,),
+        ).fetchall()
+
+        unasked = conn.execute(
+            """
+            SELECT COUNT(*) FROM artworks a
+            WHERE a.museum_id = ? AND a.status = 'exhibited'
+              AND NOT EXISTS (SELECT 1 FROM visitor_questions q WHERE q.artwork_id = a.id)
+            """,
+            (museum_id,),
+        ).fetchone()[0]
+
+    total_q = q_stats["total_q"] or 0
+    total_gaps = q_stats["total_gaps"] or 0
+    gap_rate = round((total_gaps / total_q) * 100.0, 1) if total_q > 0 else 0.0
+
+    return CuratorReportOut(
+        museum_id=museum_id,
+        generated_at=utc_now_iso(),
+        total_artworks=stats["total"] or 0,
+        exhibited_artworks=stats["exhibited"] or 0,
+        unavailable_artworks=stats["unavailable"] or 0,
+        enriched_artworks=stats["enriched"] or 0,
+        total_questions=total_q,
+        total_gaps=total_gaps,
+        gap_rate_pct=gap_rate,
+        unasked_exhibited_artworks=unasked,
+        languages_breakdown={r["language"]: r["cnt"] for r in lang_rows},
+        tones_breakdown={r["tone"]: r["cnt"] for r in tone_rows},
+        top_artworks=[
+            ReportArtworkStat(
+                artwork_id=r["id"],
+                title=r["title"],
+                room=r["room"].replace(" (Open Data)", ""),
+                questions_count=r["questions_count"],
+                gaps_count=r["gaps_count"],
+            )
+            for r in top_art_rows
+        ],
+        top_gaps=[
+            ReportGapItem(
+                artwork_id=r["artwork_id"],
+                artwork_title=r["artwork_title"],
+                room=r["room"].replace(" (Open Data)", ""),
+                question=r["question"],
+                language=r["language"],
+                created_at=r["created_at"],
+            )
+            for r in top_gap_rows
+        ],
+    )
 
 
 @router.post(

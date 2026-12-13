@@ -5,8 +5,10 @@ import '../models/artwork.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
+import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/catalog_cards.dart';
+import '../widgets/custom_voice_tour_sheet.dart';
 import 'artwork_detail_screen.dart';
 import 'tour_player_screen.dart';
 
@@ -234,6 +236,40 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Future<void> _openCustomVoiceTour() async {
+    final plan = context.read<VisitPlanProvider>();
+    final result = await showModalBottomSheet<CustomTourPlan>(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      shape: MuseumTheme.sheetShape,
+      builder: (_) => CustomVoiceTourSheet(
+        museumId: plan.activeMuseumId,
+        isUffizi: plan.isUffizi,
+      ),
+    );
+    if (!mounted || result == null || result.artworkIds.isEmpty) return;
+    final byId = {for (final a in _allArtworks) a.id: a};
+    final stops = [
+      for (final id in result.artworkIds)
+        if (byId.containsKey(id)) byId[id]!,
+    ];
+    if (stops.isEmpty) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${result.title} · ${stops.length} tappe (~${result.estimatedMinutes} min)',
+        ),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TourPlayerScreen(tourTitle: result.title, stops: stops),
       ),
     );
   }
@@ -548,6 +584,78 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               TourPosterCard(data: posters[idx]),
                         );
                       },
+                    ),
+                  ),
+                ),
+              ),
+
+              // 1b. Percorso su misura a voce (Groq Whisper + AI Planner)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 14),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: _openCustomVoiceTour,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.10),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: MicGlyphIcon(
+                                listening: false,
+                                size: 18,
+                                color: accent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Percorso su misura a voce',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                    color: MuseumTheme.ink,
+                                  ),
+                                ),
+                                SizedBox(height: 1),
+                                Text(
+                                  'Dimmi tempo, interessi o se sei con bambini',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: MuseumTheme.mutedInk,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 18,
+                            color: accent,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

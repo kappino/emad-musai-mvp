@@ -36,6 +36,9 @@ def init_db() -> None:
             cols = {r[1] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
             if "museum_id" not in cols:
                 conn.execute(f"ALTER TABLE {tbl} ADD COLUMN museum_id TEXT NOT NULL DEFAULT 'mann'")
+        vq_cols = {r[1] for r in conn.execute("PRAGMA table_info(visitor_questions)").fetchall()}
+        if "is_gap" not in vq_cols:
+            conn.execute("ALTER TABLE visitor_questions ADD COLUMN is_gap INTEGER NOT NULL DEFAULT 0")
         # Popola il catalogo MANN se vuoto (12 capolavori + 111 Open Data Wikidata)
         count = conn.execute("SELECT COUNT(*) FROM artworks WHERE museum_id = 'mann'").fetchone()[0]
         if count == 0 and seed_file.is_file():

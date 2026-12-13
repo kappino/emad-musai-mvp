@@ -1,12 +1,27 @@
 import json
+import logging
+import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from ..database import get_db
-from ..deps import AuthenticatedCurator, get_current_curator
-from ..schemas import TourCreateIn, TourOut
+from ..deps import (
+    AuthenticatedCurator,
+    enforce_ai_rate_limit,
+    get_current_curator,
+    get_optional_curator,
+)
+from ..llm import generate_text
+from ..schemas import (
+    CustomTourPlanRequest,
+    CustomTourPlanResponse,
+    TourCreateIn,
+    TourOut,
+    UNMAPPED_COORDS,
+)
 from ..security import utc_now_iso
 
+logger = logging.getLogger("musai.tours")
 router = APIRouter(prefix="/api/tours", tags=["tours"])
 
 
@@ -90,3 +105,121 @@ def delete_tour(
                 detail="Accesso negato: questo percorso appartiene a un altro museo.",
             )
         conn.execute("DELETE FROM curated_tours WHERE id = ?", (tour_id,))
+
+
+@router.post("/custom-plan", response_model=CustomTourPlanResponse)
+async def build_custom_tour_plan(
+    payload: CustomTourPlanRequest,
+    _: None = Depends(enforce_ai_rate_limit),
+    curator: AuthenticatedCurator | None = Depends(get_optional_curator),
+):
+    """Compone un percorso su misura da una richiesta vocale/testuale scegliendo solo opere esposte e mappate."""
+    museum_id = payload.museum_id.strip().lower()
+    with get_db() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, title, artist, period, floor, floor_label, room, room_order, summary
+            FROM artworks
+            WHERE museum_id = ?
+              AND status = 'exhibited'
+              AND NOT (ABS(map_x - ?) < 1e-6 AND ABS(map_y - ?) < 1e-6)
+            ORDER BY floor ASC, room_order ASC, id ASC
+            """,
+            (museum_id, UNMAPPED_COORDS[0], UNMAPPED_COORDS[1]),
+        ).fetchall()
+
+    if not rows:
+        raise HTTPException(status_code=404, detail="Nessuna opera esposta disponibile per questo museo.")
+
+    # Pre-filtro per rilevanza lessicale + capolavori, max 50 opere nel prompt
+    tokens = {
+        t for t in re.findall(r"[a-zàèéìòù0-9]{3,}", payload.request_text.lower())
+        if t not in {"con", "per", "una", "uno", "del", "della", "delle", "degli", "che", "minuti", "ore", "ora", "vorrei", "vedere"}
+    }
+    scored = []
+    for idx, r in enumerate(rows):
+        hay = f"{r['title']} {r['artist']} {r['period']} {r['room']} {r['summary']}".lower()
+        hits = sum(1 for t in tokens if t in hay)
+        is_core = 1 if "(Open Data)" not in r["room"] else 0
+        scored.append((hits * 10 + is_core * 3, -idx, r))
+    scored.sort(reverse=True)
+    candidates = [r for _, _, r in scored[:45]]
+    by_id = {r["id"]: r for r in rows}
+
+    catalog_lines = "\n".join(
+        f"- id={r['id']} | {r['title']} ({r['artist']}, {r['period']}) | {r['floor_label']}, {r['room'].replace(' (Open Data)', '')} | {r['summary'][:110]}"
+        for r in candidates
+    )
+
+    system_prompt = (
+        "Sei un curatore museale che compone percorsi su misura. "
+        "Scegli SOLO opere presenti nella lista seguente (usa i loro ID numerici esatti). "
+        "Calcola circa 6-8 minuti per opera (es. 30 min -> 4-5 opere, 40 min -> 5-6 opere, 1 ora -> 7-9 opere). "
+        "Se il visitatore cita bambini o famiglia imposta tone='kids'; se chiede approfondimenti imposta tone='expert'; altrimenti 'standard'. "
+        "Restituisci SOLO un oggetto JSON valido con le chiavi: "
+        '{"title": str, "tone": "standard"|"kids"|"expert", "estimated_minutes": int, "rationale": str, "artwork_ids": [int, ...]}. '
+        "Nessun testo o markdown fuori dal JSON.\n\n"
+        f"OPERE ESPOSTE DISPONIBILI:\n{catalog_lines}"
+    )
+
+    eff_provider = payload.provider if curator is not None else None
+    eff_model = payload.model if curator is not None else None
+
+    try:
+        res = await generate_text(
+            task_type="custom_tour_plan",
+            system_prompt=system_prompt,
+            user_prompt=payload.request_text,
+            temperature=0.25,
+            max_tokens=420,
+            provider_override=eff_provider,
+            model_override=eff_model,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Errore chiamata LLM su /api/tours/custom-plan")
+        raise HTTPException(
+            status_code=502,
+            detail="Servizio composizione percorso AI temporaneamente non disponibile.",
+        )
+
+    parsed = {}
+    match = re.search(r"\{.*\}", res.text, re.DOTALL)
+    if match:
+        try:
+            parsed = json.loads(match.group(0))
+        except Exception:
+            parsed = {}
+
+    raw_ids = parsed.get("artwork_ids") if isinstance(parsed.get("artwork_ids"), list) else []
+    valid_ids = [int(i) for i in dict.fromkeys(raw_ids) if isinstance(i, int) and i in by_id]
+    if not valid_ids:
+        valid_ids = [r["id"] for r in candidates[:5]]
+
+    # Ordina sempre per piano e ordine sala (Uffizi 2°->1°, MANN 0->1->2)
+    valid_ids.sort(
+        key=lambda i: (
+            -by_id[i]["floor"] if museum_id == "uffizi" else by_id[i]["floor"],
+            by_id[i]["room_order"],
+            i,
+        )
+    )
+    tone = parsed.get("tone") if parsed.get("tone") in ("standard", "kids", "expert") else "standard"
+    title = str(parsed.get("title") or "Percorso su misura").strip()[:100] or "Percorso su misura"
+    rationale = str(parsed.get("rationale") or "Itinerario composto in base alle tue preferenze tra le opere esposte.").strip()[:320]
+    est_min = parsed.get("estimated_minutes")
+    if not isinstance(est_min, int) or est_min < 10 or est_min > 240:
+        est_min = max(15, len(valid_ids) * 7)
+
+    return CustomTourPlanResponse(
+        museum_id=museum_id,
+        title=title,
+        tone=tone,
+        estimated_minutes=est_min,
+        rationale=rationale,
+        artwork_ids=valid_ids,
+        llm_provider=res.provider,
+        llm_model=res.model,
+        latency_ms=res.latency_ms,
+    )

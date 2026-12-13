@@ -202,6 +202,7 @@ class VisitorQuestion {
   final String answer;
   final String language;
   final String tone;
+  final bool isGap;
   final DateTime createdAt;
 
   const VisitorQuestion({
@@ -211,6 +212,7 @@ class VisitorQuestion {
     required this.answer,
     required this.language,
     required this.tone,
+    this.isGap = false,
     required this.createdAt,
   });
 
@@ -221,6 +223,7 @@ class VisitorQuestion {
     answer: (j['answer'] ?? '') as String,
     language: (j['language'] ?? 'it') as String,
     tone: (j['tone'] ?? 'standard') as String,
+    isGap: (j['is_gap'] as bool?) ?? false,
     createdAt:
         DateTime.tryParse((j['created_at'] ?? '').toString()) ?? DateTime.now(),
   );
@@ -232,6 +235,7 @@ class ArtworkDoubts {
   final String room;
   final String status;
   final int questionsCount;
+  final int gapsCount;
   final List<VisitorQuestion> recentQuestions;
 
   const ArtworkDoubts({
@@ -240,6 +244,7 @@ class ArtworkDoubts {
     required this.room,
     required this.status,
     required this.questionsCount,
+    this.gapsCount = 0,
     required this.recentQuestions,
   });
 
@@ -249,6 +254,7 @@ class ArtworkDoubts {
     room: (j['room'] ?? '') as String,
     status: (j['status'] ?? 'exhibited') as String,
     questionsCount: (j['questions_count'] as num).toInt(),
+    gapsCount: (j['gaps_count'] as num?)?.toInt() ?? 0,
     recentQuestions: ((j['recent_questions'] as List?) ?? const [])
         .map(
           (e) => VisitorQuestion.fromJson((e as Map).cast<String, dynamic>()),
@@ -323,4 +329,106 @@ class AssistantReply {
     required this.suggestedArtworks,
     required this.latencyMs,
   });
+}
+
+class CuratorReport {
+  final String museumId;
+  final String generatedAt;
+  final int totalArtworks;
+  final int exhibitedArtworks;
+  final int unavailableArtworks;
+  final int enrichedArtworks;
+  final int totalQuestions;
+  final int totalGaps;
+  final double gapRatePct;
+  final int unaskedExhibitedArtworks;
+  final Map<String, int> languagesBreakdown;
+  final Map<String, int> tonesBreakdown;
+  final List<({int artworkId, String title, String room, int questions, int gaps})>
+  topArtworks;
+  final List<({int artworkId, String title, String room, String question, String lang})>
+  topGaps;
+
+  const CuratorReport({
+    required this.museumId,
+    required this.generatedAt,
+    required this.totalArtworks,
+    required this.exhibitedArtworks,
+    required this.unavailableArtworks,
+    required this.enrichedArtworks,
+    required this.totalQuestions,
+    required this.totalGaps,
+    required this.gapRatePct,
+    required this.unaskedExhibitedArtworks,
+    required this.languagesBreakdown,
+    required this.tonesBreakdown,
+    required this.topArtworks,
+    required this.topGaps,
+  });
+
+  factory CuratorReport.fromJson(Map<String, dynamic> j) => CuratorReport(
+    museumId: (j['museum_id'] ?? 'mann') as String,
+    generatedAt: (j['generated_at'] ?? '') as String,
+    totalArtworks: (j['total_artworks'] as num?)?.toInt() ?? 0,
+    exhibitedArtworks: (j['exhibited_artworks'] as num?)?.toInt() ?? 0,
+    unavailableArtworks: (j['unavailable_artworks'] as num?)?.toInt() ?? 0,
+    enrichedArtworks: (j['enriched_artworks'] as num?)?.toInt() ?? 0,
+    totalQuestions: (j['total_questions'] as num?)?.toInt() ?? 0,
+    totalGaps: (j['total_gaps'] as num?)?.toInt() ?? 0,
+    gapRatePct: (j['gap_rate_pct'] as num?)?.toDouble() ?? 0,
+    unaskedExhibitedArtworks:
+        (j['unasked_exhibited_artworks'] as num?)?.toInt() ?? 0,
+    languagesBreakdown: ((j['languages_breakdown'] as Map?) ?? const {}).map(
+      (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+    ),
+    tonesBreakdown: ((j['tones_breakdown'] as Map?) ?? const {}).map(
+      (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+    ),
+    topArtworks: ((j['top_artworks'] as List?) ?? const []).map((e) {
+      final m = (e as Map).cast<String, dynamic>();
+      return (
+        artworkId: (m['artwork_id'] as num).toInt(),
+        title: (m['title'] ?? '') as String,
+        room: (m['room'] ?? '') as String,
+        questions: (m['questions_count'] as num?)?.toInt() ?? 0,
+        gaps: (m['gaps_count'] as num?)?.toInt() ?? 0,
+      );
+    }).toList(),
+    topGaps: ((j['top_gaps'] as List?) ?? const []).map((e) {
+      final m = (e as Map).cast<String, dynamic>();
+      return (
+        artworkId: (m['artwork_id'] as num).toInt(),
+        title: (m['artwork_title'] ?? '') as String,
+        room: (m['room'] ?? '') as String,
+        question: (m['question'] ?? '') as String,
+        lang: (m['language'] ?? 'it') as String,
+      );
+    }).toList(),
+  );
+}
+
+class CustomTourPlan {
+  final String title;
+  final String tone;
+  final int estimatedMinutes;
+  final String rationale;
+  final List<int> artworkIds;
+
+  const CustomTourPlan({
+    required this.title,
+    required this.tone,
+    required this.estimatedMinutes,
+    required this.rationale,
+    required this.artworkIds,
+  });
+
+  factory CustomTourPlan.fromJson(Map<String, dynamic> j) => CustomTourPlan(
+    title: (j['title'] ?? 'Percorso su misura') as String,
+    tone: (j['tone'] ?? 'standard') as String,
+    estimatedMinutes: (j['estimated_minutes'] as num?)?.toInt() ?? 35,
+    rationale: (j['rationale'] ?? '') as String,
+    artworkIds: ((j['artwork_ids'] as List?) ?? const [])
+        .map((e) => (e as num).toInt())
+        .toList(),
+  );
 }
