@@ -1,8 +1,17 @@
 import json
+import logging
 import time
 from dataclasses import dataclass
 
 import httpx
+
+logger = logging.getLogger("musai.llm")
+
+ALLOWED_MODELS: dict[str, set[str]] = {
+    "groq": {"openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"},
+    "gemini": {"gemini-2.5-flash", "gemini-2.5-pro"},
+    "local": {"qwen3.6-35b-a3b"},
+}
 
 from .config import (
     GEMINI_API_KEY,
@@ -91,14 +100,18 @@ async def _call_gemini(
     user_prompt: str,
     temperature: float,
 ) -> tuple[str, int, int]:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": api_key,
+    }
     payload = {
         "systemInstruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
         "generationConfig": {"temperature": temperature},
     }
     async with httpx.AsyncClient(timeout=LLM_TIMEOUT_SECONDS) as client:
-        resp = await client.post(url, json=payload)
+        resp = await client.post(url, headers=headers, json=payload)
         resp.raise_for_status()
         data = resp.json()
 
@@ -124,6 +137,12 @@ async def generate_text(
 ) -> LlmResult:
     """Client Multi-LLM dinamico: supporta groq | gemini | local (llama-server)."""
     provider = (provider_override or LLM_PROVIDER).lower()
+    if provider not in ALLOWED_MODELS:
+        raise ValueError(f"Provider LLM non supportato: {provider}")
+    if model_override:
+        allowed = ALLOWED_MODELS[provider] | {LLM_MODEL, GEMINI_MODEL, LOCAL_LLM_MODEL}
+        if model_override not in allowed:
+            raise ValueError(f"Modello LLM non consentito per {provider}.")
     t0 = time.perf_counter()
 
     if provider == "groq":

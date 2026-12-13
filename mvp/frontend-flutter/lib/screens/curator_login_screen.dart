@@ -12,8 +12,8 @@ class CuratorLoginScreen extends StatefulWidget {
 }
 
 class _CuratorLoginScreenState extends State<CuratorLoginScreen> {
-  final _emailCtrl = TextEditingController(text: 'curatore@mann.it');
-  final _passCtrl = TextEditingController(text: 'mann2026');
+  final _emailCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
   bool _loading = false;
   bool _obscure = true;
   String? _error;
@@ -59,7 +59,7 @@ class _CuratorLoginScreenState extends State<CuratorLoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Accesso Curatori MANN',
+                  'Accesso Curatori',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -83,7 +83,10 @@ class _CuratorLoginScreenState extends State<CuratorLoginScreen> {
                 TextField(
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    hintText: 'curatore@museo.it',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(

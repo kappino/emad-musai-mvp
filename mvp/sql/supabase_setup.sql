@@ -39,8 +39,15 @@ create table if not exists public.visitor_questions (
 create index if not exists artworks_floor_room_idx on public.artworks (floor, room_order);
 create index if not exists visitor_questions_artwork_idx on public.visitor_questions (artwork_id, created_at desc);
 
+-- Allowlist esplicita dei curatori autorizzati (evita che un qualsiasi utente registrato diventi curatore)
+create table if not exists public.curator_emails (
+  email text primary key
+);
+insert into public.curator_emails (email) values ('curatore@mann.it') on conflict do nothing;
+
 alter table public.artworks enable row level security;
 alter table public.visitor_questions enable row level security;
+alter table public.curator_emails enable row level security;
 
 -- Visitatori anonimi possono leggere tutte le opere e salvare le proprie domande
 drop policy if exists "artworks_public_read" on public.artworks;
@@ -50,8 +57,8 @@ create policy "artworks_public_read" on public.artworks
 drop policy if exists "artworks_curator_write" on public.artworks;
 create policy "artworks_curator_write" on public.artworks
   for all to authenticated
-  using (true)
-  with check (true);
+  using (exists (select 1 from public.curator_emails c where lower(c.email) = lower(auth.jwt() ->> 'email')))
+  with check (exists (select 1 from public.curator_emails c where lower(c.email) = lower(auth.jwt() ->> 'email')));
 
 drop policy if exists "questions_public_insert" on public.visitor_questions;
 create policy "questions_public_insert" on public.visitor_questions
@@ -61,7 +68,7 @@ create policy "questions_public_insert" on public.visitor_questions
 drop policy if exists "questions_curator_read" on public.visitor_questions;
 create policy "questions_curator_read" on public.visitor_questions
   for select to authenticated
-  using (true);
+  using (exists (select 1 from public.curator_emails c where lower(c.email) = lower(auth.jwt() ->> 'email')));
 
 -- Permessi espliciti per i ruoli PostgREST (anon / authenticated)
 grant usage on schema public to anon, authenticated;

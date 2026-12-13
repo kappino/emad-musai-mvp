@@ -200,6 +200,11 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
             '${art.artist} · ${art.period} · ${art.code}',
             style: const TextStyle(fontSize: 13, color: Color(0xFF6E6E6A)),
           ),
+          const SizedBox(height: 2),
+          const Text(
+            'Foto: Wikimedia Commons (CC BY-SA / Pubblico Dominio)',
+            style: TextStyle(fontSize: 10.8, color: Color(0xFF9C9992)),
+          ),
 
           if (!art.isExhibited && art.statusNote.isNotEmpty) ...[
             const SizedBox(height: 12),

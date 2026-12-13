@@ -1,3 +1,4 @@
+import logging
 import sqlite3
 from hashlib import sha256
 
@@ -5,8 +6,15 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, 
 from pydantic import TypeAdapter
 
 from ..database import get_db
-from ..deps import AuthenticatedCurator, get_current_curator
+from ..deps import (
+    AuthenticatedCurator,
+    enforce_ai_rate_limit,
+    get_current_curator,
+    get_optional_curator,
+)
 from ..llm import generate_text, parse_json_draft
+
+logger = logging.getLogger("musai.artworks")
 from ..schemas import (
     ArtworkAvailabilityRequest,
     ArtworkDoubtSummaryOut,
@@ -136,7 +144,12 @@ def build_focus_route(payload: RouteRequest):
 
 
 @router.post("/api/artworks/{artwork_id}/ask", response_model=AskResponse)
-async def ask_artwork_guide(artwork_id: int, payload: AskRequest):
+async def ask_artwork_guide(
+    artwork_id: int,
+    payload: AskRequest,
+    _rl: None = Depends(enforce_ai_rate_limit),
+    curator: AuthenticatedCurator | None = Depends(get_optional_curator),
+):
     """Guida AI conversazionale multilingua ancorata alla scheda ufficiale del curatore."""
     with get_db() as conn:
         row = conn.execute("SELECT * FROM artworks WHERE id = ?", (artwork_id,)).fetchone()
@@ -169,17 +182,27 @@ async def ask_artwork_guide(artwork_id: int, payload: AskRequest):
         f"- Descrizione: {art['description']}"
     )
 
+    # Solo un curatore autenticato può scegliere provider/model diversi dal default del server
+    eff_provider = payload.provider if curator is not None else None
+    eff_model = payload.model if curator is not None else None
+
     try:
         res = await generate_text(
             task_type="ask_guide",
             system_prompt=system_prompt,
             user_prompt=payload.question,
             temperature=0.3,
-            provider_override=payload.provider,
-            model_override=payload.model,
+            provider_override=eff_provider,
+            model_override=eff_model,
         )
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Errore chiamata LLM: {exc}")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Errore chiamata LLM su /ask (artwork_id=%s)", artwork_id)
+        raise HTTPException(
+            status_code=502,
+            detail="Servizio guida AI temporaneamente non disponibile.",
+        )
 
     created_at = utc_now_iso()
     with get_db() as conn:
@@ -359,8 +382,14 @@ async def generate_curator_draft(
             provider_override=payload.provider,
             model_override=payload.model,
         )
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Errore chiamata LLM: {exc}")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Errore chiamata LLM su /ai-draft")
+        raise HTTPException(
+            status_code=502,
+            detail="Servizio generazione bozza temporaneamente non disponibile.",
+        )
 
     summary, description = parse_json_draft(res.text, payload.title)
     return CuratorDraftResponse(
@@ -453,8 +482,14 @@ async def synthesize_artwork_doubts(
             provider_override=provider,
             model_override=model,
         )
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Errore chiamata LLM: {exc}")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Errore chiamata LLM su /doubts-summary (artwork_id=%s)", artwork_id)
+        raise HTTPException(
+            status_code=502,
+            detail="Servizio sintesi dubbi temporaneamente non disponibile.",
+        )
 
     return DoubtsAiSynthesisOut(
         artwork_id=artwork_id,

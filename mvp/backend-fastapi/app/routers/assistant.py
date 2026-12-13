@@ -1,9 +1,18 @@
-from fastapi import APIRouter, HTTPException
+import logging
+import re
+
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..database import get_db
+from ..deps import (
+    AuthenticatedCurator,
+    enforce_ai_rate_limit,
+    get_optional_curator,
+)
 from ..llm import generate_text
 
+logger = logging.getLogger("musai.assistant")
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 
 _MUSEUM_META = {
@@ -36,19 +45,45 @@ class AssistantChatOut(BaseModel):
     latency_ms: int
 
 
+def _select_relevant_artworks(all_rows: list, message: str, limit: int = 36) -> list:
+    """Seleziona sempre i capolavori principali + le opere Open Data più pertinenti alla domanda."""
+    q_tokens = {
+        tok
+        for tok in re.findall(r"[a-zA-ZÀ-ÿ0-9]{4,}", message.lower())
+        if tok not in {"dove", "quale", "quali", "sono", "trov", "sala", "piano", "opera", "opere", "museo", "posso", "vedere"}
+    }
+    flagships = []
+    scored_others = []
+    for row in all_rows:
+        is_open_data = "(Open Data)" in row["room"]
+        if not is_open_data:
+            flagships.append(row)
+        else:
+            hay = f"{row['title']} {row['artist']} {row['room']} {row['period']} {row['code']}".lower()
+            hits = sum(1 for tok in q_tokens if tok in hay)
+            scored_others.append((hits, row))
+
+    scored_others.sort(key=lambda pair: (-pair[0], pair[1]["floor"], pair[1]["room_order"]))
+    remaining = max(0, limit - len(flagships))
+    return flagships + [row for _, row in scored_others[:remaining]]
+
+
 @router.post("/chat", response_model=AssistantChatOut)
-async def museum_assistant_chat(payload: AssistantChatIn):
-    """Assistente conversazionale globale in-app: orienta il visitatore tra sale,
-    stato prestiti, percorsi a tempo e opere del museo selezionato."""
+async def museum_assistant_chat(
+    payload: AssistantChatIn,
+    _rl: None = Depends(enforce_ai_rate_limit),
+    curator: AuthenticatedCurator | None = Depends(get_optional_curator),
+):
+    """Assistente conversazionale globale in-app: ricerca su tutto il catalogo del museo
+    (flagship + opere Open Data pertinenti) e propone collegamenti rapidi."""
     mid = payload.museum_id.strip().lower()
     with get_db() as conn:
-        artworks = conn.execute(
+        all_artworks = conn.execute(
             """
-            SELECT id, code, title, artist, floor_label, room, status, status_note
+            SELECT id, code, title, artist, period, floor, room_order, floor_label, room, status, status_note
             FROM artworks
             WHERE museum_id = ?
             ORDER BY CASE WHEN room LIKE '%Open Data%' THEN 1 ELSE 0 END, floor ASC, room_order ASC
-            LIMIT 35
             """,
             (mid,),
         ).fetchall()
@@ -57,6 +92,7 @@ async def museum_assistant_chat(payload: AssistantChatIn):
             (mid,),
         ).fetchall()
 
+    artworks = _select_relevant_artworks(all_artworks, payload.message, limit=36)
     catalog_lines = []
     for a in artworks:
         st = (
@@ -65,7 +101,7 @@ async def museum_assistant_chat(payload: AssistantChatIn):
             else f"NON ESPOSTA ({a['status']}: {a['status_note']})"
         )
         catalog_lines.append(
-            f"- [ID {a['id']}] {a['title']} ({a['artist']}) | {a['floor_label']}, {a['room']} | {st}"
+            f"- [ID {a['id']}] {a['title']} ({a['artist']}) | {a['floor_label']}, {a['room'].replace(' (Open Data)', '')} | {st}"
         )
 
     tours_lines = [
@@ -76,15 +112,18 @@ async def museum_assistant_chat(payload: AssistantChatIn):
     museum_desc = _MUSEUM_META.get(mid, _MUSEUM_META["mann"])
     lang_map = {"it": "italiano", "en": "English", "es": "español", "fr": "français"}
     system_prompt = (
-        f"Sei l'assistente ufficiale in-app di {museum_desc}. "
-        f"Rispondi in {lang_map.get(payload.language, 'italiano')} in modo caldo, chiaro, pratico e sintetico (max 110 parole). "
+        f"Sei l'assistente ufficiale in-app di {museum_desc} ({len(all_artworks)} opere in catalogo). "
+        f"Rispondi in {lang_map.get(payload.language, 'italiano')} in modo chiaro, pratico e sintetico (max 110 parole). "
         "Aiuta il visitatore a orientarsi tra le sale, trovare opere specifiche, verificare se un'opera è in prestito/restauro "
         "o scegliere un percorso in base al tempo disponibile. Usa SOLO i dati reali qui sotto senza inventare sale o orari.\n\n"
-        "OPERE PRINCIPALI IN CATALOGO:\n"
+        "OPERE PERTINENTI E PRINCIPALI IN CATALOGO:\n"
         + "\n".join(catalog_lines)
         + "\n\nPERCORSI TEMATICI DISPONIBILI:\n"
         + ("\n".join(tours_lines) if tours_lines else "- Percorsi circolari a tempo (30 min, 1 ora, 2 ore, Tutto)")
     )
+
+    eff_provider = payload.provider if curator is not None else None
+    eff_model = payload.model if curator is not None else None
 
     try:
         res = await generate_text(
@@ -92,11 +131,17 @@ async def museum_assistant_chat(payload: AssistantChatIn):
             system_prompt=system_prompt,
             user_prompt=payload.message,
             temperature=0.3,
-            provider_override=payload.provider,
-            model_override=payload.model,
+            provider_override=eff_provider,
+            model_override=eff_model,
         )
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Errore assistente AI: {exc}")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Errore chiamata LLM su /api/assistant/chat")
+        raise HTTPException(
+            status_code=502,
+            detail="Servizio assistente temporaneamente non disponibile.",
+        )
 
     # Estrae fino a 3 opere pertinenti menzionate nella domanda o nella risposta per offrire tap diretti
     haystack = f"{payload.message} {res.text}".lower()
@@ -114,7 +159,7 @@ async def museum_assistant_chat(payload: AssistantChatIn):
                 SuggestedArtworkOut(
                     id=a["id"],
                     title=a["title"],
-                    room=a["room"],
+                    room=a["room"].replace(" (Open Data)", ""),
                     floor_label=a["floor_label"],
                     status=a["status"],
                 )

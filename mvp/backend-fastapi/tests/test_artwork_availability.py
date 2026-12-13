@@ -151,3 +151,28 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fresh.status_code, 200)
         self.assertNotEqual(fresh.headers["ETag"], etag)
         self.assertEqual(fresh.json()[0]["status"], "restoration")
+
+    async def test_clean_clone_loads_all_173_artworks(self):
+        self.assertEqual(len(await self.catalog("mann")), 123)
+        self.assertEqual(len(await self.catalog("uffizi")), 50)
+
+    async def test_llm_errors_never_leak_keys_and_overrides_require_curator(self):
+        art_id = next(iter((await self.catalog("mann")).keys()))
+        # Curatore autenticato con modello fuori allowlist -> 400
+        bad_model = await self.client.post(
+            f"/api/artworks/{art_id}/ask",
+            headers=self.curator,
+            json={"question": "Chi è?", "provider": "gemini", "model": "nonexistent-model"},
+        )
+        self.assertEqual(bad_model.status_code, 400)
+
+        # Se il backend LLM fallisce con un'eccezione contenente una chiave segreta,
+        # la risposta 502 non deve mai esporre la chiave
+        fake_secret = "FAKE_SECRET_TOKEN_NEVER_LEAK_12345"
+        with patch("app.routers.artworks.generate_text", side_effect=RuntimeError(f"boom {fake_secret}")):
+            resp = await self.client.post(
+                f"/api/artworks/{art_id}/ask",
+                json={"question": "Chi è?", "provider": "gemini", "model": "nonexistent-model"},
+            )
+            self.assertEqual(resp.status_code, 502)
+            self.assertNotIn(fake_secret, resp.text)

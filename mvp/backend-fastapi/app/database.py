@@ -28,15 +28,21 @@ def init_db() -> None:
             cols = {r[1] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
             if "museum_id" not in cols:
                 conn.execute(f"ALTER TABLE {tbl} ADD COLUMN museum_id TEXT NOT NULL DEFAULT 'mann'")
-        # Popola il catalogo MANN se vuoto
+        # Popola il catalogo MANN se vuoto (12 capolavori + 111 Open Data Wikidata)
         count = conn.execute("SELECT COUNT(*) FROM artworks WHERE museum_id = 'mann'").fetchone()[0]
         if count == 0 and seed_file.is_file():
             conn.executescript(seed_file.read_text(encoding="utf-8"))
-        # Popola il catalogo Galleria degli Uffizi se vuoto
+        od_mann = SQL_DIR / "seed_opendata_mann.sql"
+        if count < 20 and od_mann.is_file():
+            conn.executescript(od_mann.read_text(encoding="utf-8"))
+        # Popola il catalogo Galleria degli Uffizi se vuoto (10 capolavori + 40 Open Data Wikidata)
         uffizi_seed = SQL_DIR / "seed_uffizi.sql"
         uffizi_count = conn.execute("SELECT COUNT(*) FROM artworks WHERE museum_id = 'uffizi'").fetchone()[0]
         if uffizi_count == 0 and uffizi_seed.is_file():
             conn.executescript(uffizi_seed.read_text(encoding="utf-8"))
+        od_uffizi = SQL_DIR / "seed_opendata_uffizi.sql"
+        if uffizi_count < 20 and od_uffizi.is_file():
+            conn.executescript(od_uffizi.read_text(encoding="utf-8"))
         # Crea account curatore demo se assente
         existing = conn.execute(
             "SELECT id FROM curators WHERE email = ?", (CURATOR_DEMO_EMAIL,)

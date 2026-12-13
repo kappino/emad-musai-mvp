@@ -246,7 +246,7 @@
     </div>
     <div class="footer">
       <span>MusAI · Pitch Deck</span>
-      <span>1 / 11</span>
+      <span>1 / 10</span>
     </div>
   </section>
 
@@ -279,7 +279,7 @@
     </div>
     <div class="footer">
       <span>Allineato ai 3 problemi del Lean Canvas</span>
-      <span>2 / 11</span>
+      <span>2 / 10</span>
     </div>
   </section>
 
@@ -312,146 +312,105 @@
     </div>
     <div class="footer">
       <span>Zero hardware fisico (niente beacon né dispositivi a noleggio) · BYOD Web PWA + Mobile App</span>
-      <span>3 / 11</span>
+      <span>3 / 10</span>
     </div>
   </section>
 
-  <!-- SLIDE 4: IL PRODOTTO LIVE -->
+  <!-- SLIDE 4: IL PRODOTTO LIVE (SCREENSHOT REALI DELL'APP) -->
   <section class="slide">
     <div class="topbar">
       <div class="kicker">03 · Il Prodotto (MVP Live)</div>
       <div class="brand-tag">MusAI</div>
     </div>
     <div class="content">
-      <h2>Già operativo su due musei nazionali con planimetrie ufficiali</h2>
-      <div class="grid-2">
-        <div class="card accent-mann">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2mm;">
-            <h3 style="margin:0;">MANN · Napoli</h3>
-            <span class="pill mann">123 opere · Rosso Pompeiano</span>
-          </div>
-          <img class="map-thumb" src="file:///home/enzo/EMAD/LAB/task4/mvp/frontend-flutter/assets/images/maps/mann_level_0.png" alt="Planimetria MANN" />
-          <p style="margin-top:2.5mm;">Planimetria ufficiale PDF (Livelli 0, 1 Mosaici, 2 Meridiana/Papiri), 12 capolavori calibrati sala-per-sala + 111 opere reali Wikidata, alert prestito <em>Caracalla</em> e restauro <em>Tazza Farnese</em>.</p>
+      <h2>L'app reale: Home multi-museo, Percorso Adattivo e Totem QR</h2>
+      <div style="display:grid; grid-template-columns: 0.9fr 0.9fr 0.9fr 1.55fr; gap: 4.5mm; align-items: stretch;">
+        <div class="card accent-mann" style="padding:3mm; display:flex; flex-direction:column; align-items:center;">
+          <img src="file:///home/enzo/EMAD/LAB/task4/screenshots/01-home-mann.png" alt="Home MANN" style="height:82mm; width:auto; border-radius:8px; border:1px solid #e5e1d8; object-fit:contain;" />
+          <p style="margin-top:2.2mm; text-align:center; font-size:8.6pt;"><strong>MANN · Napoli</strong><br/>123 opere · Percorsi a poster</p>
         </div>
-        <div class="card accent-uffizi">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2mm;">
-            <h3 style="margin:0;">Galleria degli Uffizi · Firenze</h3>
-            <span class="pill uffizi">50 opere · Oro Mediceo</span>
+        <div class="card accent-teal" style="padding:3mm; display:flex; flex-direction:column; align-items:center;">
+          <img src="file:///home/enzo/EMAD/LAB/task4/screenshots/percorso-adattivo.png" alt="Percorso adattivo" style="height:82mm; width:auto; border-radius:8px; border:1px solid #e5e1d8; object-fit:contain;" />
+          <p style="margin-top:2.2mm; text-align:center; font-size:8.6pt;"><strong>Percorso Adattivo</strong><br/>Alert restauro + cambio 1-tap</p>
+        </div>
+        <div class="card accent-uffizi" style="padding:3mm; display:flex; flex-direction:column; align-items:center;">
+          <img src="file:///home/enzo/EMAD/LAB/task4/screenshots/02-uffizi-home.png" alt="Home Uffizi" style="height:82mm; width:auto; border-radius:8px; border:1px solid #e5e1d8; object-fit:contain;" />
+          <p style="margin-top:2.2mm; text-align:center; font-size:8.6pt;"><strong>Uffizi · Firenze</strong><br/>50 opere · Tema Oro Mediceo</p>
+        </div>
+        <div class="card" style="padding:3.5mm; display:flex; flex-direction:column; justify-content:space-between;">
+          <img src="file:///home/enzo/EMAD/LAB/task4/screenshots/04-kiosk-reception.png" alt="Kiosk Reception QR" style="width:100%; height:56mm; border-radius:8px; border:1px solid #e5e1d8; object-fit:cover;" />
+          <div style="margin-top:2.5mm;">
+            <h3 style="font-size:11.5pt; margin-bottom:1.2mm;">Zero Download: Schermo Reception QR</h3>
+            <p style="font-size:8.8pt;">Pagina <code>/kiosk</code> pronta per totem/TV all'ingresso: carosello opere + QR dinamico per aprire subito la PWA sul museo corretto. Crediti foto: Wikimedia Commons (CC BY-SA / PD).</p>
           </div>
-          <img class="map-thumb" src="file:///home/enzo/EMAD/LAB/task4/mvp/frontend-flutter/assets/images/maps/uffizi_level_2.png" alt="Planimetria Uffizi" />
-          <p style="margin-top:2.5mm;">Planimetria ufficiale Ottobre 2026 (2° Piano Galleria &amp; 1° Piano Nobile), sale reali <em>A4, A11–A12, A35, A38 (Tondo Doni), D23, E4–E5</em> e identità visiva adattiva ispirata a <em>uffizi.it</em>.</p>
         </div>
       </div>
     </div>
     <div class="footer">
-      <span>Unica codebase Flutter: Android APK nativo + Web PWA zero-download (iPhone Safari &amp; 5G)</span>
-      <span>4 / 11</span>
+      <span>Unica codebase Flutter: Android APK + Web PWA responsive su musai.kappino.me</span>
+      <span>4 / 10</span>
     </div>
   </section>
 
-  <!-- SLIDE 5: ARCHITETTURA & TECNOLOGIA -->
+  <!-- SLIDE 5: ARCHITETTURA & VALIDAZIONE TECNICA (UNIFICATA) -->
   <section class="slide">
     <div class="topbar">
-      <div class="kicker">04 · Architettura &amp; Tecnologia</div>
+      <div class="kicker">04 · Architettura &amp; Validazione Tecnica</div>
       <div class="brand-tag">MusAI</div>
     </div>
     <div class="content">
-      <h2>Design agnostico: Dual-Backend, Multi-LLM e Open Data universali</h2>
-      <div class="grid-4" style="margin-bottom:5mm;">
+      <h2>Architettura agnostica (Cloud o On-Premise) validata sul campo</h2>
+      <div class="grid-4" style="margin-bottom:4.5mm;">
         <div class="arch-box">
           <div class="step">1 · Client</div>
           <h4>Flutter 3</h4>
-          <p>Android APK + Web PWA same-origin (zero download su iPhone Safari) + sintesi vocale TTS.</p>
+          <p>Android APK + Web PWA responsive + TTS vocale e Markdown.</p>
         </div>
         <div class="arch-box">
-          <div class="step">2 · Repository Pattern</div>
+          <div class="step">2 · Dual-Backend</div>
           <h4>FastAPI / Supabase</h4>
-          <p>Switch via <code>--dart-define</code>: FastAPI self-hosted (SQLite/Docker) o Supabase BaaS (Postgres + RLS).</p>
+          <p>Repository Pattern: self-hosted Docker su Proxmox o BaaS gestito.</p>
         </div>
         <div class="arch-box">
-          <div class="step">3 · AI Engine</div>
-          <h4>Multi-LLM Dinamico</h4>
-          <p>Switch runtime tra <strong>Groq Cloud</strong>, <strong>Gemini</strong> e <strong>LLM Locale</strong> (<code>llama-server</code>) con grounding chiuso.</p>
+          <div class="step">3 · Multi-LLM</div>
+          <h4>Groq / Qwen Locale</h4>
+          <p>Switch runtime controllato + grounding chiuso, rate limit e chiavi solo server.</p>
         </div>
         <div class="arch-box">
-          <div class="step">4 · Scalabilità</div>
-          <h4>SPARQL Open Data</h4>
-          <p>ETL <code>import_museum_opendata.py</code>: importa qualsiasi museo via QID Wikidata in 3 secondi.</p>
+          <div class="step">4 · Open Data</div>
+          <h4>SPARQL Wikidata</h4>
+          <p>173 opere reali (123 MANN + 50 Uffizi) pronte out-of-the-box senza data-entry.</p>
         </div>
       </div>
-      <div class="card">
-        <h3>Perché questa architettura risolve un problema reale della Pubblica Amministrazione</h3>
-        <p>I musei statali e civici italiani hanno requisiti stringenti su <strong>budget</strong>, <strong>privacy/GDPR</strong> e <strong>dipendenza da fornitori</strong>. Poter avviare il pilota in 5 minuti su Supabase+Groq oppure deployarlo <strong>on-premise con FastAPI + Qwen locale (0€ costi API, nessun dato fuori dal museo)</strong> elimina il vendor lock-in.</p>
-      </div>
-    </div>
-    <div class="footer">
-      <span>Zero chiavi API nel client Web/APK in modalità FastAPI · Telemetria automatica latenze e token</span>
-      <span>5 / 11</span>
-    </div>
-  </section>
-
-  <!-- SLIDE 6: BENCHMARK REALI MISURATI -->
-  <section class="slide">
-    <div class="topbar">
-      <div class="kicker">05 · Validazione Tecnica (Dati Reali Misurati)</div>
-      <div class="brand-tag">MusAI</div>
-    </div>
-    <div class="content">
-      <h2>FastAPI vs Supabase · Groq Cloud vs Qwen3.6-35B-A3B Locale</h2>
       <div class="grid-2">
         <div class="card accent-teal">
-          <h3>Backend Reale: Proxmox HTTPS vs Supabase (N=30 · 0 errori)</h3>
-          <div class="bar-row" style="margin-top:3mm;">
-            <div class="bar-head"><span>Proxmox · Polling ETag 304 (0 B)</span><span>p50: 66.8 ms · p95: 87.6 ms</span></div>
-            <div class="bar-track"><div class="bar-fill teal" style="width: 38%;"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-head"><span>Proxmox · MANN (123 opere · 91 KB)</span><span>p50: 102.1 ms · p95: 127.8 ms</span></div>
-            <div class="bar-track"><div class="bar-fill teal" style="width: 58%;"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-head"><span>Supabase eu-central-1 (12 opere · 11 KB)</span><span>p50: 120.5 ms · p95: 167.5 ms</span></div>
-            <div class="bar-track"><div class="bar-fill gold" style="width: 68%;"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-head"><span>Cold Start TLS 1:1 (Proxmox vs Supabase)</span><span>153.2 ms vs 177.3 ms</span></div>
-            <div class="bar-track"><div class="bar-fill dark" style="width: 86%;"></div></div>
-          </div>
-          <p style="margin-top:2.5mm;"><strong>Trade-off reale:</strong> Proxmox self-hosted (<code>musai.kappino.me</code>) batte Supabase anche con 10× più opere, tiene le chiavi lato server e risparmia 91 KB/poll via <code>304</code>; Supabase vince sul setup in 5 minuti.</p>
+          <h3>Backend: Proxmox Self-Hosted vs Supabase (misura singolo punto)</h3>
+          <ul>
+            <li><strong>Lettura singola 1:1 (~1 KB):</strong> Proxmox HTTPS <code>71,6 ms</code> vs Supabase <code>eu-central-1</code> <code>73,9 ms</code> (Cold TLS: <code>153 ms</code> vs <code>177 ms</code>).</li>
+            <li><strong>Polling mappa ogni 15 s:</strong> FastAPI usa <code>ETag / 304 Not Modified</code> (<code>66,8 ms</code>, <strong>0 byte</strong> trasferiti vs 91 KB completi).</li>
+            <li><strong>Trade-off:</strong> Supabase vince sul setup in 5 min (richiede Edge Function in produzione per le chiavi); FastAPI garantisce controllo completo e zero lock-in.</li>
+          </ul>
         </div>
-
         <div class="card accent-mann">
-          <h3>Multi-LLM Ad-Hoc (8 casi MANN+Uffizi · Accuratezza &amp; Velocità)</h3>
-          <div class="bar-row" style="margin-top:3mm;">
-            <div class="bar-head"><span>Groq · qwen/qwen3.8-27b (100% umana · 0 alluc.)</span><span>p50: 589.4 ms</span></div>
-            <div class="bar-track"><div class="bar-fill gold" style="width: 18%;"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-head"><span>Groq · openai/gpt-oss-20b (31/31 · 100%)</span><span>p50: 869.6 ms</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width: 26%;"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-head"><span>Groq · openai/gpt-oss-120b (31/31 · 100%)</span><span>p50: 1076.8 ms</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width: 32%;"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-head"><span>Locale · Qwen3.6-35B-A3B (31/31 · €0 API)</span><span>p50: 3348.0 ms</span></div>
-            <div class="bar-track"><div class="bar-fill dark" style="width: 96%;"></div></div>
-          </div>
-          <p style="margin-top:2.5mm;"><strong>Risultato:</strong> grazie al grounding chiuso, tutti i modelli ottengono <strong>0 allucinazioni</strong> (inclusi prestiti e trappola Wi-Fi); Groq è 3,8–5,7× più rapido, Qwen locale offre costo €0 e 100% GDPR.</p>
+          <h3>Smoke Test Multi-LLM (8 casi MANN + Uffizi · 31 check)</h3>
+          <ul>
+            <li><strong>Groq Cloud:</strong> <code>qwen3.8-27b</code> (<code>589 ms</code> p50) e <code>gpt-oss-20b</code> (<code>870 ms</code> p50) — <strong>0 allucinazioni osservate</strong> su prestiti, lingue e domande fuori dominio.</li>
+            <li><strong>Locale On-Premise:</strong> <code>Qwen3.6-35B-A3B</code> (RTX 5070 Ti) — <code>3,35 s</code> p50, <strong>31/31 check</strong>, costo API <strong>€0</strong> e 100% GDPR per la PA.</li>
+            <li><strong>Test automatici:</strong> <code>6/6</code> backend (incl. sicurezza 502/allowlist) + <code>2/2</code> Flutter widget test.</li>
+          </ul>
         </div>
       </div>
     </div>
     <div class="footer">
-      <span>Dati riproducibili (2026-12-13): results_proxmox_vs_supabase.json · results_llm_adhoc.json</span>
-      <span>6 / 11</span>
+      <span>Dati riproducibili in benchmarks/ (results_proxmox_vs_supabase.json · results_llm_adhoc.json)</span>
+      <span>5 / 10</span>
     </div>
   </section>
 
   <!-- SLIDE 7: MERCATO -->
   <section class="slide">
     <div class="topbar">
-      <div class="kicker">06 · Mercato (Fonti Ufficiali)</div>
+      <div class="kicker">05 · Mercato (Fonti Ufficiali)</div>
       <div class="brand-tag">MusAI</div>
     </div>
     <div class="content">
@@ -477,14 +436,14 @@
     </div>
     <div class="footer">
       <span>Fonti verificabili: ISTAT Indagine Musei e Istituzioni Similari (2025) · Ministero della Cultura Report Ingressi (2024)</span>
-      <span>7 / 11</span>
+      <span>6 / 10</span>
     </div>
   </section>
 
   <!-- SLIDE 8: CONCORRENZA (INCLUSA MUSA.GUIDE) -->
   <section class="slide">
     <div class="topbar">
-      <div class="kicker">07 · Analisi Competitiva</div>
+      <div class="kicker">06 · Analisi Competitiva</div>
       <div class="brand-tag">MusAI</div>
     </div>
     <div class="content">
@@ -555,14 +514,14 @@
     </div>
     <div class="footer">
       <span>Benchmark verificato su musa.guide/it (dicembre 2026)</span>
-      <span>8 / 11</span>
+      <span>7 / 10</span>
     </div>
   </section>
 
   <!-- SLIDE 9: BUSINESS MODEL & UNIT ECONOMICS -->
   <section class="slide">
     <div class="topbar">
-      <div class="kicker">08 · Business Model &amp; Unit Economics</div>
+      <div class="kicker">07 · Business Model &amp; Unit Economics</div>
       <div class="brand-tag">MusAI</div>
     </div>
     <div class="content">
@@ -597,14 +556,14 @@
     </div>
     <div class="footer">
       <span>Coerente con Struttura dei Costi e Flussi di Ricavo del Lean Canvas</span>
-      <span>9 / 11</span>
+      <span>8 / 10</span>
     </div>
   </section>
 
   <!-- SLIDE 10: ROADMAP & GO-TO-MARKET -->
   <section class="slide">
     <div class="topbar">
-      <div class="kicker">09 · Roadmap &amp; Go-to-Market</div>
+      <div class="kicker">08 · Roadmap &amp; Go-to-Market</div>
       <div class="brand-tag">MusAI</div>
     </div>
     <div class="content">
@@ -639,14 +598,14 @@
     </div>
     <div class="footer">
       <span>Go-to-Market capital-efficient: dimostrazione immediata grazie all'import Open Data in 3 secondi</span>
-      <span>10 / 11</span>
+      <span>9 / 10</span>
     </div>
   </section>
 
   <!-- SLIDE 11: TEAM & CALL TO ACTION -->
   <section class="slide dark">
     <div class="topbar">
-      <div class="kicker">10 · Team &amp; Demo Live</div>
+      <div class="kicker">09 · Team &amp; Demo Live</div>
       <div class="brand-tag">MusAI</div>
     </div>
     <div class="content">
@@ -663,15 +622,14 @@
             <li><strong>Demo Live 24/7 (Proxmox):</strong> <code>https://musai.kappino.me</code> (Landing QR + PWA <code>/app/</code>)</li>
             <li><strong>Repository GitHub:</strong> <code>github.com/kappino/emad-musai-mvp</code></li>
             <li><strong>Deliverables inclusi:</strong> Lean Canvas PDF, Pitch Deck PDF, MVP completo (Flutter + FastAPI + SQL/Supabase + Benchmark).</li>
-            <li><strong>Demo curatore:</strong> <code>curatore@mann.it</code> / <code>mann2026</code></li>
-            <li><strong>Zero segreti esposti:</strong> chiavi API gestite esclusivamente lato server via <code>.env</code>.</li>
+            <li><strong>Sicurezza:</strong> chiavi LLM solo lato server, allowlist modelli, rate limit 30 req/min e credenziali curatore protette via <code>.env</code>.</li>
           </ul>
         </div>
       </div>
     </div>
     <div class="footer">
       <span>Grazie per l'attenzione · Domande &amp; Demo Live</span>
-      <span>11 / 11</span>
+      <span>10 / 10</span>
     </div>
   </section>
 

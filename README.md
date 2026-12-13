@@ -41,9 +41,11 @@ task4/
 │   ├── sql/
 │   │   ├── schema_sqlite.sql                  # Schema SQLite (curators, sessions, artworks, visitor_questions, llm_metrics, curated_tours)
 │   │   ├── seed_mann.sql                      # 12 capolavori MANN calibrati + metadati ufficiali
+│   │   ├── seed_opendata_mann.sql             # 111 opere reali MANN da Wikidata (auto-caricate su clone pulito)
 │   │   ├── seed_uffizi.sql                    # 10 capolavori Uffizi calibrati (mappe Ott. 2026)
+│   │   ├── seed_opendata_uffizi.sql           # 40 opere reali Uffizi da Wikidata (auto-caricate su clone pulito)
 │   │   ├── import_museum_opendata.py          # Importer universale SPARQL Wikidata + Wikimedia CC
-│   │   ├── supabase_setup.sql                 # Schema PostgreSQL + RLS + GRANT per Supabase
+│   │   ├── supabase_setup.sql                 # Schema PostgreSQL + RLS con allowlist curatori + GRANT
 │   │   └── seed_mann_postgres.sql             # Seed PostgreSQL per Supabase SQL Editor
 │   ├── backend-fastapi/                       # Back-end A: FastAPI + SQLite + Multi-LLM + Docker (Proxmox)
 │   │   ├── app/                               # main.py, config.py, database.py, llm.py, schemas.py, routers/
@@ -101,8 +103,13 @@ mkdir -p web
 docker compose up -d --build
 ```
 - Swagger UI: `http://localhost:8001/docs`
-- Curatore demo: `curatore@mann.it` / `mann2026`
-- Provider LLM dinamico in `.env` (`LLM_PROVIDER=groq|gemini|local`) o selezionabile live dall'app (`Impostazioni sistema`).
+- Curatore locale (configurabile via `CURATOR_DEMO_EMAIL` / `CURATOR_DEMO_PASSWORD` in `.env`; sull'istanza live usare una password dedicata).
+- **Sicurezza:** chiavi LLM solo lato server (`x-goog-api-key` in header per Gemini), risposte 502 sanitizzate, allowlist modelli e override `provider`/`model` riservato ai curatori autenticati, rate limit `30 req/min` per IP su `/ask` e `/assistant/chat`.
+- **Build Web per Docker:** se nell'archivio di consegna `mvp/web-pwa/` è omesso per ridurre la dimensione, rigeneralo prima del `docker compose up --build` con:
+  ```bash
+  (cd mvp/frontend-flutter && flutter build web --release --base-href /app/ --dart-define=BACKEND=fastapi --dart-define=API_BASE_URL=)
+  cp -r mvp/frontend-flutter/build/web mvp/web-pwa
+  ```
 
 ### 2. Client Flutter (Android APK & Web PWA)
 - **Android APK puntato al server Proxmox (default):**
@@ -116,7 +123,7 @@ docker compose up -d --build
   flutter build web --release --base-href /app/ --dart-define=BACKEND=fastapi --dart-define=API_BASE_URL=
   ```
 - **Variante Supabase BaaS (sperimentale MANN):**
-  Esegui `mvp/sql/supabase_setup.sql` e `mvp/sql/seed_mann_postgres.sql` nello SQL Editor di Supabase, poi:
+  Esegui `mvp/sql/supabase_setup.sql` (include allowlist `curator_emails` per RLS) e `mvp/sql/seed_mann_postgres.sql` nello SQL Editor di Supabase. *Nota di sicurezza:* in questa variante sperimentale la chiave Groq è passata lato client; in produzione va spostata in una **Supabase Edge Function**.
   ```bash
   flutter run \
     --dart-define=BACKEND=supabase \
@@ -129,8 +136,8 @@ docker compose up -d --build
 
 ## Benchmark Reali Misurati (2026-12-13)
 
-### 1. Backend: FastAPI Self-Hosted su Proxmox (`https://musai.kappino.me`) vs Supabase BaaS (`eu-central-1`)
-Misurati con `benchmarks/run_backend_proxmox_vs_supabase.py` (`N=30` warm keep-alive, `N=10` cold TCP+TLS, `0` errori su 260 richieste, file `benchmarks/results_proxmox_vs_supabase.json`):
+### 1. Backend (misura da singolo punto di rete): FastAPI su Proxmox (`https://musai.kappino.me`) vs Supabase (`eu-central-1`)
+Misurati con `benchmarks/run_backend_proxmox_vs_supabase.py` (`N=30` warm keep-alive, `N=10` cold TCP+TLS, `0` errori su 260 richieste, file `benchmarks/results_proxmox_vs_supabase.json`). I cataloghi completi hanno dimensione diversa (`123` opere su Proxmox vs `12` su Supabase); il confronto a parità di payload (`~1 KB`) è riportato nelle righe **Singola opera 1:1** e **Cold Start TLS**:
 
 | Scenario | Elementi | Payload | **p50** | **p95** | **p99** |
 |---|---:|---:|---:|---:|---:|
@@ -142,8 +149,8 @@ Misurati con `benchmarks/run_backend_proxmox_vs_supabase.py` (`N=30` warm keep-a
 | **FastAPI Proxmox — Cold Start TCP+TLS (`N=10`)** | 1 | 1,04 KB | **153,2 ms** | **165,1 ms** | **165,6 ms** |
 | **Supabase `eu-central-1` — Cold Start TCP+TLS (`N=10`)** | 1 | 1,01 KB | 177,3 ms | 247,1 ms | 247,3 ms |
 
-### 2. Multi-LLM Ad-Hoc (8 casi museali MANN + Uffizi): Groq Online vs Locale (`Qwen3.6-35B-A3B` su RTX 5070 Ti)
-Misurati con `benchmarks/run_llm_adhoc_benchmark.py` (attribuzione fattuale, onestà prestiti `on_loan`, contesto storico, registro `kids`, inglese `EN`, trappola anti-allucinazione parcheggio/Wi-Fi, bozza JSON curatore — file `benchmarks/results_llm_adhoc.json`):
+### 2. Smoke Test Multi-LLM Ad-Hoc (8 casi museali MANN + Uffizi): Groq Online vs Locale (`Qwen3.6-35B-A3B` su RTX 5070 Ti)
+Smoke test di qualità e latenza (`benchmarks/run_llm_adhoc_benchmark.py` → `benchmarks/results_llm_adhoc.json`) su 8 casi rappresentativi (attribuzione fattuale, prestito `on_loan`, contesto storico, registro `kids`, inglese `EN`, trappola parcheggio/Wi-Fi, bozza JSON curatore — `0` allucinazioni osservate su questi 8 casi):
 
 | Provider / Modello | **p50** | **avg** | **p95** | **Accuratezza (rubrica / umana)** | Costo API / Privacy |
 |---|---:|---:|---:|---:|---|
@@ -154,8 +161,8 @@ Misurati con `benchmarks/run_llm_adhoc_benchmark.py` (attribuzione fattuale, one
 
 ---
 
-## Test Automatici
-- **Backend FastAPI (`4/4 OK`):**
+## Test Automatici & Crediti
+- **Backend FastAPI (`6/6 OK`):**
   ```bash
   cd mvp/backend-fastapi && .venv/bin/python -m unittest discover -s tests -v
   ```
@@ -163,6 +170,7 @@ Misurati con `benchmarks/run_llm_adhoc_benchmark.py` (attribuzione fattuale, one
   ```bash
   cd mvp/frontend-flutter && flutter analyze --no-fatal-infos && flutter test
   ```
+- **Crediti & Licenze:** fotografie delle opere da **Wikimedia Commons** (licenze **CC BY-SA / Pubblico Dominio**, metadati Open Data da Wikidata `Q637248` e `Q51252`); planimetrie ufficiali di **MANN Napoli** e **Gallerie degli Uffizi**.
 
 ---
 
