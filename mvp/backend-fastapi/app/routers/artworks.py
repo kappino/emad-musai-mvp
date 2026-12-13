@@ -1,9 +1,11 @@
 import logging
 from hashlib import sha256
 
+import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from pydantic import TypeAdapter
 
+from ..config import DATA_DIR
 from ..database import get_db
 from ..deps import (
     AuthenticatedCurator,
@@ -86,6 +88,60 @@ def get_artwork(artwork_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="Opera non trovata.")
     return ArtworkOut(**dict(row))
+
+
+_IMG_CACHE_DIR = DATA_DIR / "img_cache"
+_ALLOWED_IMG_HOSTS = ("commons.wikimedia.org", "upload.wikimedia.org")
+
+
+@router.get("/api/artworks/{artwork_id}/image")
+async def get_artwork_image(artwork_id: int):
+    """Proxy same-origin con cache su disco per foto Wikimedia (risolve CORS su Flutter Web CanvasKit, zero SSRF)."""
+    _IMG_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cache_file = _IMG_CACHE_DIR / f"{artwork_id}.bin"
+    meta_file = _IMG_CACHE_DIR / f"{artwork_id}.ct"
+    if cache_file.is_file() and meta_file.is_file():
+        return Response(
+            content=cache_file.read_bytes(),
+            media_type=meta_file.read_text(encoding="utf-8").strip() or "image/jpeg",
+            headers={"Cache-Control": "public, max-age=604800"},
+        )
+
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT image_url FROM artworks WHERE id = ?", (artwork_id,)
+        ).fetchone()
+    if row is None or not row["image_url"]:
+        raise HTTPException(status_code=404, detail="Immagine non disponibile.")
+
+    url = row["image_url"].strip()
+    if url.startswith("http://"):
+        url = "https://" + url[len("http://"):]
+    if not any(f"://{host}/" in url for host in _ALLOWED_IMG_HOSTS):
+        raise HTTPException(status_code=404, detail="Host immagine non consentito.")
+
+    try:
+        async with httpx.AsyncClient(
+            follow_redirects=True,
+            timeout=12.0,
+            headers={"User-Agent": "MusAI-MuseumGuide/1.0 (https://musai.kappino.me)"},
+        ) as client:
+            resp = await client.get(url)
+            resp.raise_for_status()
+            ct = (resp.headers.get("content-type") or "image/jpeg").split(";")[0].strip()
+            if not ct.startswith("image/") or not resp.content:
+                raise HTTPException(status_code=404, detail="Contenuto non immagine.")
+            cache_file.write_bytes(resp.content)
+            meta_file.write_text(ct, encoding="utf-8")
+            return Response(
+                content=resp.content,
+                media_type=ct,
+                headers={"Cache-Control": "public, max-age=604800"},
+            )
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=502, detail="Immagine temporaneamente non disponibile.")
 
 
 @router.post("/api/route", response_model=RouteResponse)

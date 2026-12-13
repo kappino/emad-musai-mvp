@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../config/app_config.dart';
 import '../models/artwork.dart';
 
 /// Mostra la foto dell'opera provando prima il bundle locale (`assets/images/artworks/<code>.jpg`),
@@ -39,9 +40,15 @@ class ArtworkPhoto extends StatelessWidget {
 
   Widget _networkOrFallback() {
     if (artwork.imageUrl.isEmpty) return _fallback();
-    final safeUrl = artwork.imageUrl.startsWith('http://')
-        ? artwork.imageUrl.replaceFirst('http://', 'https://')
-        : artwork.imageUrl;
+    final base = AppConfig.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    final proxyUrl = base.isEmpty
+        ? '/api/artworks/${artwork.id}/image'
+        : '$base/api/artworks/${artwork.id}/image';
+    final safeUrl = kIsWeb
+        ? proxyUrl
+        : (artwork.imageUrl.startsWith('http://')
+              ? artwork.imageUrl.replaceFirst('http://', 'https://')
+              : artwork.imageUrl);
     return Image.network(
       safeUrl,
       width: width,
