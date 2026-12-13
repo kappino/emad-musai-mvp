@@ -50,6 +50,13 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
       onListeningChanged: (listening) {
         if (mounted) setState(() => _listening = listening);
       },
+      onError: (msg) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(msg)));
+        }
+      },
     );
     if (err != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
@@ -398,19 +405,33 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
                 ),
               ),
               const SizedBox(width: 6),
-              IconButton(
-                tooltip: _listening
-                    ? 'Ferma dettatura'
-                    : 'Detta domanda a voce',
-                onPressed: _asking ? null : _toggleDictation,
-                icon: Icon(
-                  _listening ? Icons.mic_rounded : Icons.mic_none_rounded,
-                  color: _listening
-                      ? const Color(0xFF9B2B23)
-                      : const Color(0xFF6E6E6A),
+              InkWell(
+                borderRadius: BorderRadius.circular(22),
+                onTap: _asking ? null : _toggleDictation,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: _listening
+                        ? const Color(0xFF9B2B23)
+                        : const Color(0xFFF3F2EE),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: _listening
+                          ? const Color(0xFF9B2B23)
+                          : const Color(0xFFE4E4E0),
+                    ),
+                  ),
+                  child: Icon(
+                    _listening ? Icons.stop_rounded : Icons.mic,
+                    size: 20,
+                    color: _listening
+                        ? Colors.white
+                        : const Color(0xFF141414),
+                  ),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
               FilledButton(
                 onPressed: _asking ? null : () => _sendQuestion(),
                 style: FilledButton.styleFrom(

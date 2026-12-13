@@ -1,17 +1,25 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:http/http.dart' as http;
 
-/// Servizio di sintesi vocale ottimizzato per audioguida museale:
-/// - seleziona la migliore voce neurale/naturale disponibile sul dispositivo/browser
-/// - calibra la velocità per piattaforma (su Web 1.0 = normale; su Android 0.50 = normale)
-/// - legge frase per frase per pause naturali ed evitare il cutoff a 15 s di Chrome.
+import '../config/app_config.dart';
+
+/// Servizio audioguida vocale:
+/// 1. Prova prima la voce neurale server-side (`POST /api/tts`, Microsoft Neural Voices:
+///    Isabella IT / Aria EN / Elvira ES / Denise FR) con cache MP3 in memoria.
+/// 2. Se il server non è raggiungibile, usa `flutter_tts` locale come fallback.
 class VoiceGuideService {
-  final FlutterTts _tts = FlutterTts();
+  final AudioPlayer _player = AudioPlayer();
+  final FlutterTts _fallbackTts = FlutterTts();
+  final Map<String, Uint8List> _audioCache = {};
+  StreamSubscription<void>? _completeSub;
   bool _speaking = false;
   int _sessionId = 0;
-  final Map<String, Map<String, String>?> _voiceCache = {};
 
   bool get isSpeaking => _speaking;
 
@@ -22,107 +30,38 @@ class VoiceGuideService {
     _ => 'it-IT',
   };
 
-  static int _voiceScore(String name, String locale, String targetLang) {
-    final n = name.toLowerCase();
-    final l = locale.toLowerCase().replaceAll('_', '-');
-    if (!l.startsWith(targetLang)) return -1000;
+  Future<Uint8List?> _fetchNeuralMp3(String cleanText, String language) async {
+    final key = '$language:$cleanText';
+    final cached = _audioCache[key];
+    if (cached != null) return cached;
 
-    var score = 0;
-    if (l == _localeFor(targetLang).toLowerCase()) score += 20;
-    if (n.contains('natural') || n.contains('neural') || n.contains('online')) {
-      score += 100;
-    }
-    if (n.contains('enhanced') || n.contains('premium') || n.contains('wavenet')) {
-      score += 80;
-    }
-    if (n.contains('google')) score += 65;
-    if (n.contains('isabella') ||
-        n.contains('elsa') ||
-        n.contains('diego') ||
-        n.contains('federica') ||
-        n.contains('alice') ||
-        n.contains('aria') ||
-        n.contains('samantha') ||
-        n.contains('denise') ||
-        n.contains('elvira')) {
-      score += 55;
-    }
-    if (n.contains('microsoft') && !n.contains('natural')) score += 10;
-    if (n.contains('espeak') || n.contains('compact') || n.contains('robot')) {
-      score -= 80;
-    }
-    return score;
-  }
-
-  Future<void> _configureVoice(String lang) async {
-    final locale = _localeFor(lang);
+    final base = AppConfig.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    final uri = base.isEmpty ? Uri.parse('/api/tts') : Uri.parse('$base/api/tts');
     try {
-      await _tts.setLanguage(locale);
-      await _tts.setSpeechRate(kIsWeb ? 0.98 : 0.50);
-      await _tts.setPitch(1.0);
-      await _tts.setVolume(1.0);
-      await _tts.awaitSpeakCompletion(true);
-    } catch (_) {}
-
-    if (_voiceCache.containsKey(lang)) {
-      final cached = _voiceCache[lang];
-      if (cached != null) {
-        try {
-          await _tts.setVoice(cached);
-        } catch (_) {}
-      }
-      return;
-    }
-
-    try {
-      final raw = await _tts.getVoices;
-      if (raw is! List) return;
-      Map<String, String>? best;
-      var bestScore = -999;
-      for (final item in raw) {
-        if (item is! Map) continue;
-        final name = item['name']?.toString() ?? '';
-        final vLocale = item['locale']?.toString() ?? '';
-        if (name.isEmpty || vLocale.isEmpty) continue;
-        final s = _voiceScore(name, vLocale, lang);
-        if (s > bestScore) {
-          bestScore = s;
-          best = {'name': name, 'locale': vLocale};
+      final res = await http
+          .post(
+            uri,
+            headers: const {
+              'Content-Type': 'application/json',
+              'Accept': 'audio/mpeg',
+            },
+            body: jsonEncode({
+              'text': cleanText.length > 2100
+                  ? cleanText.substring(0, 2100)
+                  : cleanText,
+              'language': language,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      if (res.statusCode == 200 && res.bodyBytes.isNotEmpty) {
+        if (_audioCache.length >= 24) {
+          _audioCache.remove(_audioCache.keys.first);
         }
-      }
-      _voiceCache[lang] = best;
-      if (best != null) {
-        await _tts.setVoice(best);
+        _audioCache[key] = res.bodyBytes;
+        return res.bodyBytes;
       }
     } catch (_) {}
-  }
-
-  static List<String> _splitIntoChunks(String raw) {
-    final clean = raw
-        .replaceAll(RegExp(r'[*_`#]'), '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    if (clean.isEmpty) return const [];
-    final sentences = clean
-        .split(RegExp(r'(?<=[.!?])\s+'))
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .toList();
-    if (sentences.isEmpty) return [clean];
-
-    // Raggruppa frasi molto brevi (< 150 caratteri) per un ritmo fluido senza tagli Chrome.
-    final chunks = <String>[];
-    final buf = StringBuffer();
-    for (final s in sentences) {
-      if (buf.isNotEmpty && buf.length + s.length > 180) {
-        chunks.add(buf.toString().trim());
-        buf.clear();
-      }
-      if (buf.isNotEmpty) buf.write(' ');
-      buf.write(s);
-    }
-    if (buf.isNotEmpty) chunks.add(buf.toString().trim());
-    return chunks;
+    return null;
   }
 
   Future<void> speak(
@@ -131,30 +70,44 @@ class VoiceGuideService {
     void Function()? onDone,
   }) async {
     await stop();
-    final chunks = _splitIntoChunks(text);
-    if (chunks.isEmpty) {
+    final clean = text
+        .replaceAll(RegExp(r'[*_`#]'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (clean.isEmpty) {
       onDone?.call();
       return;
     }
 
     final mySession = ++_sessionId;
     _speaking = true;
-    await _configureVoice(language);
-    if (mySession != _sessionId) return;
 
-    for (var i = 0; i < chunks.length; i++) {
-      if (mySession != _sessionId || !_speaking) return;
+    final mp3 = await _fetchNeuralMp3(clean, language);
+    if (mySession != _sessionId || !_speaking) return;
+
+    if (mp3 != null) {
       try {
-        await _tts.speak(chunks[i]);
+        await _completeSub?.cancel();
+        _completeSub = _player.onPlayerComplete.listen((_) {
+          if (mySession == _sessionId) {
+            _speaking = false;
+            onDone?.call();
+          }
+        });
+        await _player.play(BytesSource(mp3, mimeType: 'audio/mpeg'));
+        return;
       } catch (_) {
-        break;
-      }
-      if (mySession != _sessionId || !_speaking) return;
-      if (i < chunks.length - 1) {
-        await Future<void>.delayed(const Duration(milliseconds: 140));
+        // fallback locale se l'audio player fallisce
       }
     }
 
+    if (mySession != _sessionId || !_speaking) return;
+    try {
+      await _fallbackTts.setLanguage(_localeFor(language));
+      await _fallbackTts.setSpeechRate(kIsWeb ? 0.98 : 0.50);
+      await _fallbackTts.awaitSpeakCompletion(true);
+      await _fallbackTts.speak(clean);
+    } catch (_) {}
     if (mySession == _sessionId) {
       _speaking = false;
       onDone?.call();
@@ -164,12 +117,18 @@ class VoiceGuideService {
   Future<void> stop() async {
     _sessionId++;
     _speaking = false;
+    await _completeSub?.cancel();
+    _completeSub = null;
     try {
-      await _tts.stop();
+      await _player.stop();
+    } catch (_) {}
+    try {
+      await _fallbackTts.stop();
     } catch (_) {}
   }
 
   void dispose() {
     stop();
+    _player.dispose();
   }
 }

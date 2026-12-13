@@ -1,18 +1,42 @@
 import io
+import logging
 import os
+import re
+from collections import OrderedDict
 from contextlib import asynccontextmanager
+from hashlib import sha256
 from pathlib import Path
+from typing import Literal
 
+import edge_tts
 import segno
-from fastapi import FastAPI, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from .config import BASE_DIR, LLM_MODEL, LLM_PROVIDER, PUBLIC_BASE_URL
 from .database import init_db
+from .deps import enforce_ai_rate_limit
 from .routers import artworks, assistant, auth, curator, tours
+
+logger = logging.getLogger("musai.main")
+
+_TTS_VOICES = {
+    "it": "it-IT-IsabellaNeural",
+    "en": "en-US-AriaNeural",
+    "es": "es-ES-ElviraNeural",
+    "fr": "fr-FR-DeniseNeural",
+}
+_tts_cache: OrderedDict[str, bytes] = OrderedDict()
+_TTS_CACHE_MAX = 96
+
+
+class TtsRequest(BaseModel):
+    text: str = Field(..., min_length=2, max_length=2200)
+    language: Literal["it", "en", "es", "fr"] = "it"
 
 
 @asynccontextmanager
@@ -38,7 +62,8 @@ async def pwa_no_stale_cache(request: Request, call_next):
     response = await call_next(request)
     p = request.url.path
     if p.startswith("/app/") and (
-        p.endswith((".js", ".html", ".json")) or p == "/app/"
+        p.endswith((".js", ".html", ".json", ".otf", ".ttf", ".wasm"))
+        or p == "/app/"
     ):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
@@ -59,6 +84,55 @@ async def validation_exception_handler(_: Request, exc: RequestValidationError):
 @app.get("/api/health")
 def health():
     return {"status": "ok", "llm_provider": LLM_PROVIDER, "llm_model": LLM_MODEL}
+
+
+@app.post("/api/tts")
+async def synthesize_speech(
+    payload: TtsRequest,
+    _: None = Depends(enforce_ai_rate_limit),
+):
+    """Sintesi vocale neurale (Microsoft Edge Neural Voices) con cache LRU in memoria."""
+    clean = re.sub(r"[*_`#]", "", payload.text)
+    clean = re.sub(r"\s+", " ", clean).strip()
+    if not clean:
+        raise HTTPException(status_code=400, detail="Testo vuoto.")
+
+    voice = _TTS_VOICES[payload.language]
+    cache_key = sha256(f"{voice}:{clean}".encode("utf-8")).hexdigest()
+    cached = _tts_cache.get(cache_key)
+    if cached is not None:
+        _tts_cache.move_to_end(cache_key)
+        return Response(
+            content=cached,
+            media_type="audio/mpeg",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+
+    try:
+        comm = edge_tts.Communicate(clean, voice, rate="+0%")
+        buf = bytearray()
+        async for chunk in comm.stream():
+            if chunk["type"] == "audio":
+                buf.extend(chunk["data"])
+        audio_bytes = bytes(buf)
+        if not audio_bytes:
+            raise RuntimeError("Empty audio stream")
+    except Exception:
+        logger.exception("Errore sintesi vocale /api/tts")
+        raise HTTPException(
+            status_code=502,
+            detail="Sintesi vocale neurale temporaneamente non disponibile.",
+        )
+
+    _tts_cache[cache_key] = audio_bytes
+    while len(_tts_cache) > _TTS_CACHE_MAX:
+        _tts_cache.popitem(last=False)
+
+    return Response(
+        content=audio_bytes,
+        media_type="audio/mpeg",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 def build_qr_target_url(request: Request, museum: str) -> str:

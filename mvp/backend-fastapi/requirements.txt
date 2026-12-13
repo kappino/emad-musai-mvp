@@ -5,3 +5,4 @@ pydantic[email]>=2.9.0
 httpx>=0.28.0
 python-dotenv>=1.0.1
 segno>=1.6.1
+edge-tts>=7.0.0

@@ -20,6 +20,7 @@ class VoiceInputService {
     String language = 'it',
     required void Function(String recognizedText, bool isFinal) onText,
     required void Function(bool listening) onListeningChanged,
+    void Function(String errorMessage)? onError,
   }) async {
     if (_stt.isListening) {
       await stop();
@@ -35,7 +36,19 @@ class VoiceInputService {
               onListeningChanged(false);
             }
           },
-          onError: (_) => onListeningChanged(false),
+          onError: (err) {
+            onListeningChanged(false);
+            final code = err.errorMsg.toLowerCase();
+            if (code.contains('not-allowed') || code.contains('permission')) {
+              onError?.call(
+                'Permesso microfono negato. Abilitalo nelle impostazioni del browser.',
+              );
+            } else if (code.contains('network') || code.contains('service')) {
+              onError?.call(
+                'Riconoscimento vocale non supportato da questo browser (usa Chrome o l\'app Android).',
+              );
+            }
+          },
         );
         _initialized = true;
       } catch (_) {
@@ -46,7 +59,7 @@ class VoiceInputService {
 
     if (!_available) {
       onListeningChanged(false);
-      return 'Microfono o riconoscimento vocale non disponibile su questo browser/dispositivo.';
+      return 'Dettatura vocale non supportata su questo browser (funziona su Chrome, Safari e app Android).';
     }
 
     onListeningChanged(true);
@@ -57,11 +70,14 @@ class VoiceInputService {
           partialResults: true,
           cancelOnError: true,
           listenMode: ListenMode.dictation,
-          pauseFor: const Duration(seconds: 3),
-          listenFor: const Duration(seconds: 25),
+          pauseFor: const Duration(seconds: 4),
+          listenFor: const Duration(seconds: 30),
         ),
         onResult: (result) {
-          onText(result.recognizedWords, result.finalResult);
+          final words = result.recognizedWords.trim();
+          if (words.isNotEmpty) {
+            onText(words, result.finalResult);
+          }
           if (result.finalResult) {
             onListeningChanged(false);
           }
@@ -70,7 +86,7 @@ class VoiceInputService {
       return null;
     } catch (_) {
       onListeningChanged(false);
-      return 'Impossibile avviare la dettatura vocale.';
+      return 'Impossibile avviare la dettatura vocale su questo browser.';
     }
   }
 

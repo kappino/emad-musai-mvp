@@ -46,6 +46,13 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
       onListeningChanged: (listening) {
         if (mounted) setState(() => _listening = listening);
       },
+      onError: (msg) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(msg)));
+        }
+      },
     );
     if (err != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
@@ -384,19 +391,29 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    IconButton(
-                      tooltip: _listening
-                          ? 'Ferma dettatura'
-                          : 'Detta domanda a voce',
-                      onPressed: _loading ? null : _toggleDictation,
-                      icon: Icon(
-                        _listening
-                            ? Icons.mic_rounded
-                            : Icons.mic_none_rounded,
-                        color: _listening ? accent : MuseumTheme.mutedInk,
+                    InkWell(
+                      borderRadius: BorderRadius.circular(22),
+                      onTap: _loading ? null : _toggleDictation,
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: _listening
+                              ? accent
+                              : const Color(0xFFF3F2EE),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: _listening ? accent : MuseumTheme.border,
+                          ),
+                        ),
+                        child: Icon(
+                          _listening ? Icons.stop_rounded : Icons.mic,
+                          size: 20,
+                          color: _listening ? Colors.white : MuseumTheme.ink,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 6),
                     FilledButton(
                       onPressed: _loading ? null : () => _send(),
                       style: FilledButton.styleFrom(

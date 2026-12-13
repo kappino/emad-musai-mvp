@@ -143,6 +143,13 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
       onListeningChanged: (listening) {
         if (mounted) setState(() => _listening = listening);
       },
+      onError: (msg) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(msg)));
+        }
+      },
     );
     if (err != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
@@ -756,14 +763,22 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                             tooltip: _listening
                                 ? 'Ferma dettatura'
                                 : 'Detta domanda a voce',
-                            icon: Icon(
-                              _listening
-                                  ? Icons.mic_rounded
-                                  : Icons.mic_none_rounded,
-                              size: 20,
-                              color: _listening
-                                  ? accent
-                                  : const Color(0xFF6E6E6A),
+                            icon: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: _listening
+                                    ? accent
+                                    : const Color(0xFFEBE9E3),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                _listening ? Icons.stop_rounded : Icons.mic,
+                                size: 17,
+                                color: _listening
+                                    ? Colors.white
+                                    : MuseumTheme.ink,
+                              ),
                             ),
                             onPressed: _asking ? null : _toggleDictation,
                           ),
