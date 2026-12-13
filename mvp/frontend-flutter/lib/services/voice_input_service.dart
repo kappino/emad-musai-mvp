@@ -102,14 +102,17 @@ class VoiceInputService {
     final localeId = await _resolveLocale(language);
     onListeningChanged(true);
     try {
+      // Su Web (specie Android Chrome) continuous=true + partialResults=true duplica
+      // i prefissi parziali ("DoveDoveDove si..."); confirmation + partialResults=false
+      // emette un unico risultato finale pulito appena l'utente finisce la frase.
       await _stt.listen(
         listenOptions: SpeechListenOptions(
           localeId: localeId,
-          partialResults: true,
+          partialResults: !kIsWeb,
           cancelOnError: true,
-          listenMode: ListenMode.dictation,
-          pauseFor: const Duration(seconds: 4),
-          listenFor: const Duration(seconds: 30),
+          listenMode: kIsWeb ? ListenMode.confirmation : ListenMode.dictation,
+          pauseFor: const Duration(seconds: 3),
+          listenFor: const Duration(seconds: 20),
         ),
         onResult: (result) {
           final words = result.recognizedWords.trim();
