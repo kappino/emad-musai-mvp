@@ -123,6 +123,31 @@ class AskResponse(BaseModel):
     latency_ms: int
 
 
+class NarrateStopRequest(BaseModel):
+    language: Literal["it", "en", "es", "fr"] = "it"
+    tone: Literal["standard", "kids", "expert"] = "standard"
+    next_artwork_id: int | None = None
+    step_index: int | None = Field(default=None, ge=1)
+    total_steps: int | None = Field(default=None, ge=1)
+    tour_title: str | None = Field(default=None, max_length=120)
+    provider: str | None = None
+    model: str | None = None
+
+
+class NarrateStopResponse(BaseModel):
+    artwork_id: int
+    narration: str
+    next_artwork_id: int | None = None
+    next_artwork_title: str | None = None
+    next_room: str | None = None
+    floor_change: bool = False
+    language: str
+    tone: str
+    llm_provider: str
+    llm_model: str
+    latency_ms: int
+
+
 class CuratorDraftRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 

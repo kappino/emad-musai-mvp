@@ -265,11 +265,15 @@ class RouteOverlayPainter extends CustomPainter {
   final int floor;
   final List<RouteStop> routeStops;
   final StartLandmark startLandmark;
+  final Offset? exitTransition;
+  final Offset? entryTransition;
 
   RouteOverlayPainter({
     required this.floor,
     required this.routeStops,
     required this.startLandmark,
+    this.exitTransition,
+    this.entryTransition,
   });
 
   void _drawDashed(Canvas canvas, Offset a, Offset b, Paint paint) {
@@ -297,28 +301,32 @@ class RouteOverlayPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    final startPoint = startLandmark.floor == floor
+    final startPoint = entryTransition != null
+        ? Offset(entryTransition!.dx * w, entryTransition!.dy * h)
+        : startLandmark.floor == floor
         ? Offset(startLandmark.x * w, startLandmark.y * h)
         : switch (floor) {
             1 => Offset(0.48 * w, 0.62 * h),
-            2 => Offset(0.50 * w, 0.22 * h),
+            2 => Offset(0.50 * w, 0.28 * h),
             _ => Offset(0.145 * w, 0.91 * h),
           };
 
-    canvas.drawCircle(
-      startPoint,
-      8.5,
-      Paint()..color = const Color(0xFF1F5C4E).withValues(alpha: 0.22),
-    );
-    canvas.drawCircle(startPoint, 5, Paint()..color = const Color(0xFF1F5C4E));
-    canvas.drawCircle(
-      startPoint,
-      5,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
-    );
+    if (entryTransition == null) {
+      canvas.drawCircle(
+        startPoint,
+        8.5,
+        Paint()..color = const Color(0xFF1F5C4E).withValues(alpha: 0.22),
+      );
+      canvas.drawCircle(startPoint, 5, Paint()..color = const Color(0xFF1F5C4E));
+      canvas.drawCircle(
+        startPoint,
+        5,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6,
+      );
+    }
 
     final availableStops = routeStops.where((s) => s.available).toList();
     if (availableStops.isEmpty) return;
@@ -334,12 +342,87 @@ class RouteOverlayPainter extends CustomPainter {
       _drawDashed(canvas, prev, next, routePaint);
       prev = next;
     }
+
+    if (exitTransition != null) {
+      final exitPt = Offset(exitTransition!.dx * w, exitTransition!.dy * h);
+      final transitionPaint = Paint()
+        ..color = const Color(0xFF1D4ED8)
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round;
+      _drawDashed(canvas, prev, exitPt, transitionPaint);
+    }
   }
 
   @override
   bool shouldRepaint(covariant RouteOverlayPainter oldDelegate) {
     return oldDelegate.floor != floor ||
         oldDelegate.routeStops != routeStops ||
-        oldDelegate.startLandmark.id != startLandmark.id;
+        oldDelegate.startLandmark.id != startLandmark.id ||
+        oldDelegate.exitTransition != exitTransition ||
+        oldDelegate.entryTransition != entryTransition;
+  }
+}
+
+class FloorTransitionPin extends StatelessWidget {
+  final String label;
+  final bool goingUp;
+  final VoidCallback onTap;
+
+  const FloorTransitionPin({
+    super.key,
+    required this.label,
+    required this.goingUp,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: const Color(0xFF1D4ED8),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 1.8),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x33000000),
+                  blurRadius: 4,
+                  offset: Offset(0, 1.5),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.stairs_rounded,
+              size: 13.5,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1D4ED8),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: Colors.white, width: 1),
+            ),
+            child: Text(
+              '${goingUp ? '↑' : '↓'} $label',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 8.5,
+                fontWeight: FontWeight.w800,
+                height: 1.05,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

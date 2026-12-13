@@ -29,6 +29,16 @@ abstract class MuseumRepository {
     required String tone,
   });
 
+  Future<String> narrateTourStop({
+    required Artwork artwork,
+    Artwork? nextArtwork,
+    required int stepIndex,
+    required int totalSteps,
+    required String tourTitle,
+    required String language,
+    required String tone,
+  });
+
   // --- Area Curatore ---
   Future<String?> restoreCuratorEmail();
   Future<String> loginCurator(String email, String password);

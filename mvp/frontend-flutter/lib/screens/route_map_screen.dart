@@ -703,6 +703,47 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                             }
                                           });
                                     }
+                                    final transitionNode = floorTransitionFor(
+                                      isUffizi: isUffizi,
+                                      floor: _activeFloor,
+                                    );
+                                    final availableAll = stops
+                                        .where((s) => s.available)
+                                        .toList();
+                                    final floorAvailable = floorStops
+                                        .where((s) => s.available)
+                                        .toList();
+                                    int? nextRouteFloor;
+                                    int? prevRouteFloor;
+                                    if (floorAvailable.isNotEmpty) {
+                                      final lastStep =
+                                          floorAvailable.last.step;
+                                      final firstStep =
+                                          floorAvailable.first.step;
+                                      final after = availableAll
+                                          .where(
+                                            (s) =>
+                                                s.step > lastStep &&
+                                                s.artwork.floor != _activeFloor,
+                                          )
+                                          .firstOrNull;
+                                      final before = availableAll
+                                          .where(
+                                            (s) =>
+                                                s.step < firstStep &&
+                                                s.artwork.floor != _activeFloor,
+                                          )
+                                          .lastOrNull;
+                                      nextRouteFloor = after?.artwork.floor;
+                                      prevRouteFloor = before?.artwork.floor;
+                                    }
+                                    final transitionTargetFloor =
+                                        nextRouteFloor ?? prevRouteFloor;
+                                    final transitionOffset = Offset(
+                                      transitionNode.x,
+                                      transitionNode.y,
+                                    );
+
                                     return InteractiveViewer(
                                       transformationController: _zoomCtrl,
                                       minScale: 1.0,
@@ -739,10 +780,50 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                                                   floorStops,
                                                               startLandmark:
                                                                   currentStart,
+                                                              exitTransition:
+                                                                  nextRouteFloor !=
+                                                                      null
+                                                                  ? transitionOffset
+                                                                  : null,
+                                                              entryTransition:
+                                                                  prevRouteFloor !=
+                                                                      null
+                                                                  ? transitionOffset
+                                                                  : null,
                                                             ),
                                                       ),
                                                     ),
                                                   ),
+                                                  if (transitionTargetFloor !=
+                                                      null)
+                                                    Positioned(
+                                                      left:
+                                                          transitionNode.x *
+                                                              contentW -
+                                                          22,
+                                                      top:
+                                                          transitionNode.y *
+                                                              contentH -
+                                                          12,
+                                                      child: FloorTransitionPin(
+                                                        label: shortFloorName(
+                                                          isUffizi: isUffizi,
+                                                          floor:
+                                                              transitionTargetFloor,
+                                                        ),
+                                                        goingUp:
+                                                            transitionTargetFloor >
+                                                            _activeFloor,
+                                                        onTap: () {
+                                                          _zoomCtrl.value =
+                                                              Matrix4.identity();
+                                                          setState(
+                                                            () => _activeFloor =
+                                                                transitionTargetFloor,
+                                                          );
+                                                        },
+                                                      ),
+                                                    ),
                                                   for (final cluster
                                                       in _clusterArtworks(
                                                         floorArtworks,
@@ -961,6 +1042,10 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                 const MapLegendDot(
                                   color: Color(0xFF8C2D19),
                                   label: 'Tappa Focus',
+                                ),
+                                const MapLegendDot(
+                                  color: Color(0xFF1D4ED8),
+                                  label: 'Cambio piano',
                                 ),
                                 const MapLegendDot(
                                   color: Color(0xFFD97706),

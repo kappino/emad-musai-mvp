@@ -14,6 +14,7 @@ class FastApiMuseumRepository implements MuseumRepository {
 
   final http.Client _client = http.Client();
   final Map<String, ({String etag, List<Artwork> artworks})> _catalogCache = {};
+  final Map<String, String> _narrationCache = {};
   String? _token;
 
   @override
@@ -152,6 +153,45 @@ class FastApiMuseumRepository implements MuseumRepository {
       body: payload,
     ) as Map<String, dynamic>;
     return GuideAnswer.fromJson(data);
+  }
+
+  @override
+  Future<String> narrateTourStop({
+    required Artwork artwork,
+    Artwork? nextArtwork,
+    required int stepIndex,
+    required int totalSteps,
+    required String tourTitle,
+    required String language,
+    required String tone,
+  }) async {
+    final cacheKey =
+        '${artwork.id}_${nextArtwork?.id ?? 0}_${language}_$tone';
+    final cached = _narrationCache[cacheKey];
+    if (cached != null) return cached;
+
+    final payload = <String, dynamic>{
+      'language': language,
+      'tone': tone,
+      'step_index': stepIndex,
+      'total_steps': totalSteps,
+      'tour_title': tourTitle,
+      if (nextArtwork != null) 'next_artwork_id': nextArtwork.id,
+      if (AppConfig.llmProviderOverride != null)
+        'provider': AppConfig.llmProviderOverride,
+      if (AppConfig.llmModelOverride != null)
+        'model': AppConfig.llmModelOverride,
+    };
+    final data = await _request(
+      'POST',
+      '/api/artworks/${artwork.id}/narrate',
+      body: payload,
+    ) as Map<String, dynamic>;
+    final narration = (data['narration'] as String? ?? '').trim();
+    if (narration.isNotEmpty) {
+      _narrationCache[cacheKey] = narration;
+    }
+    return narration;
   }
 
   @override

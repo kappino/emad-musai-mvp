@@ -246,3 +246,36 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(items[0]["questions_count"], 12)
         self.assertEqual(len(items[0]["recent_questions"]), 10)
         self.assertEqual(items[0]["recent_questions"][0]["question"], "Domanda numero 12?")
+
+    async def test_narrate_tour_stop_includes_next_stop_and_floor_change(self):
+        from app.llm import LlmResult
+
+        mann = await self.catalog("mann")
+        floor0 = next(a for a in mann.values() if a["floor"] == 0)
+        floor1 = next(a for a in mann.values() if a["floor"] == 1)
+        fake_res = LlmResult(
+            text="Racconto evocativo. Bene, la prossima tappa è al Livello 1.",
+            provider="groq",
+            model="openai/gpt-oss-20b",
+            latency_ms=55,
+        )
+        with patch("app.routers.artworks.generate_text", return_value=fake_res) as mock_gen:
+            res = await self.client.post(
+                f"/api/artworks/{floor0['id']}/narrate",
+                json={
+                    "language": "it",
+                    "tone": "standard",
+                    "next_artwork_id": floor1["id"],
+                    "step_index": 1,
+                    "total_steps": 2,
+                    "tour_title": "Percorso 1 ora",
+                },
+            )
+            self.assertEqual(res.status_code, 200)
+            body = res.json()
+            self.assertTrue(body["floor_change"])
+            self.assertEqual(body["next_artwork_id"], floor1["id"])
+            self.assertEqual(body["next_artwork_title"], floor1["title"])
+            sys_prompt = mock_gen.call_args.kwargs["system_prompt"]
+            self.assertIn(floor1["title"], sys_prompt)
+            self.assertIn("scalone", sys_prompt)

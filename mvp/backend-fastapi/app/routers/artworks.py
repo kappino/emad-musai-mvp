@@ -15,6 +15,8 @@ from ..schemas import (
     ArtworkOut,
     AskRequest,
     AskResponse,
+    NarrateStopRequest,
+    NarrateStopResponse,
     RouteRequest,
     RouteResponse,
     RouteStopOut,
@@ -232,6 +234,124 @@ async def ask_artwork_guide(
         artwork_id=artwork_id,
         question=payload.question,
         answer=res.text,
+        language=payload.language,
+        tone=payload.tone,
+        llm_provider=res.provider,
+        llm_model=res.model,
+        latency_ms=res.latency_ms,
+    )
+
+
+@router.post("/api/artworks/{artwork_id}/narrate", response_model=NarrateStopResponse)
+async def narrate_tour_stop(
+    artwork_id: int,
+    payload: NarrateStopRequest,
+    _: None = Depends(enforce_ai_rate_limit),
+    curator: AuthenticatedCurator | None = Depends(get_optional_curator),
+):
+    """Genera una narrazione da guida dal vivo per una tappa del percorso con transizione alla tappa successiva."""
+    with get_db() as conn:
+        art = conn.execute("SELECT * FROM artworks WHERE id = ?", (artwork_id,)).fetchone()
+        if art is None:
+            raise HTTPException(status_code=404, detail="Opera non trovata.")
+        next_art = (
+            conn.execute("SELECT * FROM artworks WHERE id = ?", (payload.next_artwork_id,)).fetchone()
+            if payload.next_artwork_id is not None
+            else None
+        )
+
+    museum_name = (
+        "Galleria degli Uffizi di Firenze"
+        if art["museum_id"] == "uffizi"
+        else "Museo Archeologico Nazionale di Napoli (MANN)"
+    )
+    clean_room = art["room"].replace(" (Open Data)", "")
+    step_ctx = (
+        f"Tappa {payload.step_index} di {payload.total_steps}"
+        if payload.step_index and payload.total_steps
+        else "Tappa del percorso"
+    )
+    if payload.tour_title:
+        step_ctx = f"{step_ctx} del percorso '{payload.tour_title}'"
+
+    floor_change = False
+    next_title = None
+    next_room = None
+    if next_art is not None:
+        next_title = next_art["title"]
+        next_room = next_art["room"].replace(" (Open Data)", "")
+        if next_art["floor"] != art["floor"]:
+            floor_change = True
+            direction = "salire" if next_art["floor"] > art["floor"] else "scendere"
+            move_hint = (
+                f"usa lo scalone o l'ascensore per {direction} al {next_art['floor_label']} "
+                f"e raggiungere {next_room}"
+            )
+        elif next_room == clean_room:
+            move_hint = f"resta in questa stessa sala ({next_room})"
+        else:
+            move_hint = f"spostati verso {next_room} sullo stesso piano ({next_art['floor_label']})"
+        transition_block = (
+            f"PROSSIMA TAPPA:\n"
+            f"- Opera successiva: {next_title}\n"
+            f"- Posizione: {next_art['floor_label']}, {next_room}\n"
+            f"- Indicazione consentita: {move_hint}\n"
+            "Chiudi il racconto con una frase naturale da guida dal vivo che annuncia la prossima tappa "
+            "(es. 'Bene, la prossima tappa del nostro percorso è...') citando esattamente il titolo, "
+            "la sala e l'indicazione consentita sopra. NON inventare svolte a destra/sinistra o corridoi non indicati."
+        )
+    else:
+        transition_block = (
+            "QUESTA È L'ULTIMA TAPPA DEL PERCORSO: chiudi con un saluto caldo e memorabile "
+            "invitando il visitatore a fare eventuali domande finali sull'opera o sul museo."
+        )
+
+    system_prompt = (
+        f"Sei MusAI, guida museale dal vivo di {museum_name}. "
+        f"Scrivi ESCLUSIVAMENTE in {_LANG_LABEL[payload.language]}. "
+        f"{_TONE_INSTRUCTION[payload.tone]} "
+        "Racconta l'opera in modo narrativo, evocativo e dettagliato (2 brevi paragrafi fluidi, adatti sia alla lettura che all'ascolto in audioguida), "
+        "restando rigorosamente fedele ai fatti della scheda ufficiale: non inventare date, aneddoti o dettagli non presenti.\n\n"
+        f"CONTESTO: {step_ctx}\n"
+        f"SCHEDA OPERA CORRENTE:\n"
+        f"- Titolo: {art['title']} ({art['code']})\n"
+        f"- Autore/Ambito: {art['artist']}\n"
+        f"- Periodo: {art['period']}\n"
+        f"- Posizione: {art['floor_label']}, {clean_room}\n"
+        f"- Sintesi: {art['summary']}\n"
+        f"- Descrizione: {art['description']}\n\n"
+        f"{transition_block}"
+    )
+
+    eff_provider = payload.provider if curator is not None else None
+    eff_model = payload.model if curator is not None else None
+
+    try:
+        res = await generate_text(
+            task_type="narrate_stop",
+            system_prompt=system_prompt,
+            user_prompt=f"Raccontami '{art['title']}' come guida del percorso e accompagnami alla tappa successiva.",
+            temperature=0.45,
+            max_tokens=460,
+            provider_override=eff_provider,
+            model_override=eff_model,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Errore chiamata LLM su /narrate (artwork_id=%s)", artwork_id)
+        raise HTTPException(
+            status_code=502,
+            detail="Servizio narrazione AI temporaneamente non disponibile.",
+        )
+
+    return NarrateStopResponse(
+        artwork_id=artwork_id,
+        narration=res.text,
+        next_artwork_id=next_art["id"] if next_art is not None else None,
+        next_artwork_title=next_title,
+        next_room=next_room,
+        floor_change=floor_change,
         language=payload.language,
         tone=payload.tone,
         llm_provider=res.provider,

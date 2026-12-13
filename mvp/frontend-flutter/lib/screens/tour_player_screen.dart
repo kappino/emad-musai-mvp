@@ -56,6 +56,8 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   String _tone = 'standard';
 
   final Map<int, List<GuideAnswer>> _answersByArtId = {};
+  final Map<String, String> _narrations = {};
+  final Set<String> _loadingNarrations = {};
   final TextEditingController _inputCtrl = TextEditingController();
   final VoiceGuideService _voice = VoiceGuideService();
   bool _asking = false;
@@ -65,6 +67,51 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   void initState() {
     super.initState();
     _pageCtrl = PageController();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.stops.isNotEmpty) {
+        _ensureNarration(0);
+      }
+    });
+  }
+
+  String _narrationKey(int idx) {
+    final stop = widget.stops[idx];
+    final next = idx + 1 < widget.stops.length ? widget.stops[idx + 1] : null;
+    return '${stop.id}_${next?.id ?? 0}_${_language}_$_tone';
+  }
+
+  Future<String?> _ensureNarration(int idx) async {
+    if (idx < 0 || idx >= widget.stops.length) return null;
+    final key = _narrationKey(idx);
+    if (_narrations.containsKey(key)) return _narrations[key];
+    if (_loadingNarrations.contains(key)) return null;
+
+    final stop = widget.stops[idx];
+    final next = idx + 1 < widget.stops.length ? widget.stops[idx + 1] : null;
+    setState(() => _loadingNarrations.add(key));
+    try {
+      final repo = context.read<MuseumRepository>();
+      final text = await repo.narrateTourStop(
+        artwork: stop,
+        nextArtwork: next,
+        stepIndex: idx + 1,
+        totalSteps: widget.stops.length,
+        tourTitle: widget.tourTitle,
+        language: _language,
+        tone: _tone,
+      );
+      if (!mounted) return null;
+      setState(() {
+        _loadingNarrations.remove(key);
+        if (text.isNotEmpty) _narrations[key] = text;
+      });
+      return text;
+    } catch (_) {
+      if (mounted) {
+        setState(() => _loadingNarrations.remove(key));
+      }
+      return null;
+    }
   }
 
   @override
@@ -84,8 +131,15 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
       return;
     }
     setState(() => _speaking = true);
+    final key = _narrationKey(_index);
+    final narrated = _narrations[key] ?? await _ensureNarration(_index);
+    if (!mounted || !_speaking) return;
+    final rawText = (narrated != null && narrated.isNotEmpty)
+        ? narrated
+        : '${art.title}, di ${art.artist}. ${art.description}';
+    final cleanForSpeech = rawText.replaceAll(RegExp(r'[*_`#]'), '');
     await _voice.speak(
-      '${art.title}, di ${art.artist}. ${art.description}',
+      cleanForSpeech,
       language: _language,
       onDone: () {
         if (mounted) setState(() => _speaking = false);
@@ -222,6 +276,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                       onSelected: (_) {
                         setState(() => _language = code);
                         setModal(() {});
+                        _ensureNarration(_index);
                       },
                     ),
                 ],
@@ -241,6 +296,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                       onSelected: (_) {
                         setState(() => _tone = code);
                         setModal(() {});
+                        _ensureNarration(_index);
                       },
                     ),
                 ],
@@ -367,6 +423,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                   _index = i;
                   _speaking = false;
                 });
+                _ensureNarration(i);
               },
               itemBuilder: (context, idx) {
                 final stop = widget.stops[idx];
@@ -417,7 +474,14 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                   );
                 }
 
-                // VISTA TESTO & CONVERSAZIONE (stile musa.guide: testo grande leggibile in sala)
+                // VISTA TESTO & CONVERSAZIONE (narrazione guidata AI + Q&A)
+                final nKey = _narrationKey(idx);
+                final narration = _narrations[nKey];
+                final isNarrating = _loadingNarrations.contains(nKey);
+                final stopNext = idx + 1 < widget.stops.length
+                    ? widget.stops[idx + 1]
+                    : null;
+
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                   children: [
@@ -438,14 +502,84 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                           ),
                         ),
                       ),
+                    if (isNarrating && narration == null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: accent,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'La guida sta preparando il racconto della tappa...',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: MuseumTheme.mutedInk,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     SimpleMarkdownText(
-                      stop.description,
+                      narration ?? stop.description,
                       style: const TextStyle(
                         fontSize: 16.2,
                         height: 1.58,
                         color: Color(0xFF232220),
                       ),
                     ),
+                    if (stopNext != null) ...[
+                      const SizedBox(height: 14),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => _goTo(idx + 1),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF6F5F1),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: MuseumTheme.border),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                stopNext.floor != stop.floor
+                                    ? Icons.stairs_rounded
+                                    : Icons.arrow_forward_rounded,
+                                size: 17,
+                                color: accent,
+                              ),
+                              const SizedBox(width: 9),
+                              Expanded(
+                                child: Text(
+                                  'Prossima tappa: ${stopNext.title} · ${stopNext.floorLabel}, ${stopNext.room.split('·').first.trim()}',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: MuseumTheme.ink,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 18,
+                                color: MuseumTheme.mutedInk,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                     if (answers.isNotEmpty) ...[
                       const SizedBox(height: 18),
                       const Divider(),
@@ -526,7 +660,10 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                     ),
                   ),
                   backgroundColor: const Color(0xFFF3F2EE),
-                  onPressed: () => setState(() => _showText = !_showText),
+                  onPressed: () {
+                    setState(() => _showText = !_showText);
+                    if (_showText) _ensureNarration(_index);
+                  },
                 ),
                 const SizedBox(width: 6),
                 for (final h in hooks) ...[
