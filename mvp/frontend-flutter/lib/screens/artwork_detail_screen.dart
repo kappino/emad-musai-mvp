@@ -422,12 +422,14 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
                           : const Color(0xFFE4E4E0),
                     ),
                   ),
-                  child: Icon(
-                    _listening ? Icons.stop_rounded : Icons.mic,
-                    size: 20,
-                    color: _listening
-                        ? Colors.white
-                        : const Color(0xFF141414),
+                  child: Center(
+                    child: MicGlyphIcon(
+                      listening: _listening,
+                      size: 19,
+                      color: _listening
+                          ? Colors.white
+                          : const Color(0xFF141414),
+                    ),
                   ),
                 ),
               ),

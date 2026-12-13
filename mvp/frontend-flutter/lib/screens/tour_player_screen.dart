@@ -772,12 +772,14 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                                     : const Color(0xFFEBE9E3),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                _listening ? Icons.stop_rounded : Icons.mic,
-                                size: 17,
-                                color: _listening
-                                    ? Colors.white
-                                    : MuseumTheme.ink,
+                              child: Center(
+                                child: MicGlyphIcon(
+                                  listening: _listening,
+                                  size: 16,
+                                  color: _listening
+                                      ? Colors.white
+                                      : MuseumTheme.ink,
+                                ),
                               ),
                             ),
                             onPressed: _asking ? null : _toggleDictation,

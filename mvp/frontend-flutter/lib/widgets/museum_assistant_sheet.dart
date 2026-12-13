@@ -406,10 +406,12 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                             color: _listening ? accent : MuseumTheme.border,
                           ),
                         ),
-                        child: Icon(
-                          _listening ? Icons.stop_rounded : Icons.mic,
-                          size: 20,
-                          color: _listening ? Colors.white : MuseumTheme.ink,
+                        child: Center(
+                          child: MicGlyphIcon(
+                            listening: _listening,
+                            size: 19,
+                            color: _listening ? Colors.white : MuseumTheme.ink,
+                          ),
                         ),
                       ),
                     ),
