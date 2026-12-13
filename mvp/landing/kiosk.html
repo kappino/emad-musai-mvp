@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MusAI · Schermo Reception QR</title>
+  <meta name="theme-color" content="#141311">
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --ink: #161614;
+      --muted: #5F5E58;
+      --border: #E2DFD5;
+      --accent: #9B2B23;
+      --accent-soft: #F9ECEA;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body.uffizi {
+      --accent: #8F6D2E;
+      --accent-soft: #F7F2E6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .kiosk {
+      display: grid;
+      grid-template-columns: 1.32fr 0.95fr;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* LEFT: Ambient Artwork Carousel */
+    .stage {
+      position: relative;
+      background: #141311;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+    }
+    .slide.active {
+      opacity: 1;
+      z-index: 2;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.0);
+      transition: transform 7s ease-out;
+    }
+    .slide.active img {
+      transform: scale(1.06);
+    }
+
+    .stage-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: linear-gradient(
+        180deg,
+        rgba(14, 13, 12, 0.45) 0%,
+        rgba(14, 13, 12, 0.05) 35%,
+        rgba(14, 13, 12, 0.12) 60%,
+        rgba(14, 13, 12, 0.88) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 42px;
+      color: #FFFFFF;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wordmark {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wordmark-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .museum-chip {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      background: rgba(20, 19, 17, 0.58);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .caption-wrap {
+      max-width: 640px;
+    }
+
+    .caption-room {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 6px;
+    }
+
+    .caption-title {
+      font-family: var(--serif);
+      font-size: clamp(28px, 3vw, 42px);
+      line-height: 1.12;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .caption-sub {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.84);
+      margin-bottom: 18px;
+    }
+
+    .progress-bars {
+      display: flex;
+      gap: 8px;
+      max-width: 320px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #FFFFFF;
+    }
+    .progress-track.done .progress-fill { width: 100%; }
+    .progress-track.running .progress-fill {
+      width: 100%;
+      transition: width 6s linear;
+    }
+
+    /* RIGHT: Reception QR Totem Panel */
+    .panel {
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      padding: 40px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .panel h1 {
+      font-family: var(--serif);
+      font-size: clamp(26px, 2.4vw, 36px);
+      line-height: 1.16;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+
+    .panel-lead {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .qr-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: 18px 0;
+    }
+
+    .qr-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(22, 22, 20, 0.07);
+      margin-bottom: 14px;
+    }
+
+    .qr-card img {
+      width: clamp(190px, 21vw, 260px);
+      height: clamp(190px, 21vw, 260px);
+      display: block;
+    }
+
+    .qr-hint {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .qr-hint-en {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .steps {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      padding: 16px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      color: #2B2A26;
+    }
+    .steps li {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .step-n {
+      font-family: var(--serif);
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 13px;
+      min-width: 18px;
+    }
+
+    /* Discreet bottom controls (fade slightly when idle) */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      transition: opacity 0.4s ease;
+    }
+    body.idle .controls {
+      opacity: 0.25;
+    }
+    .controls:hover {
+      opacity: 1 !important;
+    }
+
+    .switcher {
+      display: inline-flex;
+      background: #EAE7DF;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .sw-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .sw-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .ctrl-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .ctrl-btn:hover { border-color: var(--ink); }
+
+    /* Responsive fallback for portrait screens / vertical totems */
+    @media (max-width: 900px) {
+      html, body { overflow: auto; }
+      .kiosk {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100vh;
+      }
+      .stage { height: 46vh; min-height: 320px; }
+      .panel { border-left: none; border-top: 1px solid var(--border); padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="kiosk">
+    <section class="stage" aria-label="Galleria opere">
+      <div id="slides"></div>
+      <div class="stage-scrim">
+        <div class="stage-top">
+          <div class="wordmark"><span class="wordmark-dot"></span>MusAI</div>
+          <div class="museum-chip" id="museum-chip">MANN · Napoli</div>
+        </div>
+        <div class="caption-wrap">
+          <div class="caption-room" id="cap-room"></div>
+          <div class="caption-title" id="cap-title"></div>
+          <div class="caption-sub" id="cap-sub"></div>
+          <div class="progress-bars" id="progress-bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div>
+        <span class="eyebrow" id="panel-eyebrow">Guida Digitale · Zero Download</span>
+        <h1 id="panel-heading">Esplora il museo dal tuo smartphone.</h1>
+        <p class="panel-lead" id="panel-lead">
+          Planimetria ufficiale, percorsi su misura e audioguida interattiva nella tua lingua — nessuna app da installare.
+        </p>
+      </div>
+
+      <div class="qr-center">
+        <div class="qr-card">
+          <img id="qr-img" src="/api/qr.svg?museum=mann" alt="QR Code Guida Museale">
+        </div>
+        <div class="qr-hint">Inquadra con la fotocamera</div>
+        <div class="qr-hint-en">Scan with your camera · Free browser guide</div>
+      </div>
+
+      <ul class="steps">
+        <li><span class="step-n">01</span><span>Apri la fotocamera e inquadra il codice QR.</span></li>
+        <li><span class="step-n">02</span><span>Scegli la durata della visita (30 min, 1 ora, 2 ore) o un percorso tematico.</span></li>
+        <li><span class="step-n">03</span><span>Segui la planimetria, ascolta l'audioguida e fai qualsiasi domanda sulle opere.</span></li>
+      </ul>
+
+      <div class="controls">
+        <div class="switcher" role="group" aria-label="Seleziona museo">
+          <button class="sw-btn" id="btn-mann" onclick="setMuseum('mann')">MANN</button>
+          <button class="sw-btn" id="btn-uffizi" onclick="setMuseum('uffizi')">Uffizi</button>
+        </div>
+        <div class="ctrl-actions">
+          <a class="ctrl-btn" id="open-app-link" href="/app/?museum=mann">Apri App</a>
+          <button class="ctrl-btn" id="fs-btn" onclick="toggleFullscreen()">Schermo intero</button>
+          <a class="ctrl-btn" href="/">Home</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const MUSEUMS = {
+      mann: {
+        chip: 'MANN · Museo Archeologico Nazionale',
+        eyebrow: 'MANN Napoli · Guida Digitale',
+        heading: 'Esplora il MANN dal tuo smartphone.',
+        lead: '123 opere su planimetria ufficiale (Livelli 0, 1 e 2), stato prestiti in tempo reale e audioguida multilingua.',
+        slides: [
+          { img: '/img/MANN-6001.jpg', title: 'Ercole Farnese', sub: 'Glicone di Atene da Lisippo · III sec. d.C.', room: 'Livello 0 · Sala 11 · Collezione Farnese' },
+          { img: '/img/MANN-10020.jpg', title: 'Mosaico di Alessandro', sub: 'Casa del Fauno, Pompei · II sec. a.C.', room: 'Livello 1 · Sala 61 · Mosaici' },
+          { img: '/img/MANN-6002.jpg', title: 'Toro Farnese', sub: 'Apollonio e Taurisco · Il più grande gruppo marmoreo dell’antichità', room: 'Livello 0 · Sala 16 · Collezione Farnese' },
+          { img: '/img/MANN-9991.jpg', title: 'Cave Canem', sub: 'Casa del Poeta Tragico, Pompei · I sec. d.C.', room: 'Livello 1 · Sala 58 · Mosaici' },
+          { img: '/img/MANN-6011.jpg', title: 'Doriforo', sub: 'Copia romana dal Canone di Policleto · I sec. a.C.', room: 'Livello 0 · Sala 14 · Scultura Greca' }
+        ]
+      },
+      uffizi: {
+        chip: 'Galleria degli Uffizi · Firenze',
+        eyebrow: 'Uffizi Firenze · Guida Digitale',
+        heading: 'Esplora gli Uffizi dal tuo smartphone.',
+        lead: '50 capolavori su planimetria ufficiale (2° e 1° Piano), percorsi Rinascimentali e audioguida multilingua.',
+        slides: [
+          { img: '/img/UFF-878.jpg', title: 'Nascita di Venere', sub: 'Sandro Botticelli · Tempera su tela, ca. 1485', room: '2° Piano · Sale A11–A12 · Botticelli' },
+          { img: '/img/UFF-1456.jpg', title: 'Tondo Doni', sub: 'Michelangelo Buonarroti · Sacra Famiglia, ca. 1506', room: '2° Piano · Sala A38 · Michelangelo e Raffaello' },
+          { img: '/img/UFF-8360.jpg', title: 'La Primavera', sub: 'Sandro Botticelli · Tempera su tavola, ca. 1480', room: '2° Piano · Sale A11–A12 · Botticelli' },
+          { img: '/img/UFF-1437.jpg', title: 'Venere di Urbino', sub: 'Tiziano Vecellio · Olio su tela, 1538', room: '1° Piano · Sala D23 · Tiziano' },
+          { img: '/img/UFF-5312.jpg', title: 'Bacco', sub: 'Caravaggio · Olio su tela, ca. 1598', room: '1° Piano · Sala E4 · Caravaggio' }
+        ]
+      }
+    };
+
+    let activeMuseum = 'mann';
+    let currentIdx = 0;
+    let timer = null;
+    let idleTimer = null;
+
+    function setMuseum(id, pushUrl = true) {
+      activeMuseum = id === 'uffizi' ? 'uffizi' : 'mann';
+      const cfg = MUSEUMS[activeMuseum];
+      document.body.classList.toggle('uffizi', activeMuseum === 'uffizi');
+      document.title = `MusAI · QR Reception (${activeMuseum === 'uffizi' ? 'Uffizi' : 'MANN'})`;
+
+      document.getElementById('museum-chip').textContent = cfg.chip;
+      document.getElementById('panel-eyebrow').textContent = cfg.eyebrow;
+      document.getElementById('panel-heading').textContent = cfg.heading;
+      document.getElementById('panel-lead').textContent = cfg.lead;
+      document.getElementById('qr-img').src = `/api/qr.svg?museum=${activeMuseum}`;
+      document.getElementById('open-app-link').href = `/app/?museum=${activeMuseum}`;
+      document.getElementById('btn-mann').classList.toggle('active', activeMuseum === 'mann');
+      document.getElementById('btn-uffizi').classList.toggle('active', activeMuseum === 'uffizi');
+
+      if (pushUrl) {
+        const u = new URL(window.location.href);
+        u.searchParams.set('museum', activeMuseum);
+        window.history.replaceState({}, '', u);
+      }
+
+      const slidesEl = document.getElementById('slides');
+      const barsEl = document.getElementById('progress-bars');
+      slidesEl.innerHTML = cfg.slides.map((s, i) =>
+        `<div class="slide${i === 0 ? ' active' : ''}"><img src="${s.img}" alt="${s.title}"></div>`
+      ).join('');
+      barsEl.innerHTML = cfg.slides.map(() =>
+        `<div class="progress-track"><div class="progress-fill"></div></div>`
+      ).join('');
+
+      currentIdx = 0;
+      showSlide(0);
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        currentIdx = (currentIdx + 1) % cfg.slides.length;
+        showSlide(currentIdx);
+      }, 6000);
+    }
+
+    function showSlide(idx) {
+      const cfg = MUSEUMS[activeMuseum];
+      const slideNodes = document.querySelectorAll('#slides .slide');
+      const barNodes = document.querySelectorAll('#progress-bars .progress-track');
+      slideNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
+      barNodes.forEach((b, i) => {
+        b.classList.remove('running', 'done');
+        if (i < idx) b.classList.add('done');
+      });
+      // Force reflow so CSS 6s width transition restarts cleanly
+      void barNodes[idx]?.offsetWidth;
+      barNodes[idx]?.classList.add('running');
+
+      const item = cfg.slides[idx];
+      document.getElementById('cap-room').textContent = item.room;
+      document.getElementById('cap-title').textContent = item.title;
+      document.getElementById('cap-sub').textContent = item.sub;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    function resetIdle() {
+      document.body.classList.remove('idle');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => document.body.classList.add('idle'), 5000);
+    }
+    ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(ev =>
+      window.addEventListener(ev, resetIdle, { passive: true })
+    );
+    resetIdle();
+
+    const params = new URLSearchParams(window.location.search);
+    setMuseum(params.get('museum') === 'uffizi' ? 'uffizi' : 'mann', false);
+  </script>
+</body>
+</html>

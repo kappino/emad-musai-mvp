@@ -74,6 +74,11 @@ def redirect_app_slash():
     return RedirectResponse(url="/app/", status_code=307)
 
 
+@app.get("/kiosk")
+def redirect_kiosk(museum: str = Query(default="mann", pattern="^(mann|uffizi)$")):
+    return RedirectResponse(url=f"/kiosk.html?museum={museum}", status_code=307)
+
+
 app.include_router(auth.router)
 app.include_router(artworks.router)
 app.include_router(tours.router)

@@ -345,6 +345,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final lvl0Count = _allArtworks.where((a) => a.floor == 0).length;
     final lvl1Count = _allArtworks.where((a) => a.floor == 1).length;
     final lvl2Count = _allArtworks.where((a) => a.floor == 2).length;
+    final screenW = MediaQuery.sizeOf(context).width;
+    final hPad = screenW > 1120 ? (screenW - 1080) / 2 : 16.0;
+    final dashCols = screenW >= 820 ? 4 : 2;
+    final gridCols = screenW >= 1000 ? 4 : (screenW >= 640 ? 3 : 2);
 
     return Scaffold(
       appBar: AppBar(
@@ -400,7 +404,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             // Search Bar (sempre accessibile per trovare subito qualsiasi opera)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 12),
                 child: TextField(
                   controller: _searchCtrl,
                   onChanged: (v) => setState(() => _query = v),
@@ -461,7 +465,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               // 1. Scegli un percorso (poster deck fotografico full-bleed stile musa.guide)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                  padding: EdgeInsets.fromLTRB(hPad, 2, hPad, 10),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -560,7 +564,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         }
                         return ListView.separated(
                           scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: EdgeInsets.symmetric(horizontal: hPad),
                           itemCount: posters.length,
                           separatorBuilder: (_, _) => const SizedBox(width: 12),
                           itemBuilder: (_, idx) =>
@@ -572,14 +576,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 ),
               ),
 
-              // 2. Dashboard 2x2: Percorsi · Planimetria · Collezione · Storia
+              // 2. Dashboard: Percorsi · Planimetria · Collezione · Storia
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 20),
                 sliver: SliverGrid.count(
-                  crossAxisCount: 2,
+                  crossAxisCount: dashCols,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 1.48,
+                  childAspectRatio: dashCols == 4 ? 1.65 : 1.48,
                   children: [
                     _DashboardTile(
                       icon: Icons.alt_route_rounded,
@@ -620,7 +624,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               // 3. Capolavori in sala (carosello orizzontale pulito)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 10),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -658,7 +662,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     height: 238,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(horizontal: hPad),
                       itemCount: highlights.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 12),
                       itemBuilder: (context, index) {
@@ -684,7 +688,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               SliverToBoxAdapter(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 12),
                   child: Row(
                     children: [
                       _FilterTab(
@@ -728,15 +732,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 88),
                   sliver: SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 0.72,
-                        ),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: gridCols,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.74,
+                    ),
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final art = visible[index];
                       return _ArtworkCard(

@@ -83,41 +83,6 @@ class MusAiApp extends StatelessWidget {
             title: 'MusAI · MANN & Uffizi',
             debugShowCheckedModeBanner: false,
             theme: MuseumTheme.buildTheme(isUffizi: plan.isUffizi),
-            builder: (context, child) {
-              if (!kIsWeb || child == null) {
-                return child ?? const SizedBox.shrink();
-              }
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  if (constraints.maxWidth <= 560) return child;
-                  return ColoredBox(
-                    color: const Color(0xFFE9E5DC),
-                    child: Center(
-                      child: Container(
-                        width: 460,
-                        height: constraints.maxHeight,
-                        decoration: BoxDecoration(
-                          border: Border.symmetric(
-                            vertical: BorderSide(
-                              color: Colors.black.withValues(alpha: 0.08),
-                            ),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.10),
-                              blurRadius: 32,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: child,
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
             home: const HomeShell(),
           );
         },
