@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY sql ./sql
 COPY landing ./landing
+COPY web-pwa ./web
 COPY backend-fastapi/app ./app
 
 RUN useradd --create-home --shell /bin/sh appuser \
