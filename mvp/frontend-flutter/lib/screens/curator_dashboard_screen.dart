@@ -5,7 +5,9 @@ import '../models/artwork.dart';
 import '../providers/curator_auth_provider.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
+import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
+import '../widgets/simple_markdown_text.dart';
 import '../widgets/status_badge.dart';
 import 'admin_settings_screen.dart';
 
@@ -25,6 +27,15 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
   bool _loading = true;
   String? _error;
   String _loadedMuseumId = 'mann';
+  String _catalogQuery = '';
+  String _catalogFilter = 'all'; // all | enrich | unavailable
+  final TextEditingController _catalogSearchCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _catalogSearchCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -61,12 +72,15 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     }
   }
 
-  Future<void> _openEditor({Artwork? existing}) async {
+  Future<void> _openEditor({Artwork? existing, String? initialRawNotes}) async {
     final museumId = context.read<VisitPlanProvider>().activeMuseumId;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) =>
-            _CuratorArtworkEditorScreen(museumId: museumId, existing: existing),
+        builder: (_) => _CuratorArtworkEditorScreen(
+          museumId: museumId,
+          existing: existing,
+          initialRawNotes: initialRawNotes,
+        ),
       ),
     );
     if (mounted && saved == true) _load();
@@ -116,17 +130,95 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
-      showDialog(
+      final targetArt = _artworks
+          .where((a) => a.id == item.artworkId)
+          .firstOrNull;
+      showModalBottomSheet<void>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('Sintesi · ${item.artworkTitle}'),
-          content: SingleChildScrollView(child: Text(text)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Chiudi'),
+        isScrollControlled: true,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (ctx) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.62,
+          minChildSize: 0.4,
+          maxChildSize: 0.9,
+          builder: (ctx, scrollCtrl) => Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD6D3CB),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Sintesi domande · ${item.artworkTitle}',
+                  style: MuseumTheme.serifTitle(size: 18),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '${item.questionsCount} domande analizzate · ${item.room.replaceAll(' (Open Data)', '')}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: MuseumTheme.mutedInk,
+                  ),
+                ),
+                const Divider(height: 22),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: scrollCtrl,
+                    child: SimpleMarkdownText(
+                      text,
+                      style: const TextStyle(
+                        fontSize: 14.2,
+                        height: 1.55,
+                        color: MuseumTheme.ink,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    if (targetArt != null)
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () {
+                            Navigator.of(ctx).pop();
+                            final prefill = [
+                              if (targetArt.description.isNotEmpty)
+                                'Scheda attuale:\n${targetArt.description}',
+                              'Chiarimenti emersi dalle domande dei visitatori:\n$text',
+                            ].join('\n\n');
+                            _openEditor(
+                              existing: targetArt,
+                              initialRawNotes: prefill,
+                            );
+                          },
+                          icon: const Icon(Icons.edit_note_rounded, size: 18),
+                          label: const Text('Integra nella scheda'),
+                        ),
+                      ),
+                    if (targetArt != null) const SizedBox(width: 8),
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      child: const Text('Chiudi'),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     } catch (e) {
@@ -316,92 +408,206 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     );
   }
 
+  bool _needsEnrichment(Artwork a) =>
+      a.room.contains('(Open Data)') || a.description.trim().length < 140;
+
   Widget _buildCatalogTab() {
+    final q = _catalogQuery.trim().toLowerCase();
+    final enrichCount = _artworks.where(_needsEnrichment).length;
+    final unavailCount = _artworks.where((a) => !a.isExhibited).length;
+    final filtered = _artworks.where((a) {
+      if (_catalogFilter == 'enrich' && !_needsEnrichment(a)) return false;
+      if (_catalogFilter == 'unavailable' && a.isExhibited) return false;
+      if (q.isEmpty) return true;
+      return a.title.toLowerCase().contains(q) ||
+          a.room.toLowerCase().contains(q) ||
+          a.code.toLowerCase().contains(q) ||
+          a.artist.toLowerCase().contains(q);
+    }).toList();
+
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 2, 16, 96),
-        itemCount: _artworks.length,
-        itemBuilder: (context, i) {
-          final art = _artworks[i];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => _openEditor(existing: art),
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(
-                  children: [
-                    ArtworkPhoto(
-                      artwork: art,
-                      width: 56,
-                      height: 68,
-                      borderRadius: BorderRadius.circular(12),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _catalogSearchCtrl,
+                  onChanged: (v) => setState(() => _catalogQuery = v),
+                  style: const TextStyle(fontSize: 13.5),
+                  decoration: InputDecoration(
+                    hintText: 'Cerca opera, sala o codice...',
+                    prefixIcon: const Icon(Icons.search, size: 19),
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            art.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                              color: Color(0xFF1C1917),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${art.floorLabel} · ${art.room}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF78716C),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          StatusBadge(artwork: art, compact: true),
-                        ],
-                      ),
-                    ),
-                    PopupMenuButton<String>(
-                      enabled: !_updatingStatuses.contains(art.id),
-                      tooltip: 'Cambia stato rapido',
-                      icon: const Icon(Icons.more_vert_rounded),
-                      onSelected: (v) {
-                        if (v == 'edit') {
-                          _openEditor(existing: art);
-                        } else {
-                          _quickChangeStatus(art, v);
-                        }
-                      },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(
-                          value: 'exhibited',
-                          child: Text('Segna come Esposta'),
-                        ),
-                        PopupMenuItem(
-                          value: 'on_loan',
-                          child: Text('Segna In prestito'),
-                        ),
-                        PopupMenuItem(
-                          value: 'restoration',
-                          child: Text('Segna In restauro'),
-                        ),
-                        PopupMenuDivider(),
-                        PopupMenuItem(
-                          value: 'edit',
-                          child: Text('Modifica scheda'),
-                        ),
-                      ],
-                    ),
-                  ],
+                    suffixIcon: _catalogQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close, size: 17),
+                            onPressed: () {
+                              _catalogSearchCtrl.clear();
+                              setState(() => _catalogQuery = '');
+                            },
+                          )
+                        : null,
+                  ),
                 ),
-              ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 34,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final (String key, String label) in [
+                        ('all', 'Tutte (${_artworks.length})'),
+                        ('enrich', 'Da arricchire ($enrichCount)'),
+                        ('unavailable', 'Non in sala ($unavailCount)'),
+                      ]) ...[
+                        ChoiceChip(
+                          label: Text(
+                            label,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          selected: _catalogFilter == key,
+                          onSelected: (_) =>
+                              setState(() => _catalogFilter = key),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-          );
-        },
+          ),
+          Expanded(
+            child: filtered.isEmpty
+                ? const Center(child: Text('Nessuna opera trovata.'))
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 96),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, i) {
+                      final art = filtered[i];
+                      final bare = _needsEnrichment(art);
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => _openEditor(existing: art),
+                          child: Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Row(
+                              children: [
+                                ArtworkPhoto(
+                                  artwork: art,
+                                  width: 56,
+                                  height: 68,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        art.title,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 14,
+                                          color: Color(0xFF1C1917),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${art.floorLabel} · ${art.room.replaceAll(' (Open Data)', '')}',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: Color(0xFF78716C),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 4,
+                                        children: [
+                                          StatusBadge(
+                                            artwork: art,
+                                            compact: true,
+                                          ),
+                                          if (bare)
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 7,
+                                                    vertical: 2.5,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFF3F2EE),
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                                border: Border.all(
+                                                  color: MuseumTheme.border,
+                                                ),
+                                              ),
+                                              child: const Text(
+                                                'Da arricchire',
+                                                style: TextStyle(
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: MuseumTheme.mutedInk,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                PopupMenuButton<String>(
+                                  enabled: !_updatingStatuses.contains(art.id),
+                                  tooltip: 'Cambia stato rapido',
+                                  icon: const Icon(Icons.more_vert_rounded),
+                                  onSelected: (v) {
+                                    if (v == 'edit') {
+                                      _openEditor(existing: art);
+                                    } else {
+                                      _quickChangeStatus(art, v);
+                                    }
+                                  },
+                                  itemBuilder: (_) => const [
+                                    PopupMenuItem(
+                                      value: 'exhibited',
+                                      child: Text('Segna come Esposta'),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'on_loan',
+                                      child: Text('Segna In prestito'),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'restoration',
+                                      child: Text('Segna In restauro'),
+                                    ),
+                                    PopupMenuDivider(),
+                                    PopupMenuItem(
+                                      value: 'edit',
+                                      child: Text('Modifica scheda'),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -499,6 +705,23 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     );
   }
 
+  String _doubtsMetaLine(ArtworkDoubts d) {
+    final baseRoom = d.room.replaceAll(' (Open Data)', '');
+    if (d.recentQuestions.isEmpty) return baseRoom;
+    final langs = <String, int>{};
+    var kidsCount = 0;
+    for (final q in d.recentQuestions) {
+      final code = q.language.toUpperCase();
+      langs[code] = (langs[code] ?? 0) + 1;
+      if (q.tone == 'kids') kidsCount++;
+    }
+    final langPart = langs.entries
+        .map((e) => '${e.key} ${e.value}')
+        .join(' · ');
+    final kidsPart = kidsCount > 0 ? ' · Bambini $kidsCount' : '';
+    return '$baseRoom\n$langPart$kidsPart';
+  }
+
   Widget _buildDoubtsTab() {
     return RefreshIndicator(
       onRefresh: _load,
@@ -519,7 +742,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                 ),
               ),
               subtitle: Text(
-                d.room,
+                _doubtsMetaLine(d),
                 style: const TextStyle(fontSize: 12, color: Color(0xFF78716C)),
               ),
               trailing: Container(
@@ -885,8 +1108,13 @@ class _CuratorTourEditorScreenState extends State<_CuratorTourEditorScreen> {
 class _CuratorArtworkEditorScreen extends StatefulWidget {
   final Artwork? existing;
   final String museumId;
+  final String? initialRawNotes;
 
-  const _CuratorArtworkEditorScreen({required this.museumId, this.existing});
+  const _CuratorArtworkEditorScreen({
+    required this.museumId,
+    this.existing,
+    this.initialRawNotes,
+  });
 
   @override
   State<_CuratorArtworkEditorScreen> createState() =>
@@ -909,6 +1137,7 @@ class _CuratorArtworkEditorScreenState
   String _status = 'exhibited';
   bool _generating = false;
   bool _saving = false;
+  bool _previewMarkdown = false;
 
   String _floorLabel(int floor) =>
       widget.museumId == 'uffizi' ? '$floor° Piano' : 'Livello $floor';
@@ -925,7 +1154,7 @@ class _CuratorArtworkEditorScreenState
     _period = TextEditingController(text: e?.period ?? '');
     _room = TextEditingController(text: e?.room ?? '');
     _statusNote = TextEditingController(text: e?.statusNote ?? '');
-    _rawNotes = TextEditingController();
+    _rawNotes = TextEditingController(text: widget.initialRawNotes ?? '');
     _summary = TextEditingController(text: e?.summary ?? '');
     _description = TextEditingController(text: e?.description ?? '');
     _floor = e?.floor ?? (widget.museumId == 'uffizi' ? 2 : 0);
@@ -947,23 +1176,29 @@ class _CuratorArtworkEditorScreenState
   }
 
   Future<void> _generateDraft() async {
-    if (_title.text.trim().isEmpty || _rawNotes.text.trim().length < 10) {
+    if (_title.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Inserisci titolo e almeno 10 caratteri di appunti grezzi.',
-          ),
+          content: Text('Inserisci almeno il titolo dell\'opera.'),
         ),
       );
       return;
     }
     setState(() => _generating = true);
     try {
+      final notes = _rawNotes.text.trim().isNotEmpty
+          ? _rawNotes.text.trim()
+          : [
+              if (_room.text.trim().isNotEmpty)
+                'Collocazione: ${_room.text.trim().replaceAll(' (Open Data)', '')}',
+              if (_summary.text.trim().isNotEmpty)
+                'Nota esistente: ${_summary.text.trim()}',
+            ].join('. ');
       final draft = await context.read<MuseumRepository>().generateCuratorDraft(
         title: _title.text.trim(),
         artist: _artist.text.trim(),
         period: _period.text.trim(),
-        rawNotes: _rawNotes.text.trim(),
+        rawNotes: notes,
       );
       if (!mounted) return;
       setState(() {
@@ -1133,7 +1368,7 @@ class _CuratorArtworkEditorScreenState
             controller: _rawNotes,
             maxLines: 3,
             decoration: const InputDecoration(
-              labelText: 'Appunti grezzi (materiale, storia, curiosità)',
+              labelText: 'Appunti grezzi o dubbi da integrare (facoltativo su opere Open Data)',
               alignLabelWithHint: true,
             ),
           ),
@@ -1147,20 +1382,79 @@ class _CuratorArtworkEditorScreenState
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.edit_note_rounded),
-            label: const Text('Genera bozza scheda'),
+            label: const Text('Genera / arricchisci bozza scheda'),
           ),
           const SizedBox(height: 14),
-          TextField(
-            controller: _summary,
-            maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Riassunto breve'),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Contenuto scheda (Markdown supportato)',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              TextButton.icon(
+                onPressed: () =>
+                    setState(() => _previewMarkdown = !_previewMarkdown),
+                icon: Icon(
+                  _previewMarkdown
+                      ? Icons.edit_outlined
+                      : Icons.visibility_outlined,
+                  size: 17,
+                ),
+                label: Text(_previewMarkdown ? 'Modifica' : 'Anteprima'),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _description,
-            maxLines: 5,
-            decoration: const InputDecoration(labelText: 'Scheda completa'),
-          ),
+          const SizedBox(height: 6),
+          if (_previewMarkdown)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: MuseumTheme.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_summary.text.trim().isNotEmpty) ...[
+                    SimpleMarkdownText(
+                      _summary.text.trim(),
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        height: 1.45,
+                        color: MuseumTheme.ink,
+                      ),
+                    ),
+                    const Divider(height: 20),
+                  ],
+                  SimpleMarkdownText(
+                    _description.text.trim().isEmpty
+                        ? '*Nessuna descrizione inserita.*'
+                        : _description.text.trim(),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.55,
+                      color: Color(0xFF292524),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            TextField(
+              controller: _summary,
+              maxLines: 2,
+              decoration: const InputDecoration(labelText: 'Riassunto breve'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _description,
+              maxLines: 5,
+              decoration: const InputDecoration(labelText: 'Scheda completa'),
+            ),
+          ],
           const SizedBox(height: 20),
           FilledButton.icon(
             onPressed: _saving ? null : _save,

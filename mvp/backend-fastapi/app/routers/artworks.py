@@ -339,11 +339,16 @@ async def generate_curator_draft(
         '"summary" (1 frase incisiva max 180 caratteri) e "description" (testo divulgativo rigoroso di 80-130 parole). '
         "Nessun markdown o testo extra fuori dal JSON."
     )
+    notes_block = (
+        payload.raw_notes
+        if payload.raw_notes
+        else "Nessun appunto aggiuntivo: redigi una scheda chiara basandoti solo sui metadati ufficiali sopra, senza inventare dettagli non verificabili."
+    )
     user_prompt = (
         f"Titolo: {payload.title}\n"
         f"Autore: {payload.artist or 'Non specificato'}\n"
         f"Periodo: {payload.period or 'Non specificato'}\n"
-        f"Appunti del curatore:\n{payload.raw_notes}"
+        f"Appunti del curatore:\n{notes_block}"
     )
     try:
         res = await generate_text(

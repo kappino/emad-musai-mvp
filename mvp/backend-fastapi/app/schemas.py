@@ -125,7 +125,7 @@ class CuratorDraftRequest(BaseModel):
     title: str = Field(..., min_length=2, max_length=160)
     artist: str = Field("", max_length=160)
     period: str = Field("", max_length=120)
-    raw_notes: str = Field(..., min_length=10, max_length=4000)
+    raw_notes: str = Field("", max_length=4000)
     provider: LlmProviderName | None = None
     model: str | None = None
 

@@ -503,7 +503,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                           ),
                         ),
                       ),
-                    Text(
+                    SimpleMarkdownText(
                       stop.description,
                       style: const TextStyle(
                         fontSize: 16.2,

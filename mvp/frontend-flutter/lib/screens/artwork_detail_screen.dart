@@ -236,7 +236,7 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
             ),
 
           const SizedBox(height: 16),
-          Text(
+          SimpleMarkdownText(
             art.description,
             style: const TextStyle(
               fontSize: 15,
