@@ -33,6 +33,17 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def pwa_no_stale_cache(request: Request, call_next):
+    response = await call_next(request)
+    p = request.url.path
+    if p.startswith("/app/") and (
+        p.endswith((".js", ".html", ".json")) or p == "/app/"
+    ):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(_: Request, exc: RequestValidationError):
     errors = exc.errors()
