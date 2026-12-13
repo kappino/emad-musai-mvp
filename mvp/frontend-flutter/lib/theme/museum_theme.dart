@@ -11,6 +11,32 @@ class MuseumTheme {
   static const Color mutedInk = Color(0xFF66635E);
   static const Color border = Color(0xFFE5E1D8);
 
+  static const RoundedRectangleBorder sheetShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  );
+
+  static BoxDecoration card({
+    double radius = 12,
+    Color color = Colors.white,
+    Color borderColor = border,
+    double borderWidth = 1,
+  }) => BoxDecoration(
+    color: color,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: borderColor, width: borderWidth),
+  );
+
+  static Widget sheetHandle() => Center(
+    child: Container(
+      width: 38,
+      height: 4,
+      decoration: BoxDecoration(
+        color: const Color(0xFFD6D3CB),
+        borderRadius: BorderRadius.circular(2),
+      ),
+    ),
+  );
+
   static Color accentFor(bool isUffizi) => isUffizi ? uffiziAccent : mannAccent;
 
   static Color canvasFor(bool isUffizi) =>

@@ -1,0 +1,372 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../models/artwork.dart';
+import '../providers/visit_plan_provider.dart';
+import '../repositories/museum_repository.dart';
+import '../theme/museum_theme.dart';
+import '../widgets/simple_markdown_text.dart';
+
+class CuratorArtworkEditorScreen extends StatefulWidget {
+  final Artwork? existing;
+  final String museumId;
+  final String? initialRawNotes;
+
+  const CuratorArtworkEditorScreen({
+    super.key,
+    required this.museumId,
+    this.existing,
+    this.initialRawNotes,
+  });
+
+  @override
+  State<CuratorArtworkEditorScreen> createState() =>
+      _CuratorArtworkEditorScreenState();
+}
+
+class _CuratorArtworkEditorScreenState
+    extends State<CuratorArtworkEditorScreen> {
+  late final TextEditingController _code;
+  late final TextEditingController _title;
+  late final TextEditingController _artist;
+  late final TextEditingController _period;
+  late final TextEditingController _room;
+  late final TextEditingController _statusNote;
+  late final TextEditingController _rawNotes;
+  late final TextEditingController _summary;
+  late final TextEditingController _description;
+
+  int _floor = 0;
+  String _status = 'exhibited';
+  bool _generating = false;
+  bool _saving = false;
+  bool _previewMarkdown = false;
+
+  String _floorLabel(int floor) =>
+      widget.museumId == 'uffizi' ? '$floor° Piano' : 'Livello $floor';
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    _code = TextEditingController(
+      text: e?.code ?? (widget.museumId == 'uffizi' ? 'UFF-' : 'MANN-'),
+    );
+    _title = TextEditingController(text: e?.title ?? '');
+    _artist = TextEditingController(text: e?.artist ?? '');
+    _period = TextEditingController(text: e?.period ?? '');
+    _room = TextEditingController(text: e?.room ?? '');
+    _statusNote = TextEditingController(text: e?.statusNote ?? '');
+    _rawNotes = TextEditingController(text: widget.initialRawNotes ?? '');
+    _summary = TextEditingController(text: e?.summary ?? '');
+    _description = TextEditingController(text: e?.description ?? '');
+    _floor = e?.floor ?? (widget.museumId == 'uffizi' ? 2 : 0);
+    _status = e?.status ?? 'exhibited';
+  }
+
+  @override
+  void dispose() {
+    _code.dispose();
+    _title.dispose();
+    _artist.dispose();
+    _period.dispose();
+    _room.dispose();
+    _statusNote.dispose();
+    _rawNotes.dispose();
+    _summary.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _generateDraft() async {
+    if (_title.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Inserisci almeno il titolo dell\'opera.'),
+        ),
+      );
+      return;
+    }
+    setState(() => _generating = true);
+    try {
+      final notes = _rawNotes.text.trim().isNotEmpty
+          ? _rawNotes.text.trim()
+          : [
+              if (_room.text.trim().isNotEmpty)
+                'Collocazione: ${_room.text.trim().replaceAll(' (Open Data)', '')}',
+              if (_summary.text.trim().isNotEmpty)
+                'Nota esistente: ${_summary.text.trim()}',
+            ].join('. ');
+      final draft = await context.read<MuseumRepository>().generateCuratorDraft(
+        title: _title.text.trim(),
+        artist: _artist.text.trim(),
+        period: _period.text.trim(),
+        rawNotes: notes,
+      );
+      if (!mounted) return;
+      setState(() {
+        _summary.text = draft.summary;
+        _description.text = draft.description;
+        _generating = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Scheda generata da ${draft.llmProvider}/${draft.llmModel} in ${draft.latencyMs} ms!',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _generating = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Errore generazione bozza: $e')));
+    }
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    try {
+      final e = widget.existing;
+      final room = _room.text.trim();
+      final keepPosition = e != null && e.floor == _floor && e.room == room;
+      final art = Artwork(
+        id: e?.id ?? 0,
+        museumId: e?.museumId ?? widget.museumId,
+        code: _code.text.trim(),
+        title: _title.text.trim(),
+        artist: _artist.text.trim().isEmpty ? 'Ignoto' : _artist.text.trim(),
+        period: _period.text.trim().isEmpty
+            ? 'Età classica'
+            : _period.text.trim(),
+        floor: _floor,
+        floorLabel: e != null && e.floor == _floor
+            ? e.floorLabel
+            : _floorLabel(_floor),
+        room: room,
+        roomOrder: keepPosition ? e.roomOrder : 999,
+        mapX: keepPosition ? e.mapX : 0.5,
+        mapY: keepPosition ? e.mapY : 0.5,
+        status: _status,
+        statusNote: _status == 'exhibited' ? '' : _statusNote.text.trim(),
+        summary: _summary.text.trim(),
+        description: _description.text.trim(),
+        imageUrl: e?.imageUrl ?? '',
+        updatedAt: DateTime.now(),
+      );
+      final saved = await context.read<MuseumRepository>().saveArtwork(
+        art,
+        isNew: widget.existing == null,
+      );
+      if (!mounted) return;
+      context.read<VisitPlanProvider>().applyArtworkUpdate(saved);
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Errore salvataggio: $e')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.existing == null ? 'Nuova Opera' : 'Modifica Opera'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _code,
+                  decoration: const InputDecoration(labelText: 'Codice'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: DropdownButtonFormField<int>(
+                  initialValue: _floor,
+                  decoration: const InputDecoration(labelText: 'Piano'),
+                  items: [
+                    for (final floor in {
+                      if (widget.museumId != 'uffizi') 0,
+                      1,
+                      2,
+                      _floor,
+                    })
+                      DropdownMenuItem(
+                        value: floor,
+                        child: Text(_floorLabel(floor)),
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => _floor = v ?? 0),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _title,
+            decoration: const InputDecoration(labelText: 'Titolo opera'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _artist,
+            decoration: const InputDecoration(labelText: 'Autore / Ambito'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _period,
+            decoration: const InputDecoration(labelText: 'Periodo'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _room,
+            decoration: const InputDecoration(labelText: 'Sala'),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _status,
+            decoration: const InputDecoration(
+              labelText: 'Stato esposizione live',
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'exhibited',
+                child: Text('Esposta in sala'),
+              ),
+              DropdownMenuItem(
+                value: 'on_loan',
+                child: Text('In prestito temporaneo'),
+              ),
+              DropdownMenuItem(
+                value: 'restoration',
+                child: Text('In restauro'),
+              ),
+            ],
+            onChanged: (v) => setState(() => _status = v ?? 'exhibited'),
+          ),
+          if (_status != 'exhibited') ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _statusNote,
+              decoration: const InputDecoration(
+                labelText: 'Nota prestito / restauro (visibile ai visitatori)',
+              ),
+            ),
+          ],
+          const Divider(height: 28),
+          Text(
+            'Bozza automatica',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _rawNotes,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText:
+                  'Appunti grezzi o dubbi da integrare (facoltativo su opere Open Data)',
+              alignLabelWithHint: true,
+            ),
+          ),
+          const SizedBox(height: 10),
+          FilledButton.tonalIcon(
+            onPressed: _generating ? null : _generateDraft,
+            icon: _generating
+                ? const SizedBox(
+                    height: 16,
+                    width: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.edit_note_rounded),
+            label: const Text('Genera / arricchisci bozza scheda'),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Contenuto scheda (Markdown supportato)',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              TextButton.icon(
+                onPressed: () =>
+                    setState(() => _previewMarkdown = !_previewMarkdown),
+                icon: Icon(
+                  _previewMarkdown
+                      ? Icons.edit_outlined
+                      : Icons.visibility_outlined,
+                  size: 17,
+                ),
+                label: Text(_previewMarkdown ? 'Modifica' : 'Anteprima'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (_previewMarkdown)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: MuseumTheme.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_summary.text.trim().isNotEmpty) ...[
+                    SimpleMarkdownText(
+                      _summary.text.trim(),
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        height: 1.45,
+                        color: MuseumTheme.ink,
+                      ),
+                    ),
+                    const Divider(height: 20),
+                  ],
+                  SimpleMarkdownText(
+                    _description.text.trim().isEmpty
+                        ? '*Nessuna descrizione inserita.*'
+                        : _description.text.trim(),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.55,
+                      color: Color(0xFF292524),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            TextField(
+              controller: _summary,
+              maxLines: 2,
+              decoration: const InputDecoration(labelText: 'Riassunto breve'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _description,
+              maxLines: 5,
+              decoration: const InputDecoration(labelText: 'Scheda completa'),
+            ),
+          ],
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: _saving ? null : _save,
+            icon: const Icon(Icons.save),
+            label: const Text('Salva opera'),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,33 +1,20 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/app_config.dart';
 import 'providers/curator_auth_provider.dart';
 import 'providers/visit_plan_provider.dart';
 import 'repositories/fastapi_museum_repository.dart';
 import 'repositories/museum_repository.dart';
-import 'repositories/supabase_museum_repository.dart';
 import 'screens/home_shell.dart';
 import 'theme/museum_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('it_IT');
   await AppConfig.loadRuntimeOverrides();
 
-  if (AppConfig.useSupabase && AppConfig.supabaseUrl.isNotEmpty) {
-    await Supabase.initialize(
-      url: AppConfig.supabaseUrl,
-      anonKey: AppConfig.supabaseAnonKey,
-    );
-  }
-
-  final MuseumRepository repo = AppConfig.useSupabase
-      ? SupabaseMuseumRepository()
-      : FastApiMuseumRepository();
+  final MuseumRepository repo = FastApiMuseumRepository();
   final auth = CuratorAuthProvider(repo);
   await auth.restore();
 

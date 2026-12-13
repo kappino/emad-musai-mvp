@@ -6,6 +6,10 @@ ArtworkStatus = Literal["exhibited", "on_loan", "restoration"]
 GuideTone = Literal["standard", "kids", "expert"]
 GuideLanguage = Literal["it", "en", "es", "fr"]
 LlmProviderName = Literal["groq", "gemini", "local"]
+TourCategory = Literal["Collezione", "Piano", "Tema"]
+
+# Coordinate di default usate dai seed Open Data per opere non ancora posizionate in planimetria.
+UNMAPPED_COORDS: tuple[float, float] = (0.5, 0.5)
 
 
 class LoginRequest(BaseModel):
@@ -47,7 +51,7 @@ class ArtworkOut(BaseModel):
 
     @property
     def has_mapped_location(self) -> bool:
-        return (self.map_x, self.map_y) != (0.5, 0.5)
+        return (self.map_x, self.map_y) != UNMAPPED_COORDS
 
 
 class ArtworkUpsertRequest(BaseModel):
@@ -164,6 +168,50 @@ class DoubtsAiSynthesisOut(BaseModel):
     artwork_id: int
     questions_analyzed: int
     synthesis: str
+    llm_provider: str
+    llm_model: str
+    latency_ms: int
+
+
+class TourCreateIn(BaseModel):
+    museum_id: str = Field(default="mann", min_length=2, max_length=40)
+    title: str = Field(..., min_length=2, max_length=120)
+    category: TourCategory = "Collezione"
+    description: str = Field(default="", max_length=400)
+    estimated_minutes: int = Field(default=25, ge=5, le=240)
+    artwork_ids: list[int] = Field(..., min_length=1, max_length=60)
+
+
+class TourOut(BaseModel):
+    id: int
+    museum_id: str = "mann"
+    title: str
+    category: str
+    description: str
+    estimated_minutes: int
+    artwork_ids: list[int]
+    created_at: str
+
+
+class AssistantChatIn(BaseModel):
+    museum_id: str = Field(default="mann", min_length=2, max_length=40)
+    message: str = Field(..., min_length=2, max_length=600)
+    language: GuideLanguage = "it"
+    provider: LlmProviderName | None = None
+    model: str | None = None
+
+
+class SuggestedArtworkOut(BaseModel):
+    id: int
+    title: str
+    room: str
+    floor_label: str
+    status: str
+
+
+class AssistantChatOut(BaseModel):
+    reply: str
+    suggested_artworks: list[SuggestedArtworkOut]
     llm_provider: str
     llm_model: str
     latency_ms: int

@@ -140,7 +140,8 @@ async def generate_text(
     if provider not in ALLOWED_MODELS:
         raise ValueError(f"Provider LLM non supportato: {provider}")
     if model_override:
-        allowed = ALLOWED_MODELS[provider] | {LLM_MODEL, GEMINI_MODEL, LOCAL_LLM_MODEL}
+        default_by_provider = {"groq": LLM_MODEL, "gemini": GEMINI_MODEL, "local": LOCAL_LLM_MODEL}
+        allowed = ALLOWED_MODELS[provider] | {default_by_provider[provider]}
         if model_override not in allowed:
             raise ValueError(f"Modello LLM non consentito per {provider}.")
     t0 = time.perf_counter()

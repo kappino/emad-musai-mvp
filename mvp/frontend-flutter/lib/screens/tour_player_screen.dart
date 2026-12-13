@@ -10,76 +10,22 @@ import '../widgets/artwork_photo.dart';
 import '../widgets/simple_markdown_text.dart';
 import '../widgets/status_badge.dart';
 
-/// Restituisce domande curiose e specifiche per l'opera.
+/// Restituisce domande rapide contestuali all'opera (valide per tutte le 173 opere).
 List<String> curiosityHooksFor(Artwork art) {
-  final t = art.title.toLowerCase();
   if (!art.isExhibited) {
-    return [
+    return const [
       'Dove si trova oggi e quando torna?',
       'Perché quest\'opera è così celebre?',
       'Quale opera simile posso vedere qui vicino?',
     ];
   }
-  if (t.contains('ercole')) {
-    return [
-      'Cosa nasconde dietro la schiena?',
-      'Perché sembra esausto?',
-      'Come fu ritrovata?',
-    ];
-  }
-  if (t.contains('alessandro') || t.contains('isso')) {
-    return [
-      'Dov\'è Dario III nella scena?',
-      'Quante tessere ci sono?',
-      'Cosa accade in questo istante?',
-    ];
-  }
-  if (t.contains('cave canem')) {
-    return ['Avvertimento o ironia?', 'Dove si trovava nella casa?'];
-  }
-  if (t.contains('toro farnese')) {
-    return ['Che scena sta accadendo?', 'È davvero un unico blocco?'];
-  }
-  if (t.contains('doriforo')) {
-    return ['Cos\'è il chiasmo?', 'Cosa teneva in mano?'];
-  }
-  if (t.contains('callipigia')) {
-    return ['Perché "Callipigia"?', 'Cosa c\'è di innovativo?'];
-  }
-  if (t.contains('atlante')) {
-    return ['Cosa c\'è sul globo?', 'Perché è unico?'];
-  }
-  if (t.contains('saffo') || t.contains('stilo')) {
-    return ['Era davvero Saffo?', 'Cosa raccontano stilo e tavolette?'];
-  }
-  if (t.contains('corridori')) {
-    return ['Di cosa sono fatti gli occhi?', 'Dove furono trovati?'];
-  }
-  if (t.contains('tirannicidi')) {
-    return ['Chi erano Armodio e Aristogitone?', 'Simbolo della democrazia?'];
-  }
-  if (t.contains('venere') && t.contains('nascita')) {
-    return ['Chi sono le figure ai lati?', 'Perché su tela e non tavola?'];
-  }
-  if (t.contains('primavera')) {
-    return ['In che ordine leggerla?', 'Quante specie di fiori ci sono?'];
-  }
-  if (t.contains('tondo doni')) {
-    return ['Unica tavola di Michelangelo?', 'Chi disegnò la cornice?'];
-  }
-  if (t.contains('annunciazione') || t.contains('magi')) {
-    return ['Tecnica di Leonardo qui?', 'Perché rimase incompiuta?'];
-  }
-  if (t.contains('medusa')) {
-    return ['Perché su uno scudo?', 'Come ottiene il 3D?'];
-  }
-  if (t.contains('urbino')) {
-    return ['Cosa simboleggia il cagnolino?', 'Perché rivoluzionò il nudo?'];
-  }
   return [
     'Dettaglio più curioso?',
     'Raccontamela in 30 secondi',
-    'Contesto storico?',
+    if (art.artist.isNotEmpty && art.artist != 'Ignoto')
+      'Chi era ${art.artist.split('(').first.trim()}?'
+    else
+      'Contesto storico e periodo?',
   ];
 }
 
@@ -181,9 +127,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
       context: context,
       backgroundColor: Colors.white,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: MuseumTheme.sheetShape,
       builder: (ctx) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.55,
@@ -191,14 +135,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
         builder: (_, scrollCtrl) => Column(
           children: [
             const SizedBox(height: 10),
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD6D3CB),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            MuseumTheme.sheetHandle(),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
               child: Row(
@@ -260,9 +197,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-      ),
+      shape: MuseumTheme.sheetShape,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModal) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
@@ -647,26 +582,17 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                         vertical: 11,
                       ),
                       suffixIcon: IconButton(
+                        tooltip: 'Invia domanda',
                         icon: Icon(
-                          _inputCtrl.text.trim().isEmpty
-                              ? Icons.mic_none_rounded
-                              : Icons.arrow_upward_rounded,
+                          Icons.arrow_upward_rounded,
                           size: 20,
-                          color: MuseumTheme.ink,
+                          color: _inputCtrl.text.trim().length >= 3
+                              ? MuseumTheme.ink
+                              : const Color(0xFFB5B2AA),
                         ),
-                        onPressed: () {
-                          if (_inputCtrl.text.trim().length >= 3) {
-                            _ask(art);
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Input vocale in arrivo nel prossimo step.',
-                                ),
-                              ),
-                            );
-                          }
-                        },
+                        onPressed: _inputCtrl.text.trim().length >= 3
+                            ? () => _ask(art)
+                            : null,
                       ),
                     ),
                     onChanged: (_) => setState(() {}),

@@ -1,186 +1,219 @@
-# MusAI — Guida Museale AI Multi-Museo (MANN Napoli & Galleria degli Uffizi)
+# MusAI — Guida Museale AI Multi-Museo
 
-Progetto MVP per il corso **Enterprise Mobile Application Development (EMAD)**, Università degli Studi di Salerno (a.a. 2026-2027).  
-**Autore:** Crescenzo Esposito  
-**Istanza live (Proxmox self-hosted):** `https://musai.kappino.me` (Landing + QR Code su `/`, Flutter Web PWA su `/app/`)
+[![Live Demo](https://img.shields.io/badge/Live-musai.kappino.me-9B2B23?style=flat-square)](https://musai.kappino.me)
+[![Backend](https://img.shields.io/badge/FastAPI-Python%203.12-009688?style=flat-square)](mvp/backend-fastapi)
+[![Client](https://img.shields.io/badge/Flutter-Android%20%2B%20Web%20PWA-02569B?style=flat-square)](mvp/frontend-flutter)
+[![Tests](https://img.shields.io/badge/Tests-9%20Backend%20%7C%202%20Flutter-2E7D32?style=flat-square)](#test-automatici)
 
----
+Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA e APK Android), sviluppata come MVP per il corso **Enterprise Mobile Application Development (EMAD)** — Università degli Studi di Salerno (a.a. 2026–2027).
 
-## Panoramica del Prodotto
-**MusAI** è una guida museale **Open Data First** e **Zero Hardware** (niente beacon, distribuzione BYOD via QR Code + APK Android) progettata per due attori:
-
-1. **Curatore Museale (Back-office & Data Flywheel):**
-   - **Zero doppio data-entry:** importazione automatica dai cataloghi Open Data esistenti (Wikidata SPARQL / MiC / Wikimedia CC) tramite `mvp/sql/import_museum_opendata.py` — già operativa su **123 opere reali del MANN** e **50 della Galleria degli Uffizi** (**173 totali**).
-   - **Bozza automatica schede (`/api/curator/artworks/ai-draft`):** genera riassunto e scheda da appunti grezzi mantenendo la revisione umana.
-   - **Stato live opere (`PATCH /api/curator/artworks/{id}/availability`):** segna in 1 tap *Esposta / In prestito / In restauro* e aggiorna i percorsi dei visitatori.
-   - **Percorsi tematici combinabili (`/api/tours`):** crea itinerari per collezione, piano o tema che i visitatori possono unire.
-   - **Dashboard Dubbi (`/api/curator/doubts` + sintesi):** raccoglie le domande reali poste in sala e sintetizza i temi ricorrenti per migliorare didascalie e segnaletica.
-   - **Impostazioni sistema (Admin):** schermata in-app (`Impostazioni sistema`) con pallini di stato live, cambio endpoint backend e switcher runtime dei modelli LLM (`Groq / Local / Gemini`).
-
-2. **Visitatore (Esperienza BYOD in sala):**
-   - **Home editoriale & Poster Percorsi:** accesso immediato a percorsi a tempo (`30m / 1h / 2h / Tutto`) e itinerari tematici.
-   - **Player Audioguida (`TourPlayerScreen`):** foto opera a tutto schermo, sintesi vocale TTS multilingua (`flutter_tts`), toggle *Leggi testo / Mostra opera*, domande rapide e barra Q&A contestuale (`IT / EN / ES / FR`, registri `Standard / Bambini / Esperto`).
-   - **Planimetrie ufficiali interattive & Percorso Adattivo:** mappe ufficiali PDF (MANN Livelli 0–2, Uffizi 2° e 1° Piano) con clustering per sala, ricerca, controllo disponibilità via `ETag / 304 Not Modified` ogni 15 s e sostituzione in 1 tap delle tappe non esposte.
-   - **Assistente globale in-app (`/api/assistant/chat`):** chat contestuale con jump diretti su opera e planimetria.
+**Autore:** Crescenzo Esposito · **Pilota operativo:** MANN Napoli (**123 opere**) & Galleria degli Uffizi (**50 opere**)  
+**Istanza live (Proxmox self-hosted):** [`https://musai.kappino.me`](https://musai.kappino.me) (`/` Landing · `/kiosk` Totem QR · `/app/` Web PWA · `/api/*` REST API)
 
 ---
 
-## Struttura del Repository
+## Indice
+- [Funzionalità Principali](#funzionalità-principali)
+- [Architettura & Struttura del Repository](#architettura--struttura-del-repository)
+- [API Principali](#api-principali)
+- [Avvio Rapido (Locale & Docker)](#avvio-rapido-locale--docker)
+- [Sicurezza](#sicurezza)
+- [Benchmark Reali (Proxmox vs Supabase · Multi-LLM)](#benchmark-reali-proxmox-vs-supabase--multi-llm)
+- [Test Automatici](#test-automatici)
+- [Demo in Aula (Percorso Adattivo)](#demo-in-aula-percorso-adattivo)
+- [Crediti & Licenze](#crediti--licenze)
+
+---
+
+## Funzionalità Principali
+
+### Visitatore (Esperienza in sala BYOD)
+- **Percorsi a tempo e tematici:** giri circolari ottimizzati per piano (`30m / 1h / 2h / Tutto`) e itinerari tematici combinabili.
+- **Player Audioguida & Q&A AI:** foto opera, sintesi vocale multilingua (`flutter_tts`), domande rapide e chat AI ancorata alla scheda ufficiale (`IT / EN / ES / FR`, registri `Standard / Bambini / Esperto`) con rendering Markdown.
+- **Planimetrie ufficiali & Percorso Adattivo:** mappe interattive (MANN Livelli 0–2, Uffizi 1° e 2° Piano) con clustering per sala, auto-focus sul pin selezionato, controllo stato opere via `ETag / 304 Not Modified` ogni 15 s e sostituzione in 1 tap se un'opera è in restauro o in prestito.
+- **Assistente globale in-app:** chat contestuale su tutto il catalogo con jump diretti su opera e planimetria.
+
+### Curatore Museale (Back-office & Data Flywheel)
+- **Onboarding Open Data senza doppio data-entry:** 173 opere reali importate da Wikidata SPARQL (`Q637248`, `Q51252`) e auto-caricate al primo avvio da `mvp/sql/seed_*.sql`.
+- **Stato Live & Creatore Percorsi:** aggiorna in 1 tap *Esposta / In prestito / In restauro* e pubblica percorsi tematici combinabili.
+- **AI Copilot Schede:** genera bozze e riassunti da appunti grezzi o metadati Open Data con anteprima Markdown e revisione umana.
+- **Dashboard Dubbi:** raccoglie le domande reali poste in sala (per lingua e registro), genera una sintesi AI dei temi ricorrenti e la integra in 1 tap nella scheda dell'opera.
+- **Impostazioni sistema (Admin):** controllo stato/latenza backend e override runtime del modello LLM (`Groq / Gemini / Local`).
+
+---
+
+## Architettura & Struttura del Repository
+
 ```text
-task4/
+.
 ├── README.md
+├── CREDITS.md                                  # Attribuzioni puntuali Wikimedia Commons (173 opere)
 ├── docs/
-│   ├── DEVLOG.md                              # Ricerca, Customer Discovery, ADR e cronologia benchmark
-│   ├── lean_canvas.html                       # Sorgente HTML/CSS del Lean Canvas
-│   └── pitch_deck.html                        # Sorgente HTML/CSS del Pitch Deck (11 slide 16:9)
+│   ├── DEVLOG.md                               # Ricerca, Customer Discovery, ADR e cronologia benchmark
+│   ├── lean_canvas.html                        # Sorgente HTML/CSS del Lean Canvas
+│   └── pitch_deck.html                         # Sorgente HTML/CSS del Pitch Deck (10 slide 16:9)
 ├── deliverables/
 │   ├── CrescenzoEsposito_LeanCanvas.pdf
 │   └── CrescenzoEsposito_PitchDeck.pdf
 ├── mvp/
-│   ├── landing/                               # Landing page editoriale su / con QR Code live per museo
+│   ├── landing/                                # Landing page (/) e Totem Reception QR (/kiosk)
 │   ├── sql/
-│   │   ├── schema_sqlite.sql                  # Schema SQLite (curators, sessions, artworks, visitor_questions, llm_metrics, curated_tours)
-│   │   ├── seed_mann.sql                      # 12 capolavori MANN calibrati + metadati ufficiali
-│   │   ├── seed_opendata_mann.sql             # 111 opere reali MANN da Wikidata (auto-caricate su clone pulito)
-│   │   ├── seed_uffizi.sql                    # 10 capolavori Uffizi calibrati (mappe Ott. 2026)
-│   │   ├── seed_opendata_uffizi.sql           # 40 opere reali Uffizi da Wikidata (auto-caricate su clone pulito)
-│   │   ├── import_museum_opendata.py          # Importer universale SPARQL Wikidata + Wikimedia CC
-│   │   ├── supabase_setup.sql                 # Schema PostgreSQL + RLS con allowlist curatori + GRANT
-│   │   └── seed_mann_postgres.sql             # Seed PostgreSQL per Supabase SQL Editor
-│   ├── backend-fastapi/                       # Back-end A: FastAPI + SQLite + Multi-LLM + Docker (Proxmox)
-│   │   ├── app/                               # main.py, config.py, database.py, llm.py, schemas.py, routers/
-│   │   ├── tests/                             # Test automatici availability, multi-museo, ETag 304
-│   │   ├── Dockerfile & docker-compose.yml    # Deploy container non-root (--proxy-headers)
-│   │   └── .env.example                       # Template variabili ambiente (zero segreti committati)
-│   └── frontend-flutter/                      # Client Flutter Android + Web PWA (Repository Pattern)
-│       ├── lib/                               # config, models, providers, repositories, screens, services, theme, widgets
-│       ├── assets/images/                     # 22 foto CC opere + 5 planimetrie ufficiali MANN/Uffizi
-│       ├── web/                               # PWA manifest, splash e deep-linking ?museum=&tab=
-│       └── test/                              # Widget & unit test percorso adattivo
+│   │   ├── schema_sqlite.sql                   # Schema SQLite (WAL)
+│   │   ├── seed_mann.sql / seed_opendata_mann.sql       # 12 + 111 opere reali MANN
+│   │   ├── seed_uffizi.sql / seed_opendata_uffizi.sql   # 10 + 40 opere reali Uffizi
+│   │   ├── import_museum_opendata.py           # Importer universale SPARQL Wikidata + Wikimedia
+│   │   ├── supabase_setup.sql                  # Schema PostgreSQL + RLS (allowlist curatori) per benchmark
+│   │   └── seed_mann_postgres.sql              # Seed PostgreSQL per variante Supabase
+│   ├── backend-fastapi/                        # REST API FastAPI + SQLite + Multi-LLM + Docker
+│   │   ├── app/
+│   │   │   ├── main.py, config.py, database.py, deps.py, llm.py, schemas.py, security.py
+│   │   │   └── routers/                        # auth.py, artworks.py, curator.py, tours.py, assistant.py
+│   │   ├── tests/                              # Suite unittest (9 test automatici)
+│   │   ├── Dockerfile & docker-compose.yml     # Container non-root + proxy allowlist
+│   │   └── .env.example
+│   └── frontend-flutter/                       # Client Flutter (Android APK + Web PWA)
+│       ├── lib/
+│       │   ├── config/, models/, providers/, repositories/, services/, theme/
+│       │   ├── screens/                        # home, catalog, map, player, detail, curator, editor, admin
+│       │   └── widgets/                        # cards, map widgets/sheets, assistant, markdown, photo
+│       ├── assets/images/                      # Foto CC opere + 5 planimetrie ufficiali
+│       └── test/                               # Unit & widget test percorso adattivo
 ├── benchmarks/
-│   ├── run_backend_proxmox_vs_supabase.py     # Benchmark 10 scenari: Proxmox HTTPS vs Supabase eu-central-1
-│   ├── run_llm_adhoc_benchmark.py             # Benchmark 8 casi ad-hoc: Groq Online vs Qwen3.6 locale (velocità + accuratezza)
-│   ├── run_benchmark.py                       # Harness legacy combinato
-│   └── results_*.json                         # Output JSON reali misurati
-└── screenshots/                               # Screenshot reali dell'applicazione
+│   ├── run_backend_proxmox_vs_supabase.py      # Benchmark HTTPS: Proxmox vs Supabase eu-central-1
+│   ├── run_llm_adhoc_benchmark.py              # Smoke test ad-hoc: Groq Cloud vs Qwen3.6 locale
+│   └── results_*.json                          # Dati reali misurati
+└── screenshots/                                # 8 screenshot reali (visitatore, AI, mappa, curatore, kiosk)
 ```
 
 ---
 
-## Endpoint Principali (FastAPI)
-- `GET /` — Landing page editoriale (`mvp/landing/`)
-- `GET /app/` — Flutter Web PWA (supporta `?museum=mann|uffizi` e `?tab=map|curator`)
-- `GET /api/health` — Stato backend, provider e modello LLM attivo
-- `GET /api/qr.svg?museum=mann|uffizi` — Generazione SVG self-hosted del QR Code verso `/app/?museum=...`
-- `GET /api/artworks?museum_id=mann|uffizi&floor=&q=` — Catalogo opere con `ETag` / `304 Not Modified` e `Cache-Control: no-store`
-- `GET /api/artworks/{id}` — Dettaglio singola opera
-- `POST /api/route` — Calcolo percorso Focus ordinato con verifica disponibilità
-- `POST /api/artworks/{id}/ask` — Guida AI multilingua/multi-tono con override opzionale `provider`/`model`
-- `GET / POST / DELETE /api/tours` — Gestione percorsi tematici stackabili
-- `POST /api/assistant/chat` — Assistente globale in-app con suggerimenti cliccabili
-- `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` — Autenticazione curatore (Argon2 + Bearer token)
-- `POST/PUT /api/curator/artworks`, `PATCH /api/curator/artworks/{id}/availability` — Gestione catalogo e stato live
-- `POST /api/curator/artworks/ai-draft`, `GET /api/curator/doubts`, `POST /api/curator/artworks/{id}/doubts-summary` — Strumenti editoriali e analisi dubbi
+## API Principali
+
+| Metodo & Path | Auth | Descrizione |
+|---|---|---|
+| `GET /api/health` | Pubblica | Stato backend, provider e modello LLM attivo |
+| `GET /api/qr.svg?museum=mann\|uffizi` | Pubblica | QR Code SVG self-hosted (usa `PUBLIC_BASE_URL`) |
+| `GET /api/artworks?museum_id=&floor=&q=` | Pubblica | Catalogo opere con `ETag` / `304 Not Modified` |
+| `GET /api/artworks/{id}` | Pubblica | Dettaglio singola opera |
+| `POST /api/route` | Pubblica | Calcolo percorso Focus ordinato con controllo disponibilità |
+| `POST /api/artworks/{id}/ask` | Pubblica (rate-limited) | Q&A AI multilingua/multi-tono ancorato alla scheda |
+| `POST /api/assistant/chat` | Pubblica (rate-limited) | Assistente globale in-app con pre-filtro su tutto il catalogo |
+| `GET / POST / DELETE /api/tours` | `GET` pubb. / write curatore | Gestione percorsi tematici stackabili |
+| `POST /api/auth/login\|logout`, `GET /api/auth/me` | Bearer (login rate-limited) | Autenticazione curatore (Argon2 + SHA-256 session token) |
+| `POST/PUT /api/curator/artworks`, `PATCH .../availability` | Curatore | CRUD catalogo e stato live (*Esposta / In prestito / In restauro*) |
+| `POST /api/curator/artworks/ai-draft` | Curatore | Bozza AI scheda da appunti o metadati Open Data |
+| `GET /api/curator/doubts`, `POST .../doubts-summary` | Curatore | Dashboard dubbi visitatori (`ROW_NUMBER()` 2 query) e sintesi AI |
+| `GET /api/metrics/summary` | Curatore | Statistiche aggregate latenza/token LLM |
 
 ---
 
-## Avvio Rapido
+## Avvio Rapido (Locale & Docker)
 
-### 1. Back-end FastAPI (Locale o Docker su Proxmox)
+### 1. Back-end FastAPI
 ```bash
 cd mvp/backend-fastapi
-cp .env.example .env   # imposta GROQ_API_KEY (file ignorato da git)
+cp .env.example .env
+# Imposta almeno GROQ_API_KEY e CURATOR_DEMO_PASSWORD (in produzione anche PUBLIC_BASE_URL)
 ```
-**In locale:**
+
+**Locale (sviluppo):**
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
-**Via Docker (es. Proxmox LXC + Cloudflare Tunnel):**
+
+**Docker (es. Proxmox LXC + Cloudflare Tunnel):**
 ```bash
-mkdir -p web
+# Se mvp/web-pwa/ è omesso dall'archivio di consegna, rigeneralo prima del build Docker:
+(cd mvp/frontend-flutter && flutter build web --release --base-href /app/ --dart-define=BACKEND=fastapi --dart-define=API_BASE_URL=)
+rm -rf mvp/web-pwa && cp -r mvp/frontend-flutter/build/web mvp/web-pwa
+
+cd mvp/backend-fastapi
 docker compose up -d --build
 ```
-- Swagger UI: `http://localhost:8001/docs`
-- Curatore locale (configurabile via `CURATOR_DEMO_EMAIL` / `CURATOR_DEMO_PASSWORD` in `.env`; sull'istanza live usare una password dedicata).
-- **Sicurezza:** chiavi LLM solo lato server (`x-goog-api-key` in header per Gemini), risposte 502 sanitizzate, allowlist modelli e override `provider`/`model` riservato ai curatori autenticati, `/api/metrics/summary` autenticato, rate limit per IP (`30 req/min` AI, `10 req/min` login; header proxy accettati solo da loopback/rete privata).
-- **Build Web per Docker:** se nell'archivio di consegna `mvp/web-pwa/` è omesso per ridurre la dimensione, rigeneralo prima del `docker compose up --build` con:
-  ```bash
-  (cd mvp/frontend-flutter && flutter build web --release --base-href /app/ --dart-define=BACKEND=fastapi --dart-define=API_BASE_URL=)
-  cp -r mvp/frontend-flutter/build/web mvp/web-pwa
-  ```
+- Documentazione OpenAPI: `http://localhost:8001/docs`
+- Al primo avvio il database SQLite carica automaticamente tutte le **173 opere** (123 MANN + 50 Uffizi).
 
 ### 2. Client Flutter (Android APK & Web PWA)
-- **Android APK puntato al server Proxmox (default):**
-  ```bash
-  cd mvp/frontend-flutter
-  flutter pub get
-  flutter build apk --release --dart-define=BACKEND=fastapi --dart-define=API_BASE_URL=https://musai.kappino.me
-  ```
-- **Web PWA montata su `/app/` (same-origin):**
-  ```bash
-  flutter build web --release --base-href /app/ --dart-define=BACKEND=fastapi --dart-define=API_BASE_URL=
-  ```
-- **Variante Supabase BaaS (sperimentale MANN):**
-  Esegui `mvp/sql/supabase_setup.sql` (include allowlist `curator_emails` per RLS) e `mvp/sql/seed_mann_postgres.sql` nello SQL Editor di Supabase. *Nota di sicurezza:* in questa variante sperimentale la chiave Groq è passata lato client; in produzione va spostata in una **Supabase Edge Function**.
-  ```bash
-  flutter run \
-    --dart-define=BACKEND=supabase \
-    --dart-define=SUPABASE_URL=https://<PROJECT>.supabase.co \
-    --dart-define=SUPABASE_ANON_KEY=<PUBLISHABLE_KEY> \
-    --dart-define=GROQ_API_KEY=<GROQ_KEY>
-  ```
+```bash
+cd mvp/frontend-flutter
+flutter pub get
+
+# Android APK puntato al server self-hosted (default):
+flutter build apk --release --dart-define=API_BASE_URL=https://musai.kappino.me
+
+# Web PWA same-origin servita su /app/:
+flutter build web --release --base-href /app/ --dart-define=API_BASE_URL=
+```
+
+*Nota:* gli script SQL per la variante BaaS PostgreSQL/Supabase usata nei benchmark comparativi restano disponibili in [`mvp/sql/supabase_setup.sql`](mvp/sql/supabase_setup.sql) e [`mvp/sql/seed_mann_postgres.sql`](mvp/sql/seed_mann_postgres.sql).
 
 ---
 
-## Benchmark Reali Misurati (2026-12-13)
+## Sicurezza
 
-### 1. Backend (misura da singolo punto di rete): FastAPI su Proxmox (`https://musai.kappino.me`) vs Supabase (`eu-central-1`)
-Misurati con `benchmarks/run_backend_proxmox_vs_supabase.py` (`N=30` warm keep-alive, `N=10` cold TCP+TLS, `0` errori su 260 richieste, file `benchmarks/results_proxmox_vs_supabase.json`). I cataloghi completi hanno dimensione diversa (`123` opere su Proxmox vs `12` su Supabase); il confronto a parità di payload (`~1 KB`) è riportato nelle righe **Singola opera 1:1** e **Cold Start TLS**:
+- **Segreti lato server:** chiavi LLM (`GROQ_API_KEY`, `GEMINI_API_KEY`) mai esposte al client; chiave Gemini inviata in header `x-goog-api-key` (non in query string) e risposte `502` sanitizzate.
+- **Controllo modelli & anti-abuso:** allowlist modelli strettamente scoped per singolo provider; override `provider`/`model` riservato ai curatori autenticati; rate limit per IP (`30 req/min` su AI, `10 req/min` su login).
+- **Proxy & Host Header:** Uvicorn accetta header inoltrati solo da loopback e reti private RFC1918 (`127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16`); `/api/qr.svg` utilizza `PUBLIC_BASE_URL` per prevenire Host Header Injection.
+- **Database & Auth:** password hashate con Argon2, token sessione hashati SHA-256 con scadenza, `/api/metrics/summary` protetto da autenticazione curatore. In `supabase_setup.sql`, RLS con tabella allowlist `public.curator_emails` e policy `curator_emails_self_read`.
+
+---
+
+## Benchmark Reali (Proxmox vs Supabase · Multi-LLM)
+
+### Backend HTTPS (misura da singolo punto di rete · 2026-12-13)
+Script: [`benchmarks/run_backend_proxmox_vs_supabase.py`](benchmarks/run_backend_proxmox_vs_supabase.py) (`N=30` warm keep-alive, `N=10` cold TCP+TLS, `0` errori su 260 richieste). I cataloghi completi hanno dimensione diversa (`123` vs `12` opere); il confronto a parità di payload (`~1 KB`) è riportato nelle righe **1:1**:
 
 | Scenario | Elementi | Payload | **p50** | **p95** | **p99** |
 |---|---:|---:|---:|---:|---:|
-| **FastAPI Proxmox — Catalogo MANN completo** | 123 | 90,7 KB | **102,1 ms** | **127,8 ms** | **135,7 ms** |
-| **FastAPI Proxmox — Polling `ETag 304 Not Modified`** | 0 | **0 B** | **66,8 ms** | **87,6 ms** | **97,2 ms** |
+| **FastAPI Proxmox — Catalogo MANN** | 123 | 90,7 KB | **102,1 ms** | **127,8 ms** | **135,7 ms** |
+| **FastAPI Proxmox — Polling `ETag 304`** | 0 | **0 B** | **66,8 ms** | **87,6 ms** | **97,2 ms** |
 | **Supabase `eu-central-1` — Catalogo MANN** | 12 | 11,2 KB | 120,5 ms | 167,5 ms | 180,8 ms |
-| **FastAPI Proxmox — Singola opera (`MANN-6001`, 1:1)** | 1 | 1,04 KB | **71,6 ms** | **89,9 ms** | **92,6 ms** |
-| **Supabase `eu-central-1` — Singola opera (`MANN-6001`, 1:1)** | 1 | 1,01 KB | 73,9 ms | 92,6 ms | 153,5 ms |
-| **FastAPI Proxmox — Cold Start TCP+TLS (`N=10`)** | 1 | 1,04 KB | **153,2 ms** | **165,1 ms** | **165,6 ms** |
-| **Supabase `eu-central-1` — Cold Start TCP+TLS (`N=10`)** | 1 | 1,01 KB | 177,3 ms | 247,1 ms | 247,3 ms |
+| **FastAPI Proxmox — Singola opera (1:1)** | 1 | 1,04 KB | **71,6 ms** | **89,9 ms** | **92,6 ms** |
+| **Supabase `eu-central-1` — Singola opera (1:1)** | 1 | 1,01 KB | 73,9 ms | 92,6 ms | 153,5 ms |
+| **FastAPI Proxmox — Cold Start TLS (`N=10`)** | 1 | 1,04 KB | **153,2 ms** | **165,1 ms** | **165,6 ms** |
+| **Supabase `eu-central-1` — Cold Start TLS (`N=10`)** | 1 | 1,01 KB | 177,3 ms | 247,1 ms | 247,3 ms |
 
-### 2. Smoke Test Multi-LLM Ad-Hoc (8 casi museali MANN + Uffizi): Groq Online vs Locale (`Qwen3.6-35B-A3B` su RTX 5070 Ti)
-Smoke test di qualità e latenza (`benchmarks/run_llm_adhoc_benchmark.py` → `benchmarks/results_llm_adhoc.json`) su 8 casi rappresentativi (attribuzione fattuale, prestito `on_loan`, contesto storico, registro `kids`, inglese `EN`, trappola parcheggio/Wi-Fi, bozza JSON curatore — `0` allucinazioni osservate su questi 8 casi):
+### Smoke Test Multi-LLM Ad-Hoc (8 casi MANN + Uffizi · 31 check)
+Script: [`benchmarks/run_llm_adhoc_benchmark.py`](benchmarks/run_llm_adhoc_benchmark.py) (attribuzione fattuale, prestito `on_loan`, registro `kids`, inglese `EN`, trappola parcheggio/Wi-Fi, bozza JSON curatore — `0` allucinazioni osservate sugli 8 casi):
 
-| Provider / Modello | **p50** | **avg** | **p95** | **Accuratezza (rubrica / umana)** | Costo API / Privacy |
+| Provider / Modello | **p50** | **avg** | **p95** | **Accuratezza (rubrica / umana)** | Profilo |
 |---|---:|---:|---:|---:|---|
-| **Groq · `qwen/qwen3.8-27b`** | **589,4 ms** | 703,6 ms | **1160,1 ms** | 30/31 (31/31 umana · 0 allucinazioni) | Cloud Groq (basso) |
-| **Groq · `openai/gpt-oss-20b`** | 869,6 ms | 1017,9 ms | 1543,6 ms | **31/31 (100%)** | Cloud Groq (default) |
-| **Groq · `openai/gpt-oss-120b`** | 1076,8 ms | 1093,8 ms | 1533,9 ms | **31/31 (100%)** | Cloud Groq (flagship) |
-| **Locale · `qwen3.6-35b-a3b`** | 3348,0 ms | 3609,9 ms | 4512,9 ms | **31/31 (100%)** | **€0 API · 100% GDPR on-premise** |
+| **Groq · `qwen/qwen3.8-27b`** | **589,4 ms** | 703,6 ms | **1160,1 ms** | 30/31 (31/31 umana) | Cloud rapido |
+| **Groq · `openai/gpt-oss-20b`** | 869,6 ms | 1017,9 ms | 1543,6 ms | **31/31 (100%)** | Cloud default |
+| **Groq · `openai/gpt-oss-120b`** | 1076,8 ms | 1093,8 ms | 1533,9 ms | **31/31 (100%)** | Cloud flagship |
+| **Locale · `qwen3.6-35b-a3b`** | 3348,0 ms | 3609,9 ms | 4512,9 ms | **31/31 (100%)** | **€0 API · 100% GDPR** |
 
 ---
 
-## Test Automatici & Crediti
-- **Backend FastAPI (`6/6 OK`):**
-  ```bash
-  cd mvp/backend-fastapi && .venv/bin/python -m unittest discover -s tests -v
-  ```
-- **Frontend Flutter (`2/2 OK` + `0` errori analyzer):**
-  ```bash
-  cd mvp/frontend-flutter && flutter analyze --no-fatal-infos && flutter test
-  ```
-- **Crediti & Licenze:** vedi [CREDITS.md](CREDITS.md) per l'attribuzione puntuale (autore, licenza e link sorgente) di tutte le fotografie **Wikimedia Commons** e dei metadati Open Data Wikidata (`Q637248`, `Q51252`), oltre alle planimetrie ufficiali di **MANN Napoli** e **Gallerie degli Uffizi**.
+## Test Automatici
+
+```bash
+# Backend FastAPI (9 test: seed 173 opere, ETag 304, N+1 dubbi, allowlist LLM, 502 leak, QR host injection)
+cd mvp/backend-fastapi && .venv/bin/python -m unittest discover -s tests -v
+
+# Frontend Flutter (analyzer + 2 test percorso adattivo)
+cd mvp/frontend-flutter && flutter analyze --no-fatal-infos && flutter test
+```
 
 ---
 
-## Demo in aula · Il percorso cambia durante la visita
+## Demo in Aula (Percorso Adattivo)
 
-> **«Sono qui per vedere l’Ercole Farnese. Se oggi non è in sala, come continuo la visita?»**
+> **«Sono qui per vedere l'Ercole Farnese. Se oggi non è in sala, come continuo la visita?»**
 
-[Anteprima della mappa dopo il cambio di stato](screenshots/percorso-adattivo.png)
+1. **Visitatore:** apri `https://musai.kappino.me/app/?tab=map` (o l'app Android), cerca *Ercole Farnese* e aggiungilo al percorso.
+2. **Curatore:** in un'altra finestra apri `https://musai.kappino.me/app/?tab=curator` (accedi con le credenziali configurate nel `.env` del server), vai su **Opere** e segna *Ercole Farnese* **In restauro**.
+3. **Visitatore:** entro 15 secondi (polling leggero `304 Not Modified` quando nulla cambia) o premendo **Aggiorna disponibilità**, la mappa segnala lo stato e propone un'opera alternativa sullo stesso piano: un tap su **Sostituisci tappa** aggiorna il percorso.
+4. **Ripristino:** rimetti *Ercole Farnese* su **Esposta** al termine della demo.
 
-1. **Visitatore.** Apri `https://musai.kappino.me/app/?tab=map` (o l'app Android), cerca *Ercole Farnese* e aggiungilo al percorso.
-2. **Curatore.** In un’altra finestra apri `https://musai.kappino.me/app/?tab=curator` (accedi con le credenziali del curatore configurate su `.env`), vai su **Opere** e segna *Ercole Farnese* **In restauro**.
-3. **Visitatore.** Entro 15 secondi (con polling leggero `304 Not Modified` quando nulla cambia) o premendo **Aggiorna disponibilità**, la mappa segnala lo stato e propone un’opera esposta sullo stesso piano: un tap su **Sostituisci tappa** aggiorna il percorso.
-4. **Ripeti.** Rimetti *Ercole Farnese* su **Esposta** al termine della demo.
+Vedi gli screenshot reali in [`screenshots/`](screenshots/): home multi-museo, player audioguida AI, percorso adattivo, dashboard curatore, dashboard dubbi e totem QR reception.
+
+---
+
+## Crediti & Licenze
+
+- **Fotografie delle opere:** tutte le attribuzioni puntuali (autore, licenza CC BY-SA / Pubblico Dominio e link alla pagina sorgente Wikimedia Commons) sono elencate in [**`CREDITS.md`**](CREDITS.md).
+- **Metadati Open Data:** [Wikidata](https://www.wikidata.org) (`CC0 1.0`).
+- **Planimetrie ufficiali:** mappe pubbliche visitatori di **MANN Napoli** e **Gallerie degli Uffizi**, usate a scopo didattico/dimostrativo.

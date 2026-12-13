@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
@@ -49,7 +50,7 @@ const _endpointPresets = [
   (
     label: 'Locale / ADB (127.0.0.1:8001)',
     url: 'http://127.0.0.1:8001',
-    note: 'Richiede uvicorn locale + adb reverse',
+    note: 'Uvicorn locale + adb reverse',
   ),
 ];
 
@@ -60,19 +61,19 @@ const _modelPresets = [
   ),
   _ModelPreset(
     label: 'Groq · openai/gpt-oss-20b',
-    subtitle: 'Veloce (~615 ms p50) · Default consigliato',
+    subtitle: 'Default consigliato · veloce e bilanciato',
     provider: 'groq',
     model: 'openai/gpt-oss-20b',
   ),
   _ModelPreset(
     label: 'Groq · openai/gpt-oss-120b',
-    subtitle: 'Ragionamento esteso (~857 ms p50)',
+    subtitle: 'Ragionamento esteso per approfondimenti',
     provider: 'groq',
     model: 'openai/gpt-oss-120b',
   ),
   _ModelPreset(
     label: 'Groq · qwen/qwen3.8-27b',
-    subtitle: 'Italiano naturale / registro bambini (~875 ms p50)',
+    subtitle: 'Italiano naturale e registro bambini',
     provider: 'groq',
     model: 'qwen/qwen3.8-27b',
   ),
@@ -119,16 +120,16 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
 
   Future<_HealthStatus> _probeUrl(String baseUrl) async {
     final clean = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
-    if (clean.isEmpty) {
+    if (clean.isEmpty && !kIsWeb) {
       return const _HealthStatus(online: false, error: 'URL vuoto');
     }
+    final uri = clean.isEmpty
+        ? Uri.parse('/api/health')
+        : Uri.parse('$clean/api/health');
     final sw = Stopwatch()..start();
     try {
       final res = await http
-          .get(
-            Uri.parse('$clean/api/health'),
-            headers: const {'Accept': 'application/json'},
-          )
+          .get(uri, headers: const {'Accept': 'application/json'})
           .timeout(const Duration(seconds: 6));
       sw.stop();
       if (res.statusCode == 200) {
@@ -145,32 +146,24 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
         latencyMs: sw.elapsedMilliseconds,
         error: 'HTTP ${res.statusCode}',
       );
-    } catch (e) {
+    } catch (_) {
       sw.stop();
-      return _HealthStatus(online: false, error: 'Non raggiungibile');
+      return const _HealthStatus(online: false, error: 'Non raggiungibile');
     }
   }
 
   Future<void> _checkAllHealth() async {
     setState(() => _checking = true);
     final activeUrl = AppConfig.apiBaseUrl;
-    final futures = <Future<void>>[];
-
-    futures.add(
+    final futures = <Future<void>>[
       _probeUrl(activeUrl).then((st) {
         _activeHealth = st;
         _endpointHealth[activeUrl] = st;
       }),
-    );
-    for (final p in _endpointPresets) {
-      if (p.url != activeUrl) {
-        futures.add(
-          _probeUrl(p.url).then((st) {
-            _endpointHealth[p.url] = st;
-          }),
-        );
-      }
-    }
+      for (final p in _endpointPresets)
+        if (p.url != activeUrl)
+          _probeUrl(p.url).then((st) => _endpointHealth[p.url] = st),
+    ];
     await Future.wait(futures);
     if (mounted) setState(() => _checking = false);
   }
@@ -181,9 +174,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     _urlCtrl.text = AppConfig.apiBaseUrl;
     if (!mounted) return;
     final repo = context.read<MuseumRepository>();
-    if (repo is FastApiMuseumRepository) {
-      repo.clearCache();
-    }
+    if (repo is FastApiMuseumRepository) repo.clearCache();
     final st = await _probeUrl(AppConfig.apiBaseUrl);
     if (!mounted) return;
     setState(() {
@@ -201,7 +192,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       SnackBar(
         content: Text(
           st.online
-              ? 'Backend attivo: ${AppConfig.apiBaseUrl} (${st.latencyMs} ms)'
+              ? 'Backend attivo: ${AppConfig.apiBaseUrl.isEmpty ? "same-origin" : AppConfig.apiBaseUrl} (${st.latencyMs} ms)'
               : 'Endpoint salvato, ma al momento non raggiungibile.',
         ),
       ),
@@ -223,15 +214,19 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     );
   }
 
+  Color _dotFor(_HealthStatus? st) => st == null
+      ? const Color(0xFF9CA3AF)
+      : (st.online ? const Color(0xFF16A34A) : const Color(0xFFDC2626));
+
   Color _modelDotColor(_ModelPreset preset) {
     final health = _activeHealth;
     if (health == null || !health.online) return const Color(0xFFDC2626);
-    if (preset.provider == null) return const Color(0xFF16A34A);
-    if (preset.provider == health.serverProvider) {
+    if (preset.provider == null || preset.provider == health.serverProvider) {
       return const Color(0xFF16A34A);
     }
-    if (preset.provider == 'groq') return const Color(0xFFD97706);
-    return const Color(0xFF9CA3AF);
+    return preset.provider == 'groq'
+        ? const Color(0xFFD97706)
+        : const Color(0xFF9CA3AF);
   }
 
   String _modelStatusLabel(_ModelPreset preset) {
@@ -240,14 +235,16 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
     if (preset.provider == null) {
       return 'Attivo (${health.serverProvider ?? "auto"}/${health.serverModel ?? ""})';
     }
-    if (preset.provider == health.serverProvider) return 'Pronto sul server';
-    return 'Override su richiesta';
+    return preset.provider == health.serverProvider
+        ? 'Pronto sul server'
+        : 'Override su richiesta';
   }
 
   @override
   Widget build(BuildContext context) {
-    final isUffizi = context.watch<VisitPlanProvider>().isUffizi;
-    final accent = MuseumTheme.accentFor(isUffizi);
+    final accent = MuseumTheme.accentFor(
+      context.watch<VisitPlanProvider>().isUffizi,
+    );
     final activeUrl = AppConfig.apiBaseUrl;
     final activeProvider = AppConfig.llmProviderOverride;
     final activeModel = AppConfig.llmModelOverride;
@@ -272,141 +269,28 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          // --- STATO ATTUALE LIVE ---
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: MuseumTheme.border),
-            ),
-            child: Row(
-              children: [
-                _StatusDot(
-                  color: _activeHealth == null
-                      ? const Color(0xFF9CA3AF)
-                      : (_activeHealth!.online
-                            ? const Color(0xFF16A34A)
-                            : const Color(0xFFDC2626)),
-                  size: 11,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _activeHealth == null
-                            ? 'Verifica connessione...'
-                            : _activeHealth!.online
-                            ? 'Backend Online · ${_activeHealth!.latencyMs} ms'
-                            : 'Backend Offline (${_activeHealth!.error ?? "errore"})',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        activeUrl,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: MuseumTheme.mutedInk,
-                        ),
-                      ),
-                      if (_activeHealth?.online == true) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          'Modello attivo: ${activeProvider ?? _activeHealth!.serverProvider} / ${activeModel ?? _activeHealth!.serverModel}',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: accent,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
+          _buildHealthCard(accent, activeUrl, activeProvider, activeModel),
           const SizedBox(height: 22),
           Text('Endpoint Backend', style: MuseumTheme.serifTitle(size: 17)),
           const SizedBox(height: 4),
           const Text(
-            'Cambia server in tempo reale per confrontare Proxmox self-hosted e locale.',
+            'Cambia server in tempo reale tra Proxmox self-hosted e locale.',
             style: TextStyle(fontSize: 12.5, color: MuseumTheme.mutedInk),
           ),
           const SizedBox(height: 10),
-
-          for (final p in _endpointPresets) ...[
-            Builder(
-              builder: (_) {
-                final st = _endpointHealth[p.url];
-                final isSelected = activeUrl == p.url;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: _saving ? null : () => _applyEndpoint(p.url),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isSelected ? accent : MuseumTheme.border,
-                          width: isSelected ? 1.6 : 1,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          _StatusDot(
-                            color: st == null
-                                ? const Color(0xFF9CA3AF)
-                                : (st.online
-                                      ? const Color(0xFF16A34A)
-                                      : const Color(0xFFDC2626)),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  p.label,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13.5,
-                                  ),
-                                ),
-                                Text(
-                                  st == null
-                                      ? p.note
-                                      : st.online
-                                      ? 'Online · ${st.latencyMs} ms · ${p.note}'
-                                      : 'Offline · ${p.note}',
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    color: MuseumTheme.mutedInk,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (isSelected)
-                            Icon(Icons.check_circle, size: 19, color: accent),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
+          for (final p in _endpointPresets)
+            _OptionTile(
+              dotColor: _dotFor(_endpointHealth[p.url]),
+              title: p.label,
+              subtitle: _endpointHealth[p.url] == null
+                  ? p.note
+                  : _endpointHealth[p.url]!.online
+                  ? 'Online · ${_endpointHealth[p.url]!.latencyMs} ms · ${p.note}'
+                  : 'Offline · ${p.note}',
+              selected: activeUrl == p.url,
+              accent: accent,
+              onTap: _saving ? null : () => _applyEndpoint(p.url),
             ),
-          ],
-
           const SizedBox(height: 6),
           Row(
             children: [
@@ -437,72 +321,152 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 26),
           Text('Modello linguistico', style: MuseumTheme.serifTitle(size: 17)),
           const SizedBox(height: 4),
           const Text(
-            'Seleziona il modello LLM usato per le risposte della guida alle opere.',
+            'Override del modello LLM usato dal curatore per guide e bozze.',
             style: TextStyle(fontSize: 12.5, color: MuseumTheme.mutedInk),
           ),
           const SizedBox(height: 10),
+          for (final m in _modelPresets)
+            _OptionTile(
+              dotColor: _modelDotColor(m),
+              title: m.label,
+              subtitle: '${m.subtitle} · ${_modelStatusLabel(m)}',
+              selected: activeProvider == m.provider && activeModel == m.model,
+              accent: accent,
+              onTap: () => _selectModel(m),
+            ),
+        ],
+      ),
+    );
+  }
 
-          for (final m in _modelPresets) ...[
-            Builder(
-              builder: (_) {
-                final isSelected =
-                    activeProvider == m.provider && activeModel == m.model;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => _selectModel(m),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isSelected ? accent : MuseumTheme.border,
-                          width: isSelected ? 1.6 : 1,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          _StatusDot(color: _modelDotColor(m)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  m.label,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13.5,
-                                  ),
-                                ),
-                                Text(
-                                  '${m.subtitle} · ${_modelStatusLabel(m)}',
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    color: MuseumTheme.mutedInk,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (isSelected)
-                            Icon(Icons.check_circle, size: 19, color: accent),
-                        ],
-                      ),
+  Widget _buildHealthCard(
+    Color accent,
+    String activeUrl,
+    String? activeProvider,
+    String? activeModel,
+  ) {
+    final h = _activeHealth;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: MuseumTheme.border),
+      ),
+      child: Row(
+        children: [
+          _StatusDot(color: _dotFor(h), size: 11),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  h == null
+                      ? 'Verifica connessione...'
+                      : h.online
+                      ? 'Backend Online · ${h.latencyMs} ms'
+                      : 'Backend Offline (${h.error ?? "errore"})',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  activeUrl.isEmpty ? 'Same-origin (Web PWA)' : activeUrl,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: MuseumTheme.mutedInk,
+                  ),
+                ),
+                if (h?.online == true) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'Modello attivo: ${activeProvider ?? h!.serverProvider} / ${activeModel ?? h!.serverModel}',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: accent,
                     ),
                   ),
-                );
-              },
+                ],
+              ],
             ),
-          ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _OptionTile extends StatelessWidget {
+  final Color dotColor;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final Color accent;
+  final VoidCallback? onTap;
+
+  const _OptionTile({
+    required this.dotColor,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.accent,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? accent : MuseumTheme.border,
+              width: selected ? 1.6 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              _StatusDot(color: dotColor),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: MuseumTheme.mutedInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (selected) Icon(Icons.check_circle, size: 19, color: accent),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -515,11 +479,9 @@ class _StatusDot extends StatelessWidget {
   const _StatusDot({required this.color, this.size = 9});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
 }

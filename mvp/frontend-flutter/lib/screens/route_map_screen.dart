@@ -5,62 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/artwork.dart';
+import '../models/map_landmarks.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
-import '../widgets/status_badge.dart';
+import '../widgets/route_map_sheets.dart';
+import '../widgets/route_map_widgets.dart';
 import 'artwork_detail_screen.dart';
 import 'tour_player_screen.dart';
-
-class _StartLandmark {
-  final String id;
-  final String label;
-  final int floor;
-  final double x;
-  final double y;
-
-  const _StartLandmark(this.id, this.label, this.floor, this.x, this.y);
-}
-
-const List<_StartLandmark> _mannLandmarks = [
-  _StartLandmark('entrance', 'Ingresso (Livello 0)', 0, 0.145, 0.91),
-  _StartLandmark('atrio', 'Atrio Centrale (Livello 0)', 0, 0.495, 0.64),
-  _StartLandmark('stairs_1', 'Scalone (Livello 1 · Mosaici)', 1, 0.48, 0.62),
-  _StartLandmark(
-    'meridiana',
-    'Salone della Meridiana (Livello 2)',
-    2,
-    0.50,
-    0.50,
-  ),
-];
-
-const List<_StartLandmark> _uffiziLandmarks = [
-  _StartLandmark(
-    'uff_start',
-    'Scalone Granducale · Inizio (2° Piano)',
-    2,
-    0.272,
-    0.140,
-  ),
-  _StartLandmark(
-    'uff_arno',
-    'Corridoio di Mezzogiorno (2° Piano)',
-    2,
-    0.940,
-    0.440,
-  ),
-  _StartLandmark(
-    'uff_buon',
-    'Scalone Buontalenti · Arrivo (1° Piano)',
-    1,
-    0.605,
-    0.790,
-  ),
-  _StartLandmark('uff_lanzi', 'Scalone dei Lanzi (1° Piano)', 1, 0.138, 0.790),
-];
 
 /// Planimetria ufficiale del MANN (estratta dal PDF ufficiale del museo:
 /// Livello 0, Livello 1 Mosaici, Livello 2 Meridiana/Affreschi/Papiri).
@@ -155,10 +109,10 @@ class _RouteMapScreenState extends State<RouteMapScreen>
     super.dispose();
   }
 
-  List<_StartLandmark> _landmarksFor(bool isUffizi) =>
-      isUffizi ? _uffiziLandmarks : _mannLandmarks;
+  List<StartLandmark> _landmarksFor(bool isUffizi) =>
+      isUffizi ? uffiziLandmarks : mannLandmarks;
 
-  _StartLandmark _currentStartFor(bool isUffizi) {
+  StartLandmark _currentStartFor(bool isUffizi) {
     final list = _landmarksFor(isUffizi);
     return list.firstWhere((l) => l.id == _startId, orElse: () => list.first);
   }
@@ -242,150 +196,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
       return;
     }
     setState(() => _selectedArtworkId = items.first.id);
-    final roomTitle = items.first.room.replaceAll(' (Open Data)', '');
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-      ),
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.52,
-        maxChildSize: 0.85,
-        minChildSize: 0.35,
-        builder: (_, scrollCtrl) => Column(
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD6D6D2),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          roomTitle,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF141414),
-                          ),
-                        ),
-                        Text(
-                          '${items.first.floorLabel} · ${items.length} opere in questa sala',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF6E6E6A),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: ListView.separated(
-                controller: scrollCtrl,
-                padding: const EdgeInsets.all(14),
-                itemCount: items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (_, i) {
-                  final art = items[i];
-                  final inFocus = plan.isInFocus(art.id);
-                  return Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF7F7F5),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFE4E4E0)),
-                    ),
-                    child: Row(
-                      children: [
-                        ArtworkPhoto(
-                          artwork: art,
-                          width: 52,
-                          height: 62,
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              Navigator.pop(ctx);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      ArtworkDetailScreen(artwork: art),
-                                ),
-                              );
-                            },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  art.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${art.artist} · ${art.period}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    color: Color(0xFF6E6E6A),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: inFocus
-                              ? 'Rimuovi dal percorso'
-                              : 'Aggiungi al percorso',
-                          icon: Icon(
-                            inFocus
-                                ? Icons.check_circle
-                                : Icons.add_circle_outline,
-                            color: inFocus
-                                ? const Color(0xFF8C2D19)
-                                : const Color(0xFF52524E),
-                          ),
-                          onPressed: () {
-                            plan.toggleFocus(art.id);
-                            Navigator.pop(ctx);
-                          },
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    showRoomClusterSheet(context: context, items: items, plan: plan);
   }
 
   List<List<Artwork>> _clusterArtworks(List<Artwork> items) {
@@ -411,150 +222,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
 
   void _openArtworkSheet(Artwork art, VisitPlanProvider plan, {int? step}) {
     setState(() => _selectedArtworkId = art.id);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-      ),
-      builder: (ctx) {
-        final inFocus = plan.isInFocus(art.id);
-        final visited = plan.isVisited(art.id);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD6D6D2),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ArtworkPhoto(
-                    artwork: art,
-                    width: 76,
-                    height: 92,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            if (step != null && step > 0)
-                              Container(
-                                margin: const EdgeInsets.only(right: 6),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF8C2D19),
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                child: Text(
-                                  'Tappa $step',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            StatusBadge(status: art.status, compact: true),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          art.title,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF141414),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${art.floorLabel} · ${art.room}',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: Color(0xFF6E6E6A),
-                          ),
-                        ),
-                        if (!art.isExhibited && art.statusNote.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            art.statusNote,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF92400E),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        plan.toggleFocus(art.id);
-                        Navigator.pop(ctx);
-                      },
-                      child: Text(inFocus ? 'Rimuovi' : '+ Percorso'),
-                    ),
-                  ),
-                  if (art.isExhibited) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () {
-                          plan.toggleVisited(art.id);
-                          Navigator.pop(ctx);
-                        },
-                        child: Text(visited ? 'Vista ✓' : 'Segna vista'),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ArtworkDetailScreen(artwork: art),
-                      ),
-                    );
-                  },
-                  child: const Text('Apri scheda opera'),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    showArtworkMapSheet(context: context, artwork: art, plan: plan, step: step);
   }
 
   @override
@@ -585,7 +253,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
         if (mounted) {
           setState(() {
             _activeFloor = 2;
-            _startId = _uffiziLandmarks.first.id;
+            _startId = uffiziLandmarks.first.id;
           });
         }
       });
@@ -594,7 +262,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
         if (mounted) {
           setState(() {
             _activeFloor = 0;
-            _startId = _mannLandmarks.first.id;
+            _startId = mannLandmarks.first.id;
           });
         }
       });
@@ -772,7 +440,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                   ],
                 ),
                 if (missingArtwork case final missing?) ...[
-                  _UnavailableStopCard(
+                  UnavailableStopCard(
                     artwork: missing,
                     replacement: suggested,
                     onReplace: suggested == null
@@ -827,11 +495,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                 if (searchMatches.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFE4E4E0)),
-                    ),
+                    decoration: MuseumTheme.card(radius: 10),
                     child: Column(
                       children: [
                         for (final m in searchMatches)
@@ -932,11 +596,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                     horizontal: 12,
                     vertical: 3,
                   ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE4E4E0)),
-                  ),
+                  decoration: MuseumTheme.card(radius: 10),
                   child: Row(
                     children: [
                       const Icon(
@@ -1001,11 +661,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                               .where((a) => a.id == _selectedArtworkId)
                               .firstOrNull;
                     return Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFE4E4E0)),
-                      ),
+                      decoration: MuseumTheme.card(radius: 14),
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
@@ -1076,7 +732,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                                     child: IgnorePointer(
                                                       child: CustomPaint(
                                                         painter:
-                                                            _RouteOverlayPainter(
+                                                            RouteOverlayPainter(
                                                               floor:
                                                                   _activeFloor,
                                                               routeStops:
@@ -1248,7 +904,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        _ZoomBtn(
+                                        MapZoomButton(
                                           icon: _fullscreenMap
                                               ? Icons.close_fullscreen_rounded
                                               : Icons.open_in_full_rounded,
@@ -1258,17 +914,17 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                           ),
                                         ),
                                         const Divider(height: 1),
-                                        _ZoomBtn(
+                                        MapZoomButton(
                                           icon: Icons.add,
                                           onTap: () => _zoomBy(1.5),
                                         ),
                                         const Divider(height: 1),
-                                        _ZoomBtn(
+                                        MapZoomButton(
                                           icon: Icons.remove,
                                           onTap: () => _zoomBy(0.67),
                                         ),
                                         const Divider(height: 1),
-                                        _ZoomBtn(
+                                        MapZoomButton(
                                           icon: Icons.fit_screen_outlined,
                                           onTap: () => _zoomCtrl.value =
                                               Matrix4.identity(),
@@ -1298,19 +954,19 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                               alignment: WrapAlignment.center,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                const _LegendDot(
+                                const MapLegendDot(
                                   color: Color(0xFF1F5C4E),
                                   label: 'Partenza / Vista',
                                 ),
-                                const _LegendDot(
+                                const MapLegendDot(
                                   color: Color(0xFF8C2D19),
                                   label: 'Tappa Focus',
                                 ),
-                                const _LegendDot(
+                                const MapLegendDot(
                                   color: Color(0xFFD97706),
                                   label: 'Prestito / Restauro',
                                 ),
-                                const _LegendDot(
+                                const MapLegendDot(
                                   color: Color(0xFF141414),
                                   label: 'Opera',
                                 ),
@@ -1472,11 +1128,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                 if (stops.isEmpty)
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE4E4E0)),
-                    ),
+                    decoration: MuseumTheme.card(),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1511,11 +1163,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                 else ...[
                   Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE4E4E0)),
-                    ),
+                    decoration: MuseumTheme.card(),
                     child: Column(
                       children: [
                         Row(
@@ -1595,7 +1243,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                   const SizedBox(height: 12),
 
                   for (final stop in stops)
-                    _StopRow(
+                    RouteStopRow(
                       stop: stop,
                       visited: plan.isVisited(stop.artwork.id),
                       onLocate: !stop.artwork.hasMappedLocation
@@ -1732,338 +1380,3 @@ class _RouteMapScreenState extends State<RouteMapScreen>
   }
 }
 
-class _ZoomBtn extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _ZoomBtn({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Icon(icon, size: 17, color: const Color(0xFF141414)),
-      ),
-    );
-  }
-}
-
-class _UnavailableStopCard extends StatelessWidget {
-  final Artwork artwork;
-  final Artwork? replacement;
-  final VoidCallback? onReplace;
-
-  const _UnavailableStopCard({
-    required this.artwork,
-    required this.replacement,
-    required this.onReplace,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final suggested = replacement;
-    final palette = Theme.of(context).colorScheme;
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: palette.primaryContainer,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${artwork.title} · ${artwork.statusLabel}',
-              style: MuseumTheme.serifTitle(
-                size: 19,
-                color: palette.onPrimaryContainer,
-              ),
-            ),
-            if (suggested == null || artwork.statusNote.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                artwork.statusNote.isNotEmpty
-                    ? artwork.statusNote
-                    : 'Nessuna alternativa mappata sullo stesso piano.',
-                style: TextStyle(color: palette.onPrimaryContainer),
-              ),
-            ],
-            if (suggested != null) ...[
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  ArtworkPhoto(
-                    artwork: suggested,
-                    width: 52,
-                    height: 52,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          suggested.room == artwork.room
-                              ? 'Alternativa nella stessa sala'
-                              : 'Alternativa sullo stesso piano',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: palette.onPrimaryContainer,
-                          ),
-                        ),
-                        Text(
-                          suggested.title,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: palette.onPrimaryContainer,
-                          ),
-                        ),
-                        Text(
-                          suggested.room,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: palette.onPrimaryContainer,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: onReplace,
-                  icon: const Icon(Icons.swap_horiz_rounded),
-                  label: const Text('Sostituisci tappa'),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StopRow extends StatelessWidget {
-  final RouteStop stop;
-  final bool visited;
-  final VoidCallback? onLocate;
-  final VoidCallback? onToggleVisited;
-  final VoidCallback onOpenDetail;
-
-  const _StopRow({
-    required this.stop,
-    required this.visited,
-    required this.onLocate,
-    required this.onToggleVisited,
-    required this.onOpenDetail,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: !stop.available
-                ? const Color(0xFFF59E0B)
-                : const Color(0xFFE4E4E0),
-          ),
-        ),
-        child: Row(
-          children: [
-            GestureDetector(
-              onTap: onLocate,
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: visited
-                      ? const Color(0xFF1F5C4E)
-                      : stop.available
-                      ? const Color(0xFF8C2D19)
-                      : const Color(0xFFD97706),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  visited ? '✓' : (stop.available ? '${stop.step}' : '!'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: InkWell(
-                onTap: onOpenDetail,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      stop.artwork.title,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                        decoration: visited ? TextDecoration.lineThrough : null,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      stop.available
-                          ? '${stop.artwork.floorLabel} · ${stop.artwork.room}'
-                          : stop.warning,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: stop.available
-                            ? const Color(0xFF6E6E6A)
-                            : const Color(0xFF92400E),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (onToggleVisited != null)
-              IconButton(
-                tooltip: visited ? 'Segna non vista' : 'Segna vista',
-                icon: Icon(
-                  visited ? Icons.check_circle : Icons.radio_button_unchecked,
-                  size: 21,
-                  color: visited
-                      ? const Color(0xFF1F5C4E)
-                      : const Color(0xFFA8A8A2),
-                ),
-                onPressed: onToggleVisited,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LegendDot extends StatelessWidget {
-  final Color color;
-  final String label;
-
-  const _LegendDot({required this.color, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10.5, color: Color(0xFF52524E)),
-        ),
-      ],
-    );
-  }
-}
-
-class _RouteOverlayPainter extends CustomPainter {
-  final int floor;
-  final List<RouteStop> routeStops;
-  final _StartLandmark startLandmark;
-
-  _RouteOverlayPainter({
-    required this.floor,
-    required this.routeStops,
-    required this.startLandmark,
-  });
-
-  void _drawDashed(Canvas canvas, Offset a, Offset b, Paint paint) {
-    final dx = b.dx - a.dx;
-    final dy = b.dy - a.dy;
-    final dist = math.sqrt(dx * dx + dy * dy);
-    if (dist < 1) return;
-    const dash = 6.0;
-    const gap = 4.0;
-    double cur = 0;
-    while (cur < dist) {
-      final t0 = cur / dist;
-      final t1 = math.min(cur + dash, dist) / dist;
-      canvas.drawLine(
-        Offset(a.dx + dx * t0, a.dy + dy * t0),
-        Offset(a.dx + dx * t1, a.dy + dy * t1),
-        paint,
-      );
-      cur += dash + gap;
-    }
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final startPoint = startLandmark.floor == floor
-        ? Offset(startLandmark.x * w, startLandmark.y * h)
-        : switch (floor) {
-            1 => Offset(0.48 * w, 0.62 * h),
-            2 => Offset(0.50 * w, 0.22 * h),
-            _ => Offset(0.145 * w, 0.91 * h),
-          };
-
-    // Start location marker
-    canvas.drawCircle(
-      startPoint,
-      8.5,
-      Paint()..color = const Color(0xFF1F5C4E).withValues(alpha: 0.22),
-    );
-    canvas.drawCircle(startPoint, 5, Paint()..color = const Color(0xFF1F5C4E));
-    canvas.drawCircle(
-      startPoint,
-      5,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
-    );
-
-    final availableStops = routeStops.where((s) => s.available).toList();
-    if (availableStops.isEmpty) return;
-
-    final routePaint = Paint()
-      ..color = const Color(0xFF8C2D19)
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round;
-
-    Offset prev = startPoint;
-    for (final stop in availableStops) {
-      final next = Offset(stop.artwork.mapX * w, stop.artwork.mapY * h);
-      _drawDashed(canvas, prev, next, routePaint);
-      prev = next;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _RouteOverlayPainter oldDelegate) {
-    return oldDelegate.floor != floor ||
-        oldDelegate.routeStops != routeStops ||
-        oldDelegate.startLandmark.id != startLandmark.id;
-  }
-}

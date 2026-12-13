@@ -176,3 +176,73 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(resp.status_code, 502)
             self.assertNotIn(fake_secret, resp.text)
+
+    async def test_llm_allowlist_is_scoped_per_provider(self):
+        art_id = next(iter((await self.catalog("mann")).keys()))
+        # Il modello locale NON deve essere accettato quando il provider è gemini
+        cross_provider = await self.client.post(
+            f"/api/artworks/{art_id}/ask",
+            headers=self.curator,
+            json={"question": "Chi è?", "provider": "gemini", "model": "qwen3.6-35b-a3b"},
+        )
+        self.assertEqual(cross_provider.status_code, 400)
+
+    def test_qr_target_url_ignores_spoofed_forwarded_host(self):
+        from starlette.requests import Request
+
+        from app import main as app_main
+
+        scope = {
+            "type": "http",
+            "method": "GET",
+            "scheme": "http",
+            "path": "/api/qr.svg",
+            "server": ("127.0.0.1", 8001),
+            "headers": [
+                (b"host", b"127.0.0.1:8001"),
+                (b"x-forwarded-host", b"evil.example"),
+                (b"x-forwarded-proto", b"https"),
+            ],
+        }
+        req = Request(scope)
+
+        with patch.object(app_main, "PUBLIC_BASE_URL", "https://musai.kappino.me"):
+            self.assertEqual(
+                app_main.build_qr_target_url(req, "mann"),
+                "https://musai.kappino.me/app/?museum=mann",
+            )
+
+        with patch.object(app_main, "PUBLIC_BASE_URL", ""):
+            url = app_main.build_qr_target_url(req, "uffizi")
+            self.assertNotIn("evil.example", url)
+            self.assertEqual(url, "http://127.0.0.1:8001/app/?museum=uffizi")
+
+    async def test_curator_doubts_returns_ranked_recent_questions(self):
+        from app.llm import LlmResult
+
+        art_id = next(iter((await self.catalog("mann")).keys()))
+        fake_res = LlmResult(
+            text="Risposta sintetica.",
+            provider="groq",
+            model="openai/gpt-oss-20b",
+            latency_ms=42,
+        )
+        with patch("app.routers.artworks.generate_text", return_value=fake_res):
+            for idx in range(12):
+                ask = await self.client.post(
+                    f"/api/artworks/{art_id}/ask",
+                    json={"question": f"Domanda numero {idx + 1}?"},
+                )
+                self.assertEqual(ask.status_code, 200)
+
+        doubts = await self.client.get(
+            "/api/curator/doubts",
+            params={"museum_id": "mann"},
+            headers=self.curator,
+        )
+        self.assertEqual(doubts.status_code, 200)
+        items = doubts.json()
+        self.assertEqual(items[0]["artwork_id"], art_id)
+        self.assertEqual(items[0]["questions_count"], 12)
+        self.assertEqual(len(items[0]["recent_questions"]), 10)
+        self.assertEqual(items[0]["recent_questions"][0]["question"], "Domanda numero 12?")

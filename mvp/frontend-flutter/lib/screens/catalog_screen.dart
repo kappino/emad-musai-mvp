@@ -6,8 +6,7 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/artwork_photo.dart';
-import '../widgets/status_badge.dart';
+import '../widgets/catalog_cards.dart';
 import 'artwork_detail_screen.dart';
 import 'tour_player_screen.dart';
 
@@ -163,9 +162,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       context: context,
       backgroundColor: Colors.white,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: MuseumTheme.sheetShape,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModal) => Padding(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
@@ -173,16 +170,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD6D3CB),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              MuseumTheme.sheetHandle(),
               const SizedBox(height: 14),
               Text(
                 'Percorsi tematici (combinabili)',
@@ -255,25 +243,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
       context: context,
       backgroundColor: Colors.white,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: MuseumTheme.sheetShape,
       builder: (ctx) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD6D3CB),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
+            MuseumTheme.sheetHandle(),
             const SizedBox(height: 16),
             Text(
               isUffizi
@@ -519,10 +496,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     height: 300,
                     child: Builder(
                       builder: (context) {
-                        final posters = <_TourPosterData>[];
+                        final posters = <TourPosterData>[];
                         if (highlights.isNotEmpty) {
                           posters.add(
-                            _TourPosterData(
+                            TourPosterData(
                               title: 'Percorso 1 ora',
                               meta: '10 tappe · Giro circolare consigliato',
                               badge: 'CONSIGLIATO',
@@ -540,7 +517,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 : _allArtworks.first,
                           );
                           posters.add(
-                            _TourPosterData(
+                            TourPosterData(
                               title: t.title,
                               meta:
                                   '${t.artworkIds.length} tappe · ~${t.estimatedMinutes} min',
@@ -552,7 +529,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         }
                         if (highlights.length > 1) {
                           posters.add(
-                            _TourPosterData(
+                            TourPosterData(
                               title: 'Visita Completa',
                               meta:
                                   '$exhibitedCount opere in sala · Tutto il museo',
@@ -568,7 +545,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           itemCount: posters.length,
                           separatorBuilder: (_, _) => const SizedBox(width: 12),
                           itemBuilder: (_, idx) =>
-                              _TourPosterCard(data: posters[idx]),
+                              TourPosterCard(data: posters[idx]),
                         );
                       },
                     ),
@@ -585,14 +562,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   crossAxisSpacing: 10,
                   childAspectRatio: dashCols == 4 ? 1.65 : 1.48,
                   children: [
-                    _DashboardTile(
+                    DashboardTile(
                       icon: Icons.alt_route_rounded,
                       accent: accent,
                       title: 'Percorsi',
                       subtitle: '${_tours.length} itinerari combinabili',
                       onTap: () => _openToursSheet(isUffizi),
                     ),
-                    _DashboardTile(
+                    DashboardTile(
                       icon: Icons.map_outlined,
                       accent: accent,
                       title: 'Planimetria',
@@ -601,14 +578,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           : 'Mappe Livelli 0, 1, 2',
                       onTap: () => plan.setTab(1),
                     ),
-                    _DashboardTile(
+                    DashboardTile(
                       icon: Icons.collections_outlined,
                       accent: accent,
                       title: 'Opere',
                       subtitle: '${_allArtworks.length} in collezione',
                       onTap: () => setState(() => _browsingCollection = true),
                     ),
-                    _DashboardTile(
+                    DashboardTile(
                       icon: Icons.account_balance_outlined,
                       accent: accent,
                       title: 'Storia museo',
@@ -669,7 +646,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         final art = highlights[index];
                         return SizedBox(
                           width: 168,
-                          child: _ArtworkCard(
+                          child: ArtworkCard(
                             artwork: art,
                             accent: accent,
                             selected: plan.isInFocus(art.id),
@@ -691,21 +668,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 12),
                   child: Row(
                     children: [
-                      _FilterTab(
+                      FilterTab(
                         label: 'Tutte (${_allArtworks.length})',
                         selected: _floorFilter == null,
                         onTap: () => setState(() => _floorFilter = null),
                       ),
                       if (!isUffizi) ...[
                         const SizedBox(width: 8),
-                        _FilterTab(
+                        FilterTab(
                           label: 'Livello 0 ($lvl0Count)',
                           selected: _floorFilter == 0,
                           onTap: () => setState(() => _floorFilter = 0),
                         ),
                       ],
                       const SizedBox(width: 8),
-                      _FilterTab(
+                      FilterTab(
                         label: isUffizi
                             ? '2° Piano ($lvl2Count)'
                             : 'Livello 1 ($lvl1Count)',
@@ -714,7 +691,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             setState(() => _floorFilter = isUffizi ? 2 : 1),
                       ),
                       const SizedBox(width: 8),
-                      _FilterTab(
+                      FilterTab(
                         label: isUffizi
                             ? '1° Piano ($lvl1Count)'
                             : 'Livello 2 ($lvl2Count)',
@@ -742,7 +719,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     ),
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final art = visible[index];
-                      return _ArtworkCard(
+                      return ArtworkCard(
                         artwork: art,
                         accent: accent,
                         selected: plan.isInFocus(art.id),
@@ -760,295 +737,3 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 }
 
-class _TourPosterData {
-  final String title;
-  final String meta;
-  final String badge;
-  final Artwork cover;
-  final VoidCallback onTap;
-
-  const _TourPosterData({
-    required this.title,
-    required this.meta,
-    required this.badge,
-    required this.cover,
-    required this.onTap,
-  });
-}
-
-class _TourPosterCard extends StatelessWidget {
-  final _TourPosterData data;
-
-  const _TourPosterCard({required this.data});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: data.onTap,
-      child: Container(
-        width: 224,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: MuseumTheme.ink,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ArtworkPhoto(artwork: data.cover),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0.48, 1.0],
-                  colors: [
-                    Colors.transparent,
-                    Colors.black.withValues(alpha: 0.82),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              left: 14,
-              right: 14,
-              bottom: 14,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    data.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'Georgia',
-                      fontSize: 18,
-                      height: 1.18,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    data.meta,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.84),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DashboardTile extends StatelessWidget {
-  final IconData icon;
-  final Color accent;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _DashboardTile({
-    required this.icon,
-    required this.accent,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: MuseumTheme.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Icon(icon, size: 22, color: accent),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: MuseumTheme.serifTitle(size: 15.5)),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: MuseumTheme.mutedInk,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterTab extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FilterTab({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: selected ? MuseumTheme.ink : Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? MuseumTheme.ink : MuseumTheme.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : const Color(0xFF3F3F3C),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ArtworkCard extends StatelessWidget {
-  final Artwork artwork;
-  final Color accent;
-  final bool selected;
-  final VoidCallback onToggleFocus;
-  final VoidCallback onOpen;
-
-  const _ArtworkCard({
-    required this.artwork,
-    required this.accent,
-    required this.selected,
-    required this.onToggleFocus,
-    required this.onOpen,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onOpen,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? accent : MuseumTheme.border,
-            width: selected ? 1.8 : 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 65,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Hero(
-                    tag: 'artwork_${artwork.code}',
-                    child: ArtworkPhoto(artwork: artwork),
-                  ),
-                  if (!artwork.isExhibited)
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: StatusBadge(status: artwork.status, compact: true),
-                    ),
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: Material(
-                      color: selected
-                          ? accent
-                          : Colors.black.withValues(alpha: 0.50),
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: onToggleFocus,
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Icon(
-                            selected ? Icons.check : Icons.add,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              flex: 35,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      artwork.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.2,
-                        height: 1.2,
-                        fontWeight: FontWeight.w700,
-                        color: MuseumTheme.ink,
-                      ),
-                    ),
-                    Text(
-                      artwork.hasMappedLocation
-                          ? '${artwork.floorLabel} · ${artwork.room.split('·').first.trim()}'
-                          : 'Posizione da verificare',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11.2,
-                        color: MuseumTheme.mutedInk,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

@@ -2,7 +2,6 @@ import logging
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
 
 from ..database import get_db
 from ..deps import (
@@ -11,6 +10,7 @@ from ..deps import (
     get_optional_curator,
 )
 from ..llm import generate_text
+from ..schemas import AssistantChatIn, AssistantChatOut, SuggestedArtworkOut
 
 logger = logging.getLogger("musai.assistant")
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
@@ -19,30 +19,6 @@ _MUSEUM_META = {
     "mann": "MANN — Museo Archeologico Nazionale di Napoli (Livello 0 Farnese/Campania Romana, Livello 1 Mosaici, Livello 2 Meridiana/Affreschi/Papiri)",
     "uffizi": "Galleria degli Uffizi di Firenze (2° Piano Galleria: Giotto A4, Botticelli A11-A12, Leonardo A35, Michelangelo/Raffaello A38; 1° Piano Nobile: Tiziano D23, Caravaggio E4-E5)",
 }
-
-
-class AssistantChatIn(BaseModel):
-    museum_id: str = Field(default="mann", min_length=2, max_length=40)
-    message: str = Field(..., min_length=2, max_length=600)
-    language: str = Field(default="it", pattern="^(it|en|es|fr)$")
-    provider: str | None = None
-    model: str | None = None
-
-
-class SuggestedArtworkOut(BaseModel):
-    id: int
-    title: str
-    room: str
-    floor_label: str
-    status: str
-
-
-class AssistantChatOut(BaseModel):
-    reply: str
-    suggested_artworks: list[SuggestedArtworkOut]
-    llm_provider: str
-    llm_model: str
-    latency_ms: int
 
 
 def _select_relevant_artworks(all_rows: list, message: str, limit: int = 36) -> list:

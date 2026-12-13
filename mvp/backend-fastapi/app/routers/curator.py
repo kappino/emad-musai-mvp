@@ -1,0 +1,338 @@
+import logging
+import sqlite3
+from collections import defaultdict
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+
+from ..database import get_db
+from ..deps import AuthenticatedCurator, get_current_curator
+from ..llm import generate_text, parse_json_draft
+from ..schemas import (
+    ArtworkAvailabilityRequest,
+    ArtworkDoubtSummaryOut,
+    ArtworkOut,
+    ArtworkUpsertRequest,
+    CuratorDraftRequest,
+    CuratorDraftResponse,
+    DoubtsAiSynthesisOut,
+    VisitorQuestionOut,
+)
+from ..security import utc_now_iso
+
+logger = logging.getLogger("musai.curator")
+router = APIRouter(tags=["curator"])
+
+
+@router.post(
+    "/api/curator/artworks",
+    response_model=ArtworkOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_artwork(
+    payload: ArtworkUpsertRequest,
+    _: AuthenticatedCurator = Depends(get_current_curator),
+):
+    updated_at = utc_now_iso()
+    try:
+        with get_db() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO artworks (
+                    museum_id, code, title, artist, period, floor, floor_label, room, room_order,
+                    map_x, map_y, status, status_note, summary, description, image_url, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    payload.museum_id.lower(),
+                    payload.code,
+                    payload.title,
+                    payload.artist,
+                    payload.period,
+                    payload.floor,
+                    payload.floor_label,
+                    payload.room,
+                    payload.room_order,
+                    payload.map_x,
+                    payload.map_y,
+                    payload.status,
+                    payload.status_note,
+                    payload.summary,
+                    payload.description,
+                    payload.image_url,
+                    updated_at,
+                ),
+            )
+            row = conn.execute(
+                "SELECT * FROM artworks WHERE id = ?", (cur.lastrowid,)
+            ).fetchone()
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Codice inventario opera già esistente.")
+    return ArtworkOut(**dict(row))
+
+
+@router.put("/api/curator/artworks/{artwork_id}", response_model=ArtworkOut)
+def update_artwork(
+    artwork_id: int,
+    payload: ArtworkUpsertRequest,
+    _: AuthenticatedCurator = Depends(get_current_curator),
+):
+    updated_at = utc_now_iso()
+    try:
+        with get_db() as conn:
+            cur = conn.execute(
+                """
+                UPDATE artworks SET
+                    code = ?, title = ?, artist = ?, period = ?, floor = ?, floor_label = ?,
+                    room = ?, room_order = ?, map_x = ?, map_y = ?, status = ?, status_note = ?,
+                    summary = ?, description = ?, image_url = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (
+                    payload.code,
+                    payload.title,
+                    payload.artist,
+                    payload.period,
+                    payload.floor,
+                    payload.floor_label,
+                    payload.room,
+                    payload.room_order,
+                    payload.map_x,
+                    payload.map_y,
+                    payload.status,
+                    payload.status_note,
+                    payload.summary,
+                    payload.description,
+                    payload.image_url,
+                    updated_at,
+                    artwork_id,
+                ),
+            )
+            if cur.rowcount == 0:
+                raise HTTPException(status_code=404, detail="Opera non trovata.")
+            row = conn.execute(
+                "SELECT * FROM artworks WHERE id = ?", (artwork_id,)
+            ).fetchone()
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Codice inventario opera già esistente.")
+    return ArtworkOut(**dict(row))
+
+
+@router.patch(
+    "/api/curator/artworks/{artwork_id}/availability",
+    response_model=ArtworkOut,
+)
+def update_artwork_availability(
+    artwork_id: int,
+    payload: ArtworkAvailabilityRequest,
+    _: AuthenticatedCurator = Depends(get_current_curator),
+):
+    with get_db() as conn:
+        row = conn.execute(
+            """
+            UPDATE artworks SET status = ?, status_note = ?, updated_at = ?
+            WHERE id = ?
+            RETURNING *
+            """,
+            (
+                payload.status,
+                "" if payload.status == "exhibited" else payload.status_note,
+                utc_now_iso(),
+                artwork_id,
+            ),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Opera non trovata.")
+    return ArtworkOut(**dict(row))
+
+
+@router.post("/api/curator/artworks/ai-draft", response_model=CuratorDraftResponse)
+async def generate_curator_draft(
+    payload: CuratorDraftRequest,
+    _: AuthenticatedCurator = Depends(get_current_curator),
+):
+    """Copilot Curatore: genera riassunto breve + scheda completa da appunti grezzi."""
+    system_prompt = (
+        "Sei un curatore museale senior. Trasforma gli appunti grezzi forniti in una scheda museale "
+        "chiara e accurata in italiano. Restituisci SOLO un oggetto JSON valido con due chiavi: "
+        '"summary" (1 frase incisiva max 180 caratteri) e "description" (testo divulgativo rigoroso di 80-130 parole). '
+        "Nessun markdown o testo extra fuori dal JSON."
+    )
+    notes_block = (
+        payload.raw_notes
+        if payload.raw_notes
+        else "Nessun appunto aggiuntivo: redigi una scheda chiara basandoti solo sui metadati ufficiali sopra, senza inventare dettagli non verificabili."
+    )
+    user_prompt = (
+        f"Titolo: {payload.title}\n"
+        f"Autore: {payload.artist or 'Non specificato'}\n"
+        f"Periodo: {payload.period or 'Non specificato'}\n"
+        f"Appunti del curatore:\n{notes_block}"
+    )
+    try:
+        res = await generate_text(
+            task_type="curator_draft",
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            temperature=0.2,
+            provider_override=payload.provider,
+            model_override=payload.model,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception("Errore chiamata LLM su /ai-draft")
+        raise HTTPException(
+            status_code=502,
+            detail="Servizio generazione bozza temporaneamente non disponibile.",
+        )
+
+    summary, description = parse_json_draft(res.text, payload.title)
+    return CuratorDraftResponse(
+        summary=summary,
+        description=description,
+        llm_provider=res.provider,
+        llm_model=res.model,
+        latency_ms=res.latency_ms,
+    )
+
+
+@router.get("/api/curator/doubts", response_model=list[ArtworkDoubtSummaryOut])
+def list_curator_doubts(
+    museum_id: str | None = Query(None),
+    _: AuthenticatedCurator = Depends(get_current_curator),
+):
+    """Dashboard Dubbi: opere ordinate per numero di domande ricevute dai visitatori."""
+    sql = """
+        SELECT a.id, a.title, a.room, a.status, COUNT(q.id) AS questions_count
+        FROM artworks a
+        LEFT JOIN visitor_questions q ON q.artwork_id = a.id
+    """
+    params: list[object] = []
+    if museum_id and museum_id.strip():
+        sql += " WHERE a.museum_id = ?"
+        params.append(museum_id.strip().lower())
+    sql += " GROUP BY a.id ORDER BY questions_count DESC, a.id ASC"
+
+    with get_db() as conn:
+        art_rows = conn.execute(sql, tuple(params)).fetchall()
+
+        art_ids_with_q = [art["id"] for art in art_rows if art["questions_count"] > 0]
+        questions_by_art: dict[int, list[VisitorQuestionOut]] = defaultdict(list)
+
+        if art_ids_with_q:
+            placeholders = ",".join("?" for _ in art_ids_with_q)
+            q_rows = conn.execute(
+                f"""
+                WITH ranked AS (
+                    SELECT *,
+                           ROW_NUMBER() OVER (PARTITION BY artwork_id ORDER BY id DESC) AS rn
+                    FROM visitor_questions
+                    WHERE artwork_id IN ({placeholders})
+                )
+                SELECT id, artwork_id, question, answer, language, tone,
+                       llm_provider, llm_model, latency_ms, created_at
+                FROM ranked
+                WHERE rn <= 10
+                ORDER BY artwork_id ASC, id DESC
+                """,
+                tuple(art_ids_with_q),
+            ).fetchall()
+            for q in q_rows:
+                questions_by_art[q["artwork_id"]].append(VisitorQuestionOut(**dict(q)))
+
+        return [
+            ArtworkDoubtSummaryOut(
+                artwork_id=art["id"],
+                artwork_title=art["title"],
+                room=art["room"],
+                status=art["status"],
+                questions_count=art["questions_count"],
+                recent_questions=questions_by_art[art["id"]],
+            )
+            for art in art_rows
+        ]
+
+
+@router.post(
+    "/api/curator/artworks/{artwork_id}/doubts-summary",
+    response_model=DoubtsAiSynthesisOut,
+)
+async def synthesize_artwork_doubts(
+    artwork_id: int,
+    provider: str | None = Query(None),
+    model: str | None = Query(None),
+    _: AuthenticatedCurator = Depends(get_current_curator),
+):
+    """Sintesi AI dei dubbi emersi dai visitatori su un'opera + suggerimento per aggiornare la scheda."""
+    with get_db() as conn:
+        art = conn.execute(
+            "SELECT title, description FROM artworks WHERE id = ?", (artwork_id,)
+        ).fetchone()
+        if art is None:
+            raise HTTPException(status_code=404, detail="Opera non trovata.")
+        q_rows = conn.execute(
+            "SELECT question, language FROM visitor_questions WHERE artwork_id = ? ORDER BY id DESC LIMIT 30",
+            (artwork_id,),
+        ).fetchall()
+
+    if not q_rows:
+        raise HTTPException(
+            status_code=400, detail="Nessuna domanda registrata per questa opera."
+        )
+
+    q_list = "\n".join(f"- [{r['language']}] {r['question']}" for r in q_rows)
+    system_prompt = (
+        "Sei un analista museale AI. Analizza le domande reali poste dai visitatori su un'opera "
+        "e restituisci in italiano: 1) i 2-3 dubbi ricorrenti emersi, 2) un suggerimento concreto su cosa "
+        "aggiungere alla scheda ufficiale per chiarirli (max 130 parole)."
+    )
+    user_prompt = f"Opera: {art['title']}\nDomande ricevute:\n{q_list}"
+
+    try:
+        res = await generate_text(
+            task_type="doubts_summary",
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            temperature=0.2,
+            provider_override=provider,
+            model_override=model,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        logger.exception(
+            "Errore chiamata LLM su /doubts-summary (artwork_id=%s)", artwork_id
+        )
+        raise HTTPException(
+            status_code=502,
+            detail="Servizio sintesi dubbi temporaneamente non disponibile.",
+        )
+
+    return DoubtsAiSynthesisOut(
+        artwork_id=artwork_id,
+        questions_analyzed=len(q_rows),
+        synthesis=res.text,
+        llm_provider=res.provider,
+        llm_model=res.model,
+        latency_ms=res.latency_ms,
+    )
+
+
+@router.get("/api/metrics/summary")
+def metrics_summary(_: AuthenticatedCurator = Depends(get_current_curator)):
+    """Statistiche aggregate delle chiamate LLM (riservate ai curatori autenticati)."""
+    with get_db() as conn:
+        rows = conn.execute(
+            """
+            SELECT provider, model, task_type,
+                   COUNT(*) AS calls,
+                   ROUND(AVG(latency_ms), 1) AS avg_latency_ms,
+                   MIN(latency_ms) AS min_latency_ms,
+                   MAX(latency_ms) AS max_latency_ms,
+                   ROUND(AVG(completion_tokens), 1) AS avg_completion_tokens
+            FROM llm_metrics
+            GROUP BY provider, model, task_type
+            ORDER BY calls DESC
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]

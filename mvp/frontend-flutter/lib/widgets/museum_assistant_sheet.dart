@@ -9,7 +9,6 @@ import '../theme/museum_theme.dart';
 import 'simple_markdown_text.dart';
 
 /// Assistente conversazionale globale in-app (bolla + chat sheet).
-/// Prossimo step previsto: integrazione voce bidirezionale (TTS + STT).
 class MuseumAssistantSheet extends StatefulWidget {
   const MuseumAssistantSheet({super.key});
 
@@ -106,14 +105,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
           children: [
             // Drag handle + Editorial Header
             const SizedBox(height: 10),
-            Container(
-              width: 38,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD6D3CB),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            MuseumTheme.sheetHandle(),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 12, 12, 10),
               child: Row(
@@ -341,7 +333,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
               ),
             ),
 
-            // Input Bar (with ready-for-voice mic button)
+            // Input Bar
             Container(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
               decoration: const BoxDecoration(
@@ -352,22 +344,6 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                 top: false,
                 child: Row(
                   children: [
-                    IconButton(
-                      tooltip: 'Input vocale in arrivo nel prossimo step',
-                      icon: const Icon(
-                        Icons.mic_none_rounded,
-                        color: Color(0xFF9C9992),
-                      ),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Riconoscimento vocale e risposta TTS in arrivo nel prossimo step.',
-                            ),
-                          ),
-                        );
-                      },
-                    ),
                     Expanded(
                       child: TextField(
                         controller: _ctrl,

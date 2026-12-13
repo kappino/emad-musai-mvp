@@ -28,3 +28,4 @@ LOCAL_LLM_MODEL = os.getenv("LOCAL_LLM_MODEL", "qwen3.6-35b-a3b").strip()
 
 CURATOR_DEMO_EMAIL = os.getenv("CURATOR_DEMO_EMAIL", "curatore@mann.it").strip().lower()
 CURATOR_DEMO_PASSWORD = os.getenv("CURATOR_DEMO_PASSWORD", "mann2026")
+PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")

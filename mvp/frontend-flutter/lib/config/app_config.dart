@@ -7,11 +7,6 @@ class AppConfig {
   static const _prefLlmProvider = 'musai_admin_llm_provider';
   static const _prefLlmModel = 'musai_admin_llm_model';
 
-  static const String backend = String.fromEnvironment(
-    'BACKEND',
-    defaultValue: 'fastapi',
-  );
-
   static const String _rawApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'https://musai.kappino.me',
@@ -91,27 +86,5 @@ class AppConfig {
     }
   }
 
-  static const String supabaseUrl = String.fromEnvironment(
-    'SUPABASE_URL',
-    defaultValue: '',
-  );
-
-  static const String supabaseAnonKey = String.fromEnvironment(
-    'SUPABASE_ANON_KEY',
-    defaultValue: '',
-  );
-
-  static const String groqApiKey = String.fromEnvironment(
-    'GROQ_API_KEY',
-    defaultValue: '',
-  );
-
-  static const String groqModel = String.fromEnvironment(
-    'GROQ_MODEL',
-    defaultValue: 'openai/gpt-oss-20b',
-  );
-
   static const Duration timeout = Duration(seconds: 30);
-
-  static bool get useSupabase => backend.toLowerCase() == 'supabase';
 }

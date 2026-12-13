@@ -10,9 +10,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .config import BASE_DIR, LLM_MODEL, LLM_PROVIDER
+from .config import BASE_DIR, LLM_MODEL, LLM_PROVIDER, PUBLIC_BASE_URL
 from .database import init_db
-from .routers import artworks, assistant, auth, tours
+from .routers import artworks, assistant, auth, curator, tours
 
 
 @asynccontextmanager
@@ -61,14 +61,19 @@ def health():
     return {"status": "ok", "llm_provider": LLM_PROVIDER, "llm_model": LLM_MODEL}
 
 
+def build_qr_target_url(request: Request, museum: str) -> str:
+    """Costruisce l'URL di destinazione del QR senza fidarsi di X-Forwarded-Host non verificati."""
+    if PUBLIC_BASE_URL:
+        return f"{PUBLIC_BASE_URL}/app/?museum={museum}"
+    return f"{request.url.scheme}://{request.url.netloc}/app/?museum={museum}"
+
+
 @app.get("/api/qr.svg")
 def qr_svg(
     request: Request,
     museum: str = Query(default="mann", pattern="^(mann|uffizi)$"),
 ):
-    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
-    target_url = f"{proto}://{host}/app/?museum={museum}"
+    target_url = build_qr_target_url(request, museum)
     qr = segno.make(target_url, error="m")
     buf = io.BytesIO()
     dark = "#9B2B23" if museum == "mann" else "#6E5220"
@@ -92,6 +97,7 @@ def redirect_kiosk(museum: str = Query(default="mann", pattern="^(mann|uffizi)$"
 
 app.include_router(auth.router)
 app.include_router(artworks.router)
+app.include_router(curator.router)
 app.include_router(tours.router)
 app.include_router(assistant.router)
 
