@@ -141,11 +141,23 @@ class FastApiMuseumRepository implements MuseumRepository {
     required String question,
     required String language,
     required String tone,
+    String? tourTitle,
+    List<int>? tourStopIds,
+    List<GuideAnswer> history = const [],
   }) async {
     final payload = <String, dynamic>{
       'question': question,
       'language': language,
       'tone': tone,
+      if (tourStopIds != null && tourStopIds.isNotEmpty)
+        'tour': {'title': tourTitle ?? '', 'stop_ids': tourStopIds},
+      if (history.isNotEmpty)
+        'history': [
+          for (final turn in history.skip(
+            history.length > 3 ? history.length - 3 : 0,
+          ))
+            {'question': turn.question, 'answer': turn.answer},
+        ],
       if (AppConfig.llmProviderOverride != null)
         'provider': AppConfig.llmProviderOverride,
       if (AppConfig.llmModelOverride != null)

@@ -102,6 +102,16 @@ class RouteResponse(BaseModel):
     stops: list[RouteStopOut]
 
 
+class TourContext(BaseModel):
+    title: str = Field("", max_length=160)
+    stop_ids: list[int] = Field(..., min_length=1, max_length=200)
+
+
+class ChatTurn(BaseModel):
+    question: str = Field(..., max_length=600)
+    answer: str = Field(..., max_length=6000)
+
+
 class AskRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -110,6 +120,8 @@ class AskRequest(BaseModel):
     tone: GuideTone = "standard"
     provider: LlmProviderName | None = None
     model: str | None = None
+    tour: TourContext | None = None
+    history: list[ChatTurn] = Field(default_factory=list, max_length=6)
 
 
 class AskResponse(BaseModel):

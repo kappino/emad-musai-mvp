@@ -344,3 +344,26 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
             headers=self.uffizi_curator,
         )
         self.assertEqual(r5.status_code, 403)
+
+    async def test_ask_receives_selected_tour_and_history(self):
+        ids = list((await self.catalog("mann")).keys())[:3]
+        foreign = list((await self.catalog("uffizi")).keys())[0]
+        seen = {}
+
+        async def fake(**kwargs):
+            seen.update(kwargs)
+            raise RuntimeError("stop")
+
+        with patch("app.routers.artworks.generate_text", side_effect=fake):
+            await self.client.post(
+                f"/api/artworks/{ids[0]}/ask",
+                json={
+                    "question": "Cosa vedo dopo?",
+                    "tour": {"title": "Prova", "stop_ids": ids + [ids[0], foreign]},
+                    "history": [{"question": "Chi è?", "answer": "Atlante."}],
+                },
+            )
+        self.assertIn("(3 tappe, ora alla 1)", seen["system_prompt"])
+        self.assertIn("PROSSIMA TAPPA: 2.", seen["system_prompt"])
+        self.assertIn("Atlante.", seen["user_prompt"])
+        self.assertIn("Prova", seen["user_prompt"])

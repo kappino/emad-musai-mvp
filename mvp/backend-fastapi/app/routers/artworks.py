@@ -144,6 +144,52 @@ def build_focus_route(payload: RouteRequest):
     )
 
 
+def _tour_block(conn, art: dict, tour) -> str:
+    """Contesto del percorso scelto: titoli, sale e stato provengono solo dal DB."""
+    unique_ids = list(dict.fromkeys(tour.stop_ids))
+    marks = ",".join("?" for _ in unique_ids)
+    rows = conn.execute(
+        f"SELECT id, title, floor_label, room, status FROM artworks "
+        f"WHERE museum_id = ? AND id IN ({marks})",
+        (art["museum_id"], *unique_ids),
+    ).fetchall()
+    by_id = {r["id"]: r for r in rows}
+    stops = [by_id[i] for i in unique_ids if i in by_id]
+    ids = [s["id"] for s in stops]
+    if art["id"] not in ids:
+        return ""
+    current = ids.index(art["id"])
+
+    def line(i: int) -> str:
+        s = stops[i]
+        mark = " <- IL VISITATORE È QUI" if i == current else ""
+        closed = "" if s["status"] == "exhibited" else " (NON ESPOSTA)"
+        room = s["room"].replace(" (Open Data)", "")
+        return f"{i + 1}. {s['title']} | {s['floor_label']}, {room}{closed}{mark}"
+
+    first, last = (
+        (0, len(stops))
+        if len(stops) <= 40
+        else (max(0, current - 5), min(len(stops), current + 20))
+    )
+    after = next(
+        (i for i in range(current + 1, len(stops)) if stops[i]["status"] == "exhibited"),
+        None,
+    )
+    next_line = (
+        line(after)
+        if after is not None
+        else "nessuna: questa è l'ultima tappa visitabile"
+    )
+    return (
+        f"\n\nPERCORSO ATTIVO ({len(stops)} tappe, ora alla {current + 1}):\n"
+        + "\n".join(line(i) for i in range(first, last))
+        + f"\nPROSSIMA TAPPA: {next_line}\n"
+        "Se il visitatore chiede cosa vedere dopo, quanto manca o dove andare, rispondi in base a questo percorso: "
+        "cita la prossima tappa con titolo, piano e sala, senza inventare svolte o corridoi."
+    )
+
+
 @router.post("/api/artworks/{artwork_id}/ask", response_model=AskResponse)
 async def ask_artwork_guide(
     artwork_id: int,
@@ -156,10 +202,10 @@ async def ask_artwork_guide(
         row = conn.execute(
             "SELECT * FROM artworks WHERE id = ?", (artwork_id,)
         ).fetchone()
-    if row is None:
-        raise HTTPException(status_code=404, detail="Opera non trovata.")
-
-    art = dict(row)
+        if row is None:
+            raise HTTPException(status_code=404, detail="Opera non trovata.")
+        art = dict(row)
+        tour_block = _tour_block(conn, art, payload.tour) if payload.tour is not None else ""
     status_desc = {
         "exhibited": f"Esposta attualmente in {art['floor_label']}, {art['room']}.",
         "on_loan": f"NON esposta: in prestito temporaneo. {art['status_note']}",
@@ -183,7 +229,23 @@ async def ask_artwork_guide(
         f"- Stato e posizione: {status_desc}\n"
         f"- Riassunto: {art['summary']}\n"
         f"- Descrizione: {art['description']}"
+        f"{tour_block}\n\n"
+        "La risposta potrà essere letta ad alta voce: usa 2-4 frasi chiare e naturali, "
+        "senza elenchi puntati lunghi né formule di entusiasmo generiche."
     )
+
+    user_parts: list[str] = []
+    if payload.tour is not None and payload.tour.title.strip():
+        clean_title = " ".join(payload.tour.title.split())
+        user_parts.append(f"Percorso scelto dal visitatore: {clean_title}")
+    if payload.history:
+        turns = "\n".join(
+            f"Visitatore: {t.question}\nGuida: {t.answer[:500]}"
+            for t in payload.history[-3:]
+        )
+        user_parts.append(f"Conversazione precedente:\n{turns}")
+    user_parts.append(f"Nuova domanda: {payload.question}" if user_parts else payload.question)
+    user_prompt = "\n\n".join(user_parts)
 
     # Solo un curatore autenticato può scegliere provider/model diversi dal default del server
     eff_provider = payload.provider if curator is not None else None
@@ -193,7 +255,7 @@ async def ask_artwork_guide(
         res = await generate_text(
             task_type="ask_guide",
             system_prompt=system_prompt,
-            user_prompt=payload.question,
+            user_prompt=user_prompt,
             temperature=0.3,
             provider_override=eff_provider,
             model_override=eff_model,

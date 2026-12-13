@@ -27,6 +27,9 @@ abstract class MuseumRepository {
     required String question,
     required String language,
     required String tone,
+    String? tourTitle,
+    List<int>? tourStopIds,
+    List<GuideAnswer> history = const [],
   });
 
   Future<String> narrateTourStop({

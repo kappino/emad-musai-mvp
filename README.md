@@ -3,7 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/Live-musai.kappino.me-9B2B23?style=flat-square)](https://musai.kappino.me)
 [![Backend](https://img.shields.io/badge/FastAPI-Python%203.12-009688?style=flat-square)](mvp/backend-fastapi)
 [![Client](https://img.shields.io/badge/Flutter-Android%20%2B%20Web%20PWA-02569B?style=flat-square)](mvp/frontend-flutter)
-[![Tests](https://img.shields.io/badge/Tests-11%20Backend%20%7C%202%20Flutter-2E7D32?style=flat-square)](#test-automatici)
+[![Tests](https://img.shields.io/badge/Tests-12%20Backend%20%7C%202%20Flutter-2E7D32?style=flat-square)](#test-automatici)
 
 Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA e APK Android), sviluppata come MVP per il corso **Enterprise Mobile Application Development (EMAD)** — Università degli Studi di Salerno (a.a. 2026–2027).
 
@@ -195,7 +195,7 @@ Script: [`benchmarks/run_llm_adhoc_benchmark.py`](benchmarks/run_llm_adhoc_bench
 ## Test Automatici
 
 ```bash
-# Backend FastAPI (11 test: seed 173 opere, isolamento curatori 403, ETag 304, N+1 dubbi, allowlist LLM, 502 leak, QR host injection, narrate)
+# Backend FastAPI (12 test: seed 173 opere, isolamento curatori 403, contesto tour/history, ETag 304, N+1 dubbi, allowlist LLM, 502 leak, QR, narrate)
 cd mvp/backend-fastapi && .venv/bin/python -m unittest discover -s tests -v
 
 # Frontend Flutter (analyzer + 2 test percorso adattivo)

@@ -57,6 +57,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   String _tone = 'standard';
 
   final Map<int, List<GuideAnswer>> _answersByArtId = {};
+  final List<GuideAnswer> _history = [];
   final Map<String, String> _narrations = {};
   final Set<String> _loadingNarrations = {};
   final TextEditingController _inputCtrl = TextEditingController();
@@ -225,9 +226,13 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
         question: q,
         language: _language,
         tone: _tone,
+        tourTitle: widget.tourTitle,
+        tourStopIds: widget.stops.map((s) => s.id).toList(),
+        history: _history,
       );
       if (!mounted) return;
       setState(() {
+        _history.add(ans);
         _answersByArtId.putIfAbsent(art.id, () => []).add(ans);
         _asking = false;
       });
@@ -391,7 +396,10 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
     final art = _current;
     final isLast = _index == widget.stops.length - 1;
     final nextArt = isLast ? null : widget.stops[_index + 1];
-    final hooks = curiosityHooksFor(art);
+    final hooks = [
+      if (!isLast) 'Cosa vediamo dopo?',
+      ...curiosityHooksFor(art),
+    ];
 
     return Scaffold(
       backgroundColor: Colors.white,
