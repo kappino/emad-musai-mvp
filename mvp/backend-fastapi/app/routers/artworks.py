@@ -421,7 +421,6 @@ async def narrate_tour_stop(
             system_prompt=system_prompt,
             user_prompt=f"Raccontami '{art['title']}' come guida del percorso e accompagnami alla tappa successiva.",
             temperature=0.45,
-            max_tokens=460,
             provider_override=eff_provider,
             model_override=eff_model,
         )

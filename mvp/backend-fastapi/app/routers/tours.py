@@ -143,7 +143,7 @@ async def build_custom_tour_plan(
         is_core = 1 if "(Open Data)" not in r["room"] else 0
         scored.append((hits * 10 + is_core * 3, -idx, r))
     scored.sort(reverse=True)
-    candidates = [r for _, _, r in scored[:45]]
+    candidates = [r for _, _, r in scored[:25]]
     by_id = {r["id"]: r for r in rows}
 
     catalog_lines = "\n".join(
@@ -171,7 +171,6 @@ async def build_custom_tour_plan(
             system_prompt=system_prompt,
             user_prompt=payload.request_text,
             temperature=0.25,
-            max_tokens=420,
             provider_override=eff_provider,
             model_override=eff_model,
         )
