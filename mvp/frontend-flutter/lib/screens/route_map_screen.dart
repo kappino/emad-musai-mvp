@@ -79,6 +79,14 @@ class _RouteMapScreenState extends State<RouteMapScreen>
   String _startId = 'entrance';
   int? _selectedArtworkId;
   bool _showAllPins = true;
+  bool _fullscreenMap = false;
+  double _mapViewportW = 0;
+  double _mapViewportH = 0;
+  double _mapContentW = 0;
+  double _mapContentH = 0;
+  double _mapOffsetX = 0;
+  double _mapOffsetY = 0;
+  Artwork? _pendingFocusArtwork;
   String _findQuery = '';
   final TextEditingController _findCtrl = TextEditingController();
   final TransformationController _zoomCtrl = TransformationController();
@@ -181,12 +189,43 @@ class _RouteMapScreenState extends State<RouteMapScreen>
 
   void _zoomBy(double factor) {
     final current = _zoomCtrl.value.getMaxScaleOnAxis();
-    final target = (current * factor).clamp(1.0, 3.5);
-    if (target <= 1.01) {
+    final target = (current * factor).clamp(1.0, 6.0);
+    if (target <= 1.02) {
       _zoomCtrl.value = Matrix4.identity();
+      return;
+    }
+    if (_mapViewportW > 0 && _mapViewportH > 0) {
+      // Zoom centrato sul centro corrente della vista (non sull'angolo in alto a sinistra)
+      final currentTx = _zoomCtrl.value.storage[12];
+      final currentTy = _zoomCtrl.value.storage[13];
+      final focalX = (_mapViewportW / 2 - currentTx) / current;
+      final focalY = (_mapViewportH / 2 - currentTy) / current;
+      final newTx = _mapViewportW / 2 - focalX * target;
+      final newTy = _mapViewportH / 2 - focalY * target;
+      _zoomCtrl.value = Matrix4.identity()
+        ..translateByDouble(newTx, newTy, 0.0, 1.0)
+        ..scaleByDouble(target, target, 1.0, 1.0);
     } else {
       _zoomCtrl.value = Matrix4.diagonal3Values(target, target, 1.0);
     }
+  }
+
+  void _centerOnArtwork(Artwork art, {double scale = 2.6}) {
+    if (_mapViewportW <= 0 ||
+        _mapViewportH <= 0 ||
+        _mapContentW <= 0 ||
+        _mapContentH <= 0) {
+      _pendingFocusArtwork = art;
+      return;
+    }
+    _pendingFocusArtwork = null;
+    final targetX = _mapOffsetX + art.mapX * _mapContentW;
+    final targetY = _mapOffsetY + art.mapY * _mapContentH;
+    final tx = (_mapViewportW / 2) - (targetX * scale);
+    final ty = (_mapViewportH / 2) - (targetY * scale);
+    _zoomCtrl.value = Matrix4.identity()
+      ..translateByDouble(tx, ty, 0.0, 1.0)
+      ..scaleByDouble(scale, scale, 1.0, 1.0);
   }
 
   void _openClusterSheet(
@@ -571,8 +610,12 @@ class _RouteMapScreenState extends State<RouteMapScreen>
           setState(() {
             _activeFloor = target.floor;
             _selectedArtworkId = target.id;
+            _showAllPins = true;
           });
           plan.clearHighlight();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _centerOnArtwork(target);
+          });
         });
       }
     }
@@ -817,12 +860,11 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                 _findQuery = '';
                                 _activeFloor = m.floor;
                                 _selectedArtworkId = m.id;
+                                _showAllPins = true;
                               });
-                              _openArtworkSheet(
-                                m,
-                                plan,
-                                step: stopByArtId[m.id]?.step,
-                              );
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted) _centerOnArtwork(m);
+                              });
                             },
                           ),
                       ],
@@ -946,190 +988,382 @@ class _RouteMapScreenState extends State<RouteMapScreen>
 
                 const SizedBox(height: 10),
 
-                // Official MANN PDF Floorplan inside InteractiveViewer
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE4E4E0)),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      Stack(
+                // Official PDF Floorplan inside InteractiveViewer (ampia, zoomabile fino a 6x + fullscreen)
+                Builder(
+                  builder: (context) {
+                    final screenH = MediaQuery.sizeOf(context).height;
+                    final mapBoxH = _fullscreenMap
+                        ? (screenH - 210).clamp(360.0, 760.0)
+                        : (screenH * 0.46).clamp(280.0, 460.0);
+                    final focusedArt = _selectedArtworkId == null
+                        ? null
+                        : floorArtworks
+                              .where((a) => a.id == _selectedArtworkId)
+                              .firstOrNull;
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFE4E4E0)),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
                         children: [
-                          InteractiveViewer(
-                            transformationController: _zoomCtrl,
-                            minScale: 1.0,
-                            maxScale: 3.5,
-                            child: Padding(
-                              padding: const EdgeInsets.all(6),
-                              child: AspectRatio(
-                                aspectRatio: _floorAspectRatioFor(isUffizi),
-                                child: LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    final w = constraints.maxWidth;
-                                    final h = constraints.maxHeight;
-                                    return Stack(
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                        Positioned.fill(
-                                          child: Image.asset(
-                                            _floorAssetFor(isUffizi),
-                                            fit: BoxFit.fill,
-                                          ),
-                                        ),
-                                        // Route overlay & Start marker
-                                        Positioned.fill(
-                                          child: IgnorePointer(
-                                            child: CustomPaint(
-                                              painter: _RouteOverlayPainter(
-                                                floor: _activeFloor,
-                                                routeStops: floorStops,
-                                                startLandmark: currentStart,
+                          SizedBox(
+                            height: mapBoxH,
+                            width: double.infinity,
+                            child: Stack(
+                              children: [
+                                LayoutBuilder(
+                                  builder: (context, box) {
+                                    final aspect = _floorAspectRatioFor(
+                                      isUffizi,
+                                    );
+                                    double contentW = box.maxWidth;
+                                    double contentH = contentW / aspect;
+                                    if (contentH > box.maxHeight) {
+                                      contentH = box.maxHeight;
+                                      contentW = contentH * aspect;
+                                    }
+                                    _mapViewportW = box.maxWidth;
+                                    _mapViewportH = box.maxHeight;
+                                    _mapContentW = contentW;
+                                    _mapContentH = contentH;
+                                    final offsetX =
+                                        (box.maxWidth - contentW) / 2;
+                                    final offsetY =
+                                        (box.maxHeight - contentH) / 2;
+                                    _mapOffsetX = offsetX;
+                                    _mapOffsetY = offsetY;
+                                    if (_pendingFocusArtwork != null &&
+                                        _pendingFocusArtwork!.floor ==
+                                            _activeFloor) {
+                                      final pending = _pendingFocusArtwork!;
+                                      _pendingFocusArtwork = null;
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback((_) {
+                                            if (mounted) {
+                                              _centerOnArtwork(pending);
+                                            }
+                                          });
+                                    }
+                                    return InteractiveViewer(
+                                      transformationController: _zoomCtrl,
+                                      minScale: 1.0,
+                                      maxScale: 6.0,
+                                      boundaryMargin: const EdgeInsets.all(80),
+                                      child: SizedBox(
+                                        width: box.maxWidth,
+                                        height: box.maxHeight,
+                                        child: Stack(
+                                          clipBehavior: Clip.none,
+                                          children: [
+                                            Positioned(
+                                              left: offsetX,
+                                              top: offsetY,
+                                              width: contentW,
+                                              height: contentH,
+                                              child: Stack(
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  Positioned.fill(
+                                                    child: Image.asset(
+                                                      _floorAssetFor(isUffizi),
+                                                      fit: BoxFit.fill,
+                                                    ),
+                                                  ),
+                                                  Positioned.fill(
+                                                    child: IgnorePointer(
+                                                      child: CustomPaint(
+                                                        painter:
+                                                            _RouteOverlayPainter(
+                                                              floor:
+                                                                  _activeFloor,
+                                                              routeStops:
+                                                                  floorStops,
+                                                              startLandmark:
+                                                                  currentStart,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  for (final cluster
+                                                      in _clusterArtworks(
+                                                        floorArtworks,
+                                                      ))
+                                                    _buildClusterPin(
+                                                      cluster: cluster,
+                                                      stopByArtId: stopByArtId,
+                                                      plan: plan,
+                                                      w: contentW,
+                                                      h: contentH,
+                                                      onTap: () =>
+                                                          _openClusterSheet(
+                                                            cluster,
+                                                            plan,
+                                                            stopByArtId,
+                                                          ),
+                                                    ),
+                                                ],
                                               ),
                                             ),
-                                          ),
+                                          ],
                                         ),
-                                        // Interactive Room Clusters & Pins (zero sovrapposizioni)
-                                        for (final cluster in _clusterArtworks(
-                                          floorArtworks,
-                                        ))
-                                          _buildClusterPin(
-                                            cluster: cluster,
-                                            stopByArtId: stopByArtId,
-                                            plan: plan,
-                                            w: w,
-                                            h: h,
-                                            onTap: () => _openClusterSheet(
-                                              cluster,
-                                              plan,
-                                              stopByArtId,
-                                            ),
-                                          ),
-                                      ],
+                                      ),
                                     );
                                   },
                                 ),
-                              ),
+                                if (focusedArt != null)
+                                  Positioned(
+                                    top: 8,
+                                    left: 8,
+                                    right: 52,
+                                    child: Container(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        10,
+                                        6,
+                                        6,
+                                        6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF141414)
+                                            .withValues(alpha: 0.92),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.my_location_rounded,
+                                            size: 15,
+                                            color: Color(0xFFFACC15),
+                                          ),
+                                          const SizedBox(width: 7),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  focusedArt.title,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 12.2,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  focusedArt.room.replaceAll(
+                                                    ' (Open Data)',
+                                                    '',
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: Colors.white
+                                                        .withValues(
+                                                          alpha: 0.78,
+                                                        ),
+                                                    fontSize: 10.5,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          TextButton(
+                                            onPressed: () => _openArtworkSheet(
+                                              focusedArt,
+                                              plan,
+                                              step: stopByArtId[focusedArt.id]
+                                                  ?.step,
+                                            ),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor: const Color(
+                                                0xFFFACC15,
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
+                                              minimumSize: Size.zero,
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                            ),
+                                            child: const Text(
+                                              'Scheda',
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                          IconButton(
+                                            tooltip: 'Ricentra',
+                                            icon: const Icon(
+                                              Icons.center_focus_strong_rounded,
+                                              size: 16,
+                                              color: Colors.white,
+                                            ),
+                                            padding: const EdgeInsets.all(4),
+                                            constraints: const BoxConstraints(),
+                                            onPressed: () =>
+                                                _centerOnArtwork(focusedArt),
+                                          ),
+                                          IconButton(
+                                            tooltip: 'Chiudi',
+                                            icon: const Icon(
+                                              Icons.close_rounded,
+                                              size: 16,
+                                              color: Colors.white70,
+                                            ),
+                                            padding: const EdgeInsets.all(4),
+                                            constraints: const BoxConstraints(),
+                                            onPressed: () => setState(
+                                              () => _selectedArtworkId = null,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                Positioned(
+                                  right: 8,
+                                  bottom: 8,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.95,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: const Color(0xFFE4E4E0),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        _ZoomBtn(
+                                          icon: _fullscreenMap
+                                              ? Icons.close_fullscreen_rounded
+                                              : Icons.open_in_full_rounded,
+                                          onTap: () => setState(
+                                            () => _fullscreenMap =
+                                                !_fullscreenMap,
+                                          ),
+                                        ),
+                                        const Divider(height: 1),
+                                        _ZoomBtn(
+                                          icon: Icons.add,
+                                          onTap: () => _zoomBy(1.5),
+                                        ),
+                                        const Divider(height: 1),
+                                        _ZoomBtn(
+                                          icon: Icons.remove,
+                                          onTap: () => _zoomBy(0.67),
+                                        ),
+                                        const Divider(height: 1),
+                                        _ZoomBtn(
+                                          icon: Icons.fit_screen_outlined,
+                                          onTap: () => _zoomCtrl.value =
+                                              Matrix4.identity(),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          Positioned(
-                            right: 8,
-                            bottom: 8,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.95),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: const Color(0xFFE4E4E0),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFF7F7F5),
+                              border: Border(
+                                top: BorderSide(color: Color(0xFFE4E4E0)),
+                              ),
+                            ),
+                            child: Wrap(
+                              spacing: 12,
+                              runSpacing: 4,
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                const _LegendDot(
+                                  color: Color(0xFF1F5C4E),
+                                  label: 'Partenza / Vista',
+                                ),
+                                const _LegendDot(
+                                  color: Color(0xFF8C2D19),
+                                  label: 'Tappa Focus',
+                                ),
+                                const _LegendDot(
+                                  color: Color(0xFFD97706),
+                                  label: 'Prestito / Restauro',
+                                ),
+                                const _LegendDot(
+                                  color: Color(0xFF141414),
+                                  label: 'Opera',
+                                ),
+                                GestureDetector(
+                                  onTap: () => setState(
+                                    () => _showAllPins = !_showAllPins,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2.5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _showAllPins
+                                          ? const Color(0xFF141414)
+                                          : Colors.white,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: const Color(0xFFD6D3CB),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      _showAllPins
+                                          ? 'Tutte (${allOnFloor.length})'
+                                          : 'Solo tappe',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: _showAllPins
+                                            ? Colors.white
+                                            : const Color(0xFF141414),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (floorStops.any((stop) => stop.available))
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(12, 4, 12, 8),
+                              child: Text(
+                                'Il tratteggio indica l’ordine delle tappe.',
+                                style: TextStyle(
+                                  color: MuseumTheme.mutedInk,
+                                  fontSize: 11,
                                 ),
                               ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _ZoomBtn(
-                                    icon: Icons.add,
-                                    onTap: () => _zoomBy(1.4),
-                                  ),
-                                  const Divider(height: 1),
-                                  _ZoomBtn(
-                                    icon: Icons.remove,
-                                    onTap: () => _zoomBy(0.7),
-                                  ),
-                                  const Divider(height: 1),
-                                  _ZoomBtn(
-                                    icon: Icons.fit_screen_outlined,
-                                    onTap: () =>
-                                        _zoomCtrl.value = Matrix4.identity(),
-                                  ),
-                                ],
-                              ),
                             ),
-                          ),
                         ],
                       ),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF7F7F5),
-                          border: Border(
-                            top: BorderSide(color: Color(0xFFE4E4E0)),
-                          ),
-                        ),
-                        child: Wrap(
-                          spacing: 12,
-                          runSpacing: 4,
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            const _LegendDot(
-                              color: Color(0xFF1F5C4E),
-                              label: 'Partenza / Vista',
-                            ),
-                            const _LegendDot(
-                              color: Color(0xFF8C2D19),
-                              label: 'Tappa Focus',
-                            ),
-                            const _LegendDot(
-                              color: Color(0xFFD97706),
-                              label: 'Prestito / Restauro',
-                            ),
-                            const _LegendDot(
-                              color: Color(0xFF141414),
-                              label: 'Opera',
-                            ),
-                            GestureDetector(
-                              onTap: () =>
-                                  setState(() => _showAllPins = !_showAllPins),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _showAllPins
-                                      ? const Color(0xFF141414)
-                                      : Colors.white,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: const Color(0xFFD6D3CB),
-                                  ),
-                                ),
-                                child: Text(
-                                  _showAllPins
-                                      ? 'Tutte (${allOnFloor.length})'
-                                      : 'Solo tappe',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: _showAllPins
-                                        ? Colors.white
-                                        : const Color(0xFF141414),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (floorStops.any((stop) => stop.available))
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(12, 4, 12, 8),
-                          child: Text(
-                            'Il tratteggio indica l’ordine delle tappe.',
-                            style: TextStyle(
-                              color: MuseumTheme.mutedInk,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
 
                 // Barra orizzontale esplorabile di tutte le opere sul piano attivo
@@ -1411,7 +1645,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
     final visualSize = (focusStop != null || highlighted)
         ? 18.0
         : (isMulti ? 16.0 : 12.0);
-    const hitSize = 28.0;
+    final hitSize = highlighted ? 34.0 : 28.0;
 
     final bgColor = allVisited
         ? const Color(0xFF1F5C4E)
@@ -1443,33 +1677,53 @@ class _RouteMapScreenState extends State<RouteMapScreen>
           width: hitSize,
           height: hitSize,
           child: Center(
-            child: Container(
-              width: visualSize,
-              height: visualSize,
-              decoration: BoxDecoration(
-                color: bgColor,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: highlighted ? const Color(0xFFFACC15) : Colors.white,
-                  width: highlighted ? 2.2 : 1.3,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.24),
-                    blurRadius: 3,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
+            child: Stack(
               alignment: Alignment.center,
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 9.0,
-                  fontWeight: FontWeight.w800,
+              children: [
+                if (highlighted)
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFACC15).withValues(alpha: 0.34),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFFFACC15),
+                        width: 1.8,
+                      ),
+                    ),
+                  ),
+                Container(
+                  width: visualSize,
+                  height: visualSize,
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: highlighted
+                          ? const Color(0xFFFACC15)
+                          : Colors.white,
+                      width: highlighted ? 2.2 : 1.3,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.24),
+                        blurRadius: 3,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9.0,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),

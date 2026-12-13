@@ -7,6 +7,7 @@ import '../repositories/museum_repository.dart';
 import '../services/voice_guide_service.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
+import '../widgets/simple_markdown_text.dart';
 import '../widgets/status_badge.dart';
 
 /// Restituisce domande curiose e specifiche per l'opera.
@@ -529,7 +530,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                                 ),
                               ),
                               const SizedBox(height: 5),
-                              Text(
+                              SimpleMarkdownText(
                                 ans.answer,
                                 style: const TextStyle(
                                   fontSize: 15.5,

@@ -6,6 +6,7 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../screens/artwork_detail_screen.dart';
 import '../theme/museum_theme.dart';
+import 'simple_markdown_text.dart';
 
 /// Assistente conversazionale globale in-app (bolla + chat sheet).
 /// Prossimo step previsto: integrazione voce bidirezionale (TTS + STT).
@@ -255,7 +256,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          SimpleMarkdownText(
                             item.reply,
                             style: const TextStyle(
                               fontSize: 13.8,
