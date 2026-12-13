@@ -10,7 +10,6 @@ import '../services/voice_guide_service.dart';
 import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
-import '../widgets/simple_markdown_text.dart';
 import '../widgets/status_badge.dart';
 
 /// Restituisce domande rapide contestuali all'opera (valide per tutte le 173 opere).
@@ -184,7 +183,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
     if (!mounted || !_speaking) return;
     final rawText = (narrated != null && narrated.isNotEmpty)
         ? narrated
-        : '${art.title}, di ${art.artist}. ${art.description}';
+        : art.description;
     await _voice.speak(
       rawText,
       language: _language,
@@ -636,8 +635,11 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                           ),
                         ),
                       ),
-                    SimpleMarkdownText(
-                      narration ?? stop.description,
+                    SpokenHighlightText(
+                      text: narration ?? stop.description,
+                      active: _speaking && idx == _index,
+                      progress: _voice.progress,
+                      accent: accent,
                       style: const TextStyle(
                         fontSize: 16.2,
                         height: 1.58,
@@ -708,8 +710,11 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                                 ),
                               ),
                               const SizedBox(height: 5),
-                              SimpleMarkdownText(
-                                ans.answer,
+                              SpokenHighlightText(
+                                text: ans.answer,
+                                active: _speakingAnswerId == ans.hashCode,
+                                progress: _voice.progress,
+                                accent: accent,
                                 style: const TextStyle(
                                   fontSize: 15.5,
                                   height: 1.55,

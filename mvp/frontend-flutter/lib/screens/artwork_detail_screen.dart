@@ -389,6 +389,7 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
               _MessageCard(
                 answer: m,
                 speaking: _speakingMsgId == m.hashCode,
+                progress: _voice.progress,
                 onToggleSpeak: () => _toggleSpeakAnswer(m),
               ),
           ],
@@ -480,11 +481,13 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
 class _MessageCard extends StatelessWidget {
   final GuideAnswer answer;
   final bool speaking;
+  final ValueNotifier<double?> progress;
   final VoidCallback onToggleSpeak;
 
   const _MessageCard({
     required this.answer,
     required this.speaking,
+    required this.progress,
     required this.onToggleSpeak,
   });
 
@@ -520,8 +523,11 @@ class _MessageCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SimpleMarkdownText(
-                  answer.answer,
+                SpokenHighlightText(
+                  text: answer.answer,
+                  active: speaking,
+                  progress: progress,
+                  accent: const Color(0xFF9B2B23),
                   style: const TextStyle(
                     fontSize: 14,
                     height: 1.48,

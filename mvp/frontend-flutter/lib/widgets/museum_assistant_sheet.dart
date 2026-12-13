@@ -8,7 +8,6 @@ import '../screens/artwork_detail_screen.dart';
 import '../services/voice_guide_service.dart';
 import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
-import 'simple_markdown_text.dart';
 
 /// Assistente conversazionale globale in-app (bolla + chat sheet).
 class MuseumAssistantSheet extends StatefulWidget {
@@ -300,8 +299,11 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SimpleMarkdownText(
-                            _history[idx].reply,
+                          SpokenHighlightText(
+                            text: _history[idx].reply,
+                            active: _speakingIndex == idx,
+                            progress: _voice.progress,
+                            accent: accent,
                             style: const TextStyle(
                               fontSize: 13.8,
                               height: 1.48,
