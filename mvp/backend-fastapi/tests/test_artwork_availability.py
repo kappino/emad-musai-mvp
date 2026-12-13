@@ -374,7 +374,7 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         mann = await self.catalog("mann")
         art_id = next(iter(mann.keys()))
         gap_res = LlmResult(
-            text="Mi dispiace, questa informazione non è presente nella scheda ufficiale dell'opera.",
+            text="Non dispongo di dettagli specifici sul peso dell'opera. [LACUNA]",
             provider="groq",
             model="openai/gpt-oss-20b",
             latency_ms=48,
@@ -385,6 +385,7 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
                 json={"question": "Quanto pesa esattamente in chili?", "language": "it", "tone": "kids"},
             )
             self.assertEqual(ask.status_code, 200)
+            self.assertNotIn("[LACUNA]", ask.json()["answer"])
 
         doubts = await self.client.get("/api/curator/doubts", headers=self.curator)
         self.assertEqual(doubts.status_code, 200)
@@ -439,3 +440,19 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(uffizi_id, body["artwork_ids"])
         self.assertNotIn(999999, body["artwork_ids"])
         self.assertEqual(set(body["artwork_ids"]), {exhibited_ids[0], exhibited_ids[2]})
+
+    async def test_image_proxy_blocks_ssrf_hostname_bypass(self):
+        seed = next(iter((await self.catalog("mann")).values()))
+        created = await self.client.post(
+            "/api/curator/artworks",
+            headers=self.curator,
+            json={
+                **seed,
+                "code": "MANN-SSRF-TEST",
+                "image_url": "http://192.168.1.1/x.jpg?://upload.wikimedia.org/",
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+        art_id = created.json()["id"]
+        res = await self.client.get(f"/api/artworks/{art_id}/image")
+        self.assertEqual(res.status_code, 404)

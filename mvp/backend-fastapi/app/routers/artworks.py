@@ -1,5 +1,6 @@
 import logging
 from hashlib import sha256
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
@@ -96,17 +97,7 @@ _ALLOWED_IMG_HOSTS = ("commons.wikimedia.org", "upload.wikimedia.org")
 
 @router.get("/api/artworks/{artwork_id}/image")
 async def get_artwork_image(artwork_id: int):
-    """Proxy same-origin con cache su disco per foto Wikimedia (risolve CORS su Flutter Web CanvasKit, zero SSRF)."""
-    _IMG_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache_file = _IMG_CACHE_DIR / f"{artwork_id}.bin"
-    meta_file = _IMG_CACHE_DIR / f"{artwork_id}.ct"
-    if cache_file.is_file() and meta_file.is_file():
-        return Response(
-            content=cache_file.read_bytes(),
-            media_type=meta_file.read_text(encoding="utf-8").strip() or "image/jpeg",
-            headers={"Cache-Control": "public, max-age=604800"},
-        )
-
+    """Proxy same-origin con cache su disco indicizzata per (id, hash URL) e validazione hostname anti-SSRF."""
     with get_db() as conn:
         row = conn.execute(
             "SELECT image_url FROM artworks WHERE id = ?", (artwork_id,)
@@ -117,16 +108,42 @@ async def get_artwork_image(artwork_id: int):
     url = row["image_url"].strip()
     if url.startswith("http://"):
         url = "https://" + url[len("http://"):]
-    if not any(f"://{host}/" in url for host in _ALLOWED_IMG_HOSTS):
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or parsed.hostname not in _ALLOWED_IMG_HOSTS:
         raise HTTPException(status_code=404, detail="Host immagine non consentito.")
+
+    _IMG_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    key = f"{artwork_id}-{sha256(url.encode('utf-8')).hexdigest()[:12]}"
+    cache_file = _IMG_CACHE_DIR / f"{key}.bin"
+    meta_file = _IMG_CACHE_DIR / f"{key}.ct"
+    if cache_file.is_file() and meta_file.is_file():
+        return Response(
+            content=cache_file.read_bytes(),
+            media_type=meta_file.read_text(encoding="utf-8").strip() or "image/jpeg",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
 
     try:
         async with httpx.AsyncClient(
-            follow_redirects=True,
+            follow_redirects=False,
             timeout=12.0,
             headers={"User-Agent": "MusAI-MuseumGuide/1.0 (https://musai.kappino.me)"},
         ) as client:
-            resp = await client.get(url)
+            cur_url = url
+            resp = None
+            for _ in range(4):
+                resp = await client.get(cur_url)
+                if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
+                    nxt = urljoin(cur_url, resp.headers["location"])
+                    if nxt.startswith("http://"):
+                        nxt = "https://" + nxt[len("http://"):]
+                    nxt_parsed = urlsplit(nxt)
+                    if nxt_parsed.scheme != "https" or nxt_parsed.hostname not in _ALLOWED_IMG_HOSTS:
+                        raise HTTPException(status_code=404, detail="Redirect immagine non consentito.")
+                    cur_url = nxt
+                    continue
+                break
+            assert resp is not None
             resp.raise_for_status()
             ct = (resp.headers.get("content-type") or "image/jpeg").split(";")[0].strip()
             if not ct.startswith("image/") or not resp.content:
@@ -136,7 +153,7 @@ async def get_artwork_image(artwork_id: int):
             return Response(
                 content=resp.content,
                 media_type=ct,
-                headers={"Cache-Control": "public, max-age=604800"},
+                headers={"Cache-Control": "public, max-age=3600"},
             )
     except HTTPException:
         raise
@@ -312,7 +329,8 @@ async def ask_artwork_guide(
         f"- Descrizione: {art['description']}"
         f"{tour_block}\n\n"
         "La risposta potrà essere letta ad alta voce: usa 2-4 frasi chiare e naturali, "
-        "senza elenchi puntati lunghi né formule di entusiasmo generiche."
+        "senza elenchi puntati lunghi né formule di entusiasmo generiche. "
+        "Se la domanda riguarda l'opera e la scheda non contiene la risposta, chiudi la risposta con [LACUNA]."
     )
 
     user_parts: list[str] = []
@@ -351,7 +369,9 @@ async def ask_artwork_guide(
         )
 
     created_at = utc_now_iso()
-    is_gap = 1 if _detect_knowledge_gap(res.text) else 0
+    has_gap_tag = "[LACUNA]" in res.text
+    clean_answer = res.text.replace("[LACUNA]", "").strip()
+    is_gap = 1 if (has_gap_tag or _detect_knowledge_gap(clean_answer)) else 0
     with get_db() as conn:
         cur = conn.execute(
             """
@@ -362,7 +382,7 @@ async def ask_artwork_guide(
             (
                 artwork_id,
                 payload.question,
-                res.text,
+                clean_answer,
                 payload.language,
                 payload.tone,
                 res.provider,
@@ -378,7 +398,7 @@ async def ask_artwork_guide(
         question_id=qid,
         artwork_id=artwork_id,
         question=payload.question,
-        answer=res.text,
+        answer=clean_answer,
         language=payload.language,
         tone=payload.tone,
         llm_provider=res.provider,
