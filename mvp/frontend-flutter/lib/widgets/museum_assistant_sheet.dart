@@ -379,7 +379,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                         controller: _ctrl,
                         decoration: InputDecoration(
                           hintText: _listening
-                              ? 'Ti ascolto... parla ora'
+                              ? 'Registrazione attiva... tocca ■ per trascrivere'
                               : 'Chiedi una sala, un\'opera o un percorso...',
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(

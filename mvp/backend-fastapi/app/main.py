@@ -9,15 +9,16 @@ from pathlib import Path
 from typing import Literal
 
 import edge_tts
+import httpx
 import segno
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .config import BASE_DIR, LLM_MODEL, LLM_PROVIDER, PUBLIC_BASE_URL
+from .config import BASE_DIR, GROQ_API_KEY, LLM_MODEL, LLM_PROVIDER, PUBLIC_BASE_URL
 from .database import init_db
 from .deps import enforce_ai_rate_limit
 from .routers import artworks, assistant, auth, curator, tours
@@ -133,6 +134,65 @@ async def synthesize_speech(
         media_type="audio/mpeg",
         headers={"Cache-Control": "public, max-age=86400"},
     )
+
+
+_STT_PROMPT = (
+    "MANN, Museo Archeologico Nazionale di Napoli, Galleria degli Uffizi, "
+    "Ercole Farnese, Toro Farnese, Atlante Farnese, Doriforo, Busto di Caracalla, "
+    "Mosaico di Alessandro, Venere Callipigia, Gruppo dei Tirannicidi, "
+    "Tondo Doni, Michelangelo, Botticelli, Nascita di Venere, Primavera, "
+    "Caravaggio, Leonardo da Vinci, Tiziano, Giotto, Sala, Piano."
+)
+_STT_MAX_BYTES = 8 * 1024 * 1024
+
+
+@app.post("/api/stt")
+async def transcribe_speech(
+    file: UploadFile = File(...),
+    language: str = Form("it"),
+    _: None = Depends(enforce_ai_rate_limit),
+):
+    """Trascrizione vocale ad alta precisione tramite Groq Whisper (whisper-large-v3-turbo)."""
+    if not GROQ_API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="Trascrizione vocale non configurata sul server.",
+        )
+    audio_bytes = await file.read(_STT_MAX_BYTES + 1)
+    if not audio_bytes:
+        raise HTTPException(status_code=400, detail="Audio vuoto.")
+    if len(audio_bytes) > _STT_MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Audio troppo lungo (max 8 MB).")
+
+    lang = language.strip().lower()[:2]
+    if lang not in {"it", "en", "es", "fr"}:
+        lang = "it"
+    filename = file.filename or "audio.webm"
+    content_type = file.content_type or "audio/webm"
+
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(
+                "https://api.groq.com/openai/v1/audio/transcriptions",
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
+                data={
+                    "model": "whisper-large-v3-turbo",
+                    "language": lang,
+                    "temperature": "0",
+                    "prompt": _STT_PROMPT,
+                },
+                files={"file": (filename, audio_bytes, content_type)},
+            )
+            resp.raise_for_status()
+            text = (resp.json().get("text") or "").strip()
+    except Exception:
+        logger.exception("Errore trascrizione /api/stt")
+        raise HTTPException(
+            status_code=502,
+            detail="Trascrizione vocale temporaneamente non disponibile.",
+        )
+
+    return {"text": text, "language": lang}
 
 
 def build_qr_target_url(request: Request, museum: str) -> str:

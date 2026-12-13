@@ -393,7 +393,7 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
                   controller: _questionCtrl,
                   decoration: InputDecoration(
                     hintText: _listening
-                        ? 'Ti ascolto... parla ora'
+                        ? 'Registrazione attiva... tocca ■ per trascrivere'
                         : 'Scrivi una domanda...',
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(

@@ -729,7 +729,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                     style: const TextStyle(fontSize: 14),
                     decoration: InputDecoration(
                       hintText: _listening
-                          ? 'Ti ascolto... parla ora'
+                          ? 'Registrazione attiva... tocca ■ per trascrivere'
                           : 'Chiedi qualsiasi cosa su quest\'opera...',
                       hintStyle: TextStyle(
                         color: _listening ? accent : const Color(0xFF9C9992),

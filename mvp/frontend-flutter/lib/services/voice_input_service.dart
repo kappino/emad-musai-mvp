@@ -1,144 +1,128 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:speech_to_text/speech_to_text.dart';
+import 'package:http/http.dart' as http;
+import 'package:record/record.dart';
 
-/// Servizio di riconoscimento vocale (dettatura domande al chatbot) su Android e Web PWA.
+import '../config/app_config.dart';
+import 'voice_file_bytes_io.dart'
+    if (dart.library.js_interop) 'voice_file_bytes_web.dart'
+    as audio_io;
+
+/// Servizio di dettatura vocale ad alta precisione:
+/// registra l'audio con `record` (non si interrompe mai mentre parli) e lo
+/// trascrive lato server con Groq Whisper (`whisper-large-v3-turbo`, `POST /api/stt`).
 class VoiceInputService {
-  final SpeechToText _stt = SpeechToText();
-  bool _initialized = false;
-  bool _available = false;
-  final Map<String, String> _resolvedLocales = {};
+  final AudioRecorder _recorder = AudioRecorder();
+  bool _recording = false;
+  bool _transcribing = false;
 
-  bool get isListening => _stt.isListening;
+  bool get isListening => _recording;
+  bool get isBusy => _transcribing;
 
-  /// Tag BCP-47 con trattino (obbligatorio per Web Speech API `SpeechRecognition.lang`).
-  static String _bcp47For(String lang) => switch (lang) {
-    'en' => 'en-US',
-    'es' => 'es-ES',
-    'fr' => 'fr-FR',
-    _ => 'it-IT',
-  };
-
-  Future<String> _resolveLocale(String lang) async {
-    final cached = _resolvedLocales[lang];
-    if (cached != null) return cached;
-
-    final bcp47 = _bcp47For(lang);
-    if (kIsWeb) {
-      _resolvedLocales[lang] = bcp47;
-      return bcp47;
-    }
-
-    try {
-      final locales = await _stt.locales();
-      final exact = locales.where(
-        (l) => l.localeId.toLowerCase().replaceAll('_', '-') == bcp47.toLowerCase(),
-      );
-      if (exact.isNotEmpty) {
-        _resolvedLocales[lang] = exact.first.localeId;
-        return exact.first.localeId;
-      }
-      final prefix = locales.where(
-        (l) => l.localeId.toLowerCase().startsWith('${lang.toLowerCase()}-') ||
-            l.localeId.toLowerCase().startsWith('${lang.toLowerCase()}_'),
-      );
-      if (prefix.isNotEmpty) {
-        _resolvedLocales[lang] = prefix.first.localeId;
-        return prefix.first.localeId;
-      }
-    } catch (_) {}
-
-    _resolvedLocales[lang] = bcp47;
-    return bcp47;
-  }
-
-  /// Avvia o ferma la dettatura. Restituisce `null` se OK, oppure un messaggio di errore utente.
   Future<String?> toggle({
     String language = 'it',
     required void Function(String recognizedText, bool isFinal) onText,
     required void Function(bool listening) onListeningChanged,
     void Function(String errorMessage)? onError,
   }) async {
-    if (_stt.isListening) {
-      await stop();
-      onListeningChanged(false);
-      return null;
-    }
+    if (_transcribing) return null;
 
-    if (!_initialized) {
+    // 2° tap: ferma registrazione e invia l'audio a /api/stt (Groq Whisper)
+    if (_recording) {
+      _recording = false;
+      _transcribing = true;
+      onListeningChanged(false);
       try {
-        _available = await _stt.initialize(
-          onStatus: (status) {
-            if (status == 'done' || status == 'notListening') {
-              onListeningChanged(false);
-            }
-          },
-          onError: (err) {
-            onListeningChanged(false);
-            final code = err.errorMsg.toLowerCase();
-            if (code.contains('not-allowed') || code.contains('permission')) {
-              onError?.call(
-                'Permesso microfono negato. Abilitalo nelle impostazioni del browser.',
-              );
-            } else if (code.contains('network') || code.contains('service')) {
-              onError?.call(
-                'Riconoscimento vocale non supportato da questo browser (usa Chrome o l\'app Android).',
-              );
-            }
-          },
-        );
-        _initialized = true;
+        final path = await _recorder.stop();
+        if (path == null || path.isEmpty) {
+          _transcribing = false;
+          return 'Nessun audio registrato.';
+        }
+        final bytes = await audio_io.readRecordingBytes(path);
+        if (bytes.length < 400) {
+          _transcribing = false;
+          return 'Registrazione troppo breve, riprova parlando più vicino al microfono.';
+        }
+
+        final base = AppConfig.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+        final uri = base.isEmpty
+            ? Uri.parse('/api/stt')
+            : Uri.parse('$base/api/stt');
+        final req = http.MultipartRequest('POST', uri)
+          ..fields['language'] = language
+          ..files.add(
+            http.MultipartFile.fromBytes(
+              'file',
+              bytes,
+              filename: kIsWeb ? 'voice.webm' : 'voice.m4a',
+            ),
+          );
+        final streamed = await req.send().timeout(const Duration(seconds: 20));
+        final resp = await http.Response.fromStream(streamed);
+        _transcribing = false;
+
+        if (resp.statusCode != 200) {
+          final err = 'Errore trascrizione vocale (HTTP ${resp.statusCode}).';
+          onError?.call(err);
+          return err;
+        }
+        final data = jsonDecode(resp.body) as Map<String, dynamic>;
+        final text = (data['text'] as String? ?? '').trim();
+        if (text.isEmpty) {
+          return 'Non ho sentito parole chiare, riprova.';
+        }
+        onText(text, true);
+        return null;
       } catch (_) {
-        _available = false;
-        _initialized = true;
+        _transcribing = false;
+        const err = 'Impossibile trascrivere l\'audio. Controlla la connessione.';
+        onError?.call(err);
+        return err;
       }
     }
 
-    if (!_available) {
-      onListeningChanged(false);
-      return 'Dettatura vocale non supportata su questo browser (funziona su Chrome, Safari e app Android).';
-    }
-
-    final localeId = await _resolveLocale(language);
-    onListeningChanged(true);
+    // 1° tap: avvia registrazione (resta attiva finché l'utente non tocca Stop)
     try {
-      // Su Web (specie Android Chrome) continuous=true + partialResults=true duplica
-      // i prefissi parziali ("DoveDoveDove si..."); confirmation + partialResults=false
-      // emette un unico risultato finale pulito appena l'utente finisce la frase.
-      await _stt.listen(
-        listenOptions: SpeechListenOptions(
-          localeId: localeId,
-          partialResults: !kIsWeb,
-          cancelOnError: true,
-          listenMode: kIsWeb ? ListenMode.confirmation : ListenMode.dictation,
-          pauseFor: const Duration(seconds: 3),
-          listenFor: const Duration(seconds: 20),
-        ),
-        onResult: (result) {
-          final words = result.recognizedWords.trim();
-          if (words.isNotEmpty) {
-            onText(words, result.finalResult);
-          }
-          if (result.finalResult) {
-            onListeningChanged(false);
-          }
-        },
-      );
+      final hasPerm = await _recorder.hasPermission();
+      if (!hasPerm) {
+        return 'Permesso microfono negato. Abilitalo nelle impostazioni del browser o dell\'app.';
+      }
+      final path = await audio_io.buildRecordingPath();
+      final config = kIsWeb
+          ? const RecordConfig(
+              encoder: AudioEncoder.opus,
+              bitRate: 48000,
+              sampleRate: 16000,
+              numChannels: 1,
+            )
+          : const RecordConfig(
+              encoder: AudioEncoder.aacLc,
+              bitRate: 64000,
+              sampleRate: 16000,
+              numChannels: 1,
+            );
+      await _recorder.start(config, path: path);
+      _recording = true;
+      onListeningChanged(true);
       return null;
     } catch (_) {
+      _recording = false;
       onListeningChanged(false);
-      return 'Impossibile avviare la dettatura vocale su questo browser.';
+      return 'Microfono non disponibile su questo dispositivo/browser.';
     }
   }
 
   Future<void> stop() async {
+    _recording = false;
     try {
-      await _stt.stop();
+      await _recorder.stop();
     } catch (_) {}
   }
 
   void dispose() {
-    stop();
+    _recorder.dispose();
   }
 }
 
@@ -197,7 +181,6 @@ class _MicGlyphPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     final fill = Paint()..color = color;
 
-    // Capsula microfono
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(w * 0.34, h * 0.10, w * 0.32, h * 0.46),
@@ -205,7 +188,6 @@ class _MicGlyphPainter extends CustomPainter {
       ),
       fill,
     );
-    // Arco inferiore
     canvas.drawArc(
       Rect.fromLTWH(w * 0.20, h * 0.28, w * 0.60, h * 0.42),
       0.15,
@@ -213,9 +195,16 @@ class _MicGlyphPainter extends CustomPainter {
       false,
       stroke,
     );
-    // Asta e base
-    canvas.drawLine(Offset(w * 0.50, h * 0.70), Offset(w * 0.50, h * 0.88), stroke);
-    canvas.drawLine(Offset(w * 0.33, h * 0.88), Offset(w * 0.67, h * 0.88), stroke);
+    canvas.drawLine(
+      Offset(w * 0.50, h * 0.70),
+      Offset(w * 0.50, h * 0.88),
+      stroke,
+    );
+    canvas.drawLine(
+      Offset(w * 0.33, h * 0.88),
+      Offset(w * 0.67, h * 0.88),
+      stroke,
+    );
   }
 
   @override
