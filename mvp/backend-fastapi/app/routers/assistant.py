@@ -16,6 +16,8 @@ class AssistantChatIn(BaseModel):
     museum_id: str = Field(default="mann", min_length=2, max_length=40)
     message: str = Field(..., min_length=2, max_length=600)
     language: str = Field(default="it", pattern="^(it|en|es|fr)$")
+    provider: str | None = None
+    model: str | None = None
 
 
 class SuggestedArtworkOut(BaseModel):
@@ -90,6 +92,8 @@ async def museum_assistant_chat(payload: AssistantChatIn):
             system_prompt=system_prompt,
             user_prompt=payload.message,
             temperature=0.3,
+            provider_override=payload.provider,
+            model_override=payload.model,
         )
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Errore assistente AI: {exc}")

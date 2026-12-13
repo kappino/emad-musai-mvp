@@ -141,3 +141,28 @@
     2. *Planimetria ufficiale interattiva + Percorsi circolari a tempo (`30m`/`1h`/`2h`/`Tutto`) + Percorsi stackabili* combinabili dal visitatore.
     3. *Stato opere live (`Esposta`/`In prestito`/`In restauro`)* integrato sia sulla mappa sia nelle risposte dell'assistente AI.
     4. *Architettura Dual-Backend (`FastAPI` vs `Supabase`) + Multi-LLM con opzione On-Premise (`Qwen3.6-35B-A3B` locale, €0 API, 100% GDPR PA).*
+- **2026-12-12 (UI editoriale, Landing QR, Percorso Adattivo `ETag 304`, Deploy Proxmox `musai.kappino.me` e Pannello Sistema):**
+  - Ridisegnata l'interfaccia in stile editoriale museale (poster fotografici in Home, player audioguida artwork-first con toggle *Leggi testo / Mostra opera*, rimossi elementi AI-slop).
+  - Creata landing page su `/` (`mvp/landing/index.html`) con focus su **Open Data First** e **doppio utente** + generazione SVG self-hosted dei QR Code (`/api/qr.svg?museum=mann|uffizi`) verso la PWA montata su `/app/`.
+  - Implementato il **Percorso Adattivo Live** (`PATCH /api/curator/artworks/{id}/availability`, polling ogni 15 s con `ETag / 304 Not Modified`, sostituzione tappa in 1 tap sullo stesso piano) con test automatici (`4/4` Python + `2/2` Flutter).
+  - Deployato in produzione self-hosted su **Proxmox LXC (`CT 114`) + Docker + Cloudflare Tunnel** su **`https://musai.kappino.me`** con tutte le **173 opere reali** (123 MANN + 50 Uffizi).
+  - Aggiunta la schermata `Impostazioni sistema` (`admin_settings_screen.dart`) con pallini di stato live, cambio endpoint backend e switcher runtime dei modelli LLM.
+- **2026-12-13 (Audit Codice/Documentazione + Benchmark Completo Proxmox vs Supabase e Groq Online vs Locale Ad-Hoc):**
+  - **Audit & Fix applicati:**
+    - `CuratorDashboardScreen`: titolo dinamico `MANN / Uffizi`, reload automatico al cambio museo e filtro dubbi per museo attivo.
+    - `GET /api/curator/doubts`: aggiunto filtro opzionale `?museum_id=`.
+    - `POST /api/assistant/chat` + `FastApiMuseumRepository`: esteso l'override runtime `provider`/`model` a tutti gli endpoint AI (`askGuide`, `generateCuratorDraft`, `synthesizeDoubts`, `chatAssistant`).
+    - `mvp/sql/supabase_setup.sql`: aggiunta colonna `museum_id` per parità con `schema_sqlite.sql`.
+    - Aggiornati `README.md`, `mvp/landing/index.html`, `docs/pitch_deck.html` e `benchmarks/run_benchmark.py`.
+  - **Benchmark Backend Reale (`benchmarks/run_backend_proxmox_vs_supabase.py` → `results_proxmox_vs_supabase.json`, 260 richieste HTTPS, 0 errori):**
+    - *Catalogo MANN:* **Proxmox (`musai.kappino.me`, 123 opere, 90,7 KB)** `p50 = 102,1 ms`, `p95 = 127,8 ms` vs **Supabase `eu-central-1` (12 opere, 11,2 KB)** `p50 = 120,5 ms`, `p95 = 167,5 ms`.
+    - *Polling mappa (`ETag 304`):* **Proxmox** `p50 = 66,8 ms`, `p95 = 87,6 ms`, **`0 byte` di payload** (risparmio 90,7 KB/ciclo).
+    - *Singola opera 1:1 (`MANN-6001`, ~1 KB):* **Proxmox** `p50 = 71,6 ms`, `p99 = 92,6 ms` vs **Supabase** `p50 = 73,9 ms`, `p99 = 153,5 ms`.
+    - *Cold Start TCP+TLS (`N=10`):* **Proxmox (Cloudflare Edge)** `p50 = 153,2 ms`, `p99 = 165,6 ms` vs **Supabase** `p50 = 177,3 ms`, `p99 = 247,3 ms`.
+    - *Ricerca filtrata (`Farnese`):* **Supabase** (4 record, 3,8 KB) `p50 = 74,8 ms` vs **Proxmox** (25 record, 19,7 KB) `p50 = 92,8 ms`.
+  - **Benchmark LLM Ad-Hoc su 8 casi museali MANN + Uffizi (`benchmarks/run_llm_adhoc_benchmark.py` → `results_llm_adhoc.json`, 32 chiamate, 0 errori):**
+    - Casi testati: attribuzione fattuale (Ercole Farnese), onestà prestito `on_loan` (Caracalla al Louvre 2027), contesto storico (Mosaico Alessandro), registro `kids` (Cave Canem), iconografia Uffizi (Venere di Botticelli su tela), inglese `EN` (Tondo Doni), trappola anti-allucinazione (costo parcheggio / password Wi-Fi), bozza JSON strutturata curatore (Atlante Farnese).
+    - **`groq/qwen/qwen3.8-27b`**: `p50 = 589,4 ms`, `p95 = 1160,1 ms` — `30/31` automatico (`31/31` verifica umana: rifiuto onesto con *"Non dispongo"*), **0 allucinazioni**, il più veloce su Groq.
+    - **`groq/openai/gpt-oss-20b`**: `p50 = 869,6 ms`, `p95 = 1543,6 ms` — **`31/31` (100%)**, 0 allucinazioni.
+    - **`groq/openai/gpt-oss-120b`**: `p50 = 1076,8 ms`, `p95 = 1533,9 ms` — **`31/31` (100%)**, 0 allucinazioni.
+    - **`local/qwen3.6-35b-a3b` (RTX 5070 Ti)**: `p50 = 3348,0 ms`, `p95 = 4512,9 ms` — **`31/31` (100%)**, 0 allucinazioni, costo API **€0**, 100% GDPR on-premise (~3,8×–5,7× più lento di Groq ma identica accuratezza fattuale).

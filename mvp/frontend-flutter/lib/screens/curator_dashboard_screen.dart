@@ -7,6 +7,7 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../widgets/artwork_photo.dart';
 import '../widgets/status_badge.dart';
+import 'admin_settings_screen.dart';
 
 class CuratorDashboardScreen extends StatefulWidget {
   const CuratorDashboardScreen({super.key});
@@ -23,6 +24,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
   final Set<int> _updatingStatuses = {};
   bool _loading = true;
   String? _error;
+  String _loadedMuseumId = 'mann';
 
   @override
   void initState() {
@@ -38,14 +40,16 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     try {
       final repo = context.read<MuseumRepository>();
       final museumId = context.read<VisitPlanProvider>().activeMuseumId;
+      _loadedMuseumId = museumId;
       final arts = await repo.getArtworks(museumId: museumId);
       final tours = await repo.getTours(museumId: museumId);
       final doubts = await repo.getCuratorDoubts();
+      final artIds = arts.map((a) => a.id).toSet();
       if (!mounted) return;
       setState(() {
         _artworks = arts;
         _tours = tours;
-        _doubts = doubts;
+        _doubts = doubts.where((d) => artIds.contains(d.artworkId)).toList();
         _loading = false;
       });
     } catch (e) {
@@ -101,7 +105,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
           children: [
             CircularProgressIndicator(),
             SizedBox(width: 16),
-            Expanded(child: Text('Analisi AI dei dubbi dei visitatori...')),
+            Expanded(child: Text('Sintesi delle domande dei visitatori...')),
           ],
         ),
       ),
@@ -115,7 +119,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('Sintesi AI · ${item.artworkTitle}'),
+          title: Text('Sintesi · ${item.artworkTitle}'),
           content: SingleChildScrollView(child: Text(text)),
           actions: [
             TextButton(
@@ -129,7 +133,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Errore sintesi AI: $e')));
+          .showSnackBar(SnackBar(content: Text('Errore sintesi: $e')));
     }
   }
 
@@ -170,6 +174,12 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final plan = context.watch<VisitPlanProvider>();
+    if (_loadedMuseumId != plan.activeMuseumId && !_loading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load();
+      });
+    }
     final exhibitedCount = _artworks.where((a) => a.isExhibited).length;
     final totalQuestions = _doubts.fold<int>(
       0,
@@ -178,8 +188,21 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Area Curatore · MANN'),
+        title: Text(
+          plan.isUffizi ? 'Area Curatore · Uffizi' : 'Area Curatore · MANN',
+        ),
         actions: [
+          IconButton(
+            tooltip: 'Impostazioni sistema',
+            icon: const Icon(Icons.tune_rounded),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdminSettingsScreen()),
+              );
+              if (mounted) _load();
+            },
+          ),
           IconButton(
             tooltip: 'Aggiorna dati',
             icon: const Icon(Icons.refresh_rounded),
@@ -228,20 +251,20 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                         children: [
                           _KpiCard(
                             value: '$exhibitedCount/${_artworks.length}',
-                            label: 'Opere esposte',
-                            color: const Color(0xFF0F5E5B),
+                            label: 'Esposte',
+                            color: const Color(0xFF161614),
                           ),
                           const SizedBox(width: 8),
                           _KpiCard(
                             value: '${_artworks.length - exhibitedCount}',
                             label: 'Prestito / Rest.',
-                            color: const Color(0xFFB45309),
+                            color: const Color(0xFF161614),
                           ),
                           const SizedBox(width: 8),
                           _KpiCard(
                             value: '$totalQuestions',
-                            label: 'Dubbi visitatori',
-                            color: const Color(0xFF9A3424),
+                            label: 'Domande',
+                            color: const Color(0xFF161614),
                           ),
                         ],
                       ),
@@ -369,7 +392,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                         PopupMenuDivider(),
                         PopupMenuItem(
                           value: 'edit',
-                          child: Text('Modifica scheda + AI Copilot'),
+                          child: Text('Modifica scheda'),
                         ),
                       ],
                     ),
@@ -958,8 +981,9 @@ class _CuratorArtworkEditorScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() => _generating = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Errore AI Copilot: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Errore generazione bozza: $e')));
     }
   }
 
@@ -1100,7 +1124,7 @@ class _CuratorArtworkEditorScreenState
           ],
           const Divider(height: 28),
           Text(
-            'AI Copilot Curatore',
+            'Bozza automatica',
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
@@ -1122,8 +1146,8 @@ class _CuratorArtworkEditorScreenState
                     width: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.auto_awesome),
-            label: const Text('Genera riassunto e scheda con AI'),
+                : const Icon(Icons.edit_note_rounded),
+            label: const Text('Genera bozza scheda'),
           ),
           const SizedBox(height: 14),
           TextField(

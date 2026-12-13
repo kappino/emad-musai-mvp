@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/curator_auth_provider.dart';
+import 'admin_settings_screen.dart';
 
 class CuratorLoginScreen extends StatefulWidget {
   const CuratorLoginScreen({super.key});
@@ -114,6 +115,17 @@ class _CuratorLoginScreenState extends State<CuratorLoginScreen> {
                           ),
                         )
                       : const Text('Accedi'),
+                ),
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AdminSettingsScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.tune_rounded, size: 17),
+                  label: const Text('Impostazioni server e modello'),
                 ),
               ],
             ),

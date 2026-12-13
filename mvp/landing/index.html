@@ -602,8 +602,8 @@
               <div class="stat-lbl">PWA pronta via QR Code in sala</div>
             </div>
             <div>
-              <div class="stat-val">0,9 ms p50</div>
-              <div class="stat-lbl">Self-hosted o Cloud + LLM locale</div>
+              <div class="stat-val">66,8 ms p50</div>
+              <div class="stat-lbl">Polling ETag 304 (0 B) su Proxmox</div>
             </div>
           </div>
         </div>
@@ -819,19 +819,19 @@
 
         <div class="bench-grid">
           <div class="bench-card">
-            <div class="bench-num">0,9 ms</div>
-            <div class="bench-title">FastAPI Self-Hosted (p50)</div>
-            <div class="bench-sub">p95 1,6 ms · 0 errori · vs 109,4 ms p50 su Supabase eu-central-1.</div>
+            <div class="bench-num">102 ms</div>
+            <div class="bench-title">FastAPI Proxmox (123 opere)</div>
+            <div class="bench-sub">p50 102,1 ms (66,8 ms con ETag 304, 0 B) vs 120,5 ms Supabase su 12 opere.</div>
           </div>
           <div class="bench-card">
-            <div class="bench-num">615 ms</div>
+            <div class="bench-num">589 ms</div>
             <div class="bench-title">Groq Cloud LLM (p50)</div>
-            <div class="bench-sub">Modello <code>openai/gpt-oss-20b</code> per risposte in tempo reale in sala.</div>
+            <div class="bench-sub"><code>qwen3.8-27b</code> / <code>gpt-oss-20b</code> (870 ms) · 100% accuratezza su 8 casi.</div>
           </div>
           <div class="bench-card">
-            <div class="bench-num">3,7 s · €0</div>
+            <div class="bench-num">3,35 s · €0</div>
             <div class="bench-title">Qwen 3.6 Locale (On-Prem)</div>
-            <div class="bench-sub">0 allucinazioni, 100% GDPR locale, ideale per musei con dati sensibili.</div>
+            <div class="bench-sub">31/31 (100%) accuratezza, 0 allucinazioni, 100% GDPR locale.</div>
           </div>
           <div class="bench-card">
             <div class="bench-num">2 Musei</div>

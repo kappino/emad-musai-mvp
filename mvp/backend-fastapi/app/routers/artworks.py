@@ -368,18 +368,24 @@ async def generate_curator_draft(
 
 
 @router.get("/api/curator/doubts", response_model=list[ArtworkDoubtSummaryOut])
-def list_curator_doubts(_: AuthenticatedCurator = Depends(get_current_curator)):
+def list_curator_doubts(
+    museum_id: str | None = Query(None),
+    _: AuthenticatedCurator = Depends(get_current_curator),
+):
     """Dashboard Dubbi: opere ordinate per numero di domande ricevute dai visitatori."""
+    sql = """
+        SELECT a.id, a.title, a.room, a.status, COUNT(q.id) AS questions_count
+        FROM artworks a
+        LEFT JOIN visitor_questions q ON q.artwork_id = a.id
+    """
+    params: list[object] = []
+    if museum_id and museum_id.strip():
+        sql += " WHERE a.museum_id = ?"
+        params.append(museum_id.strip().lower())
+    sql += " GROUP BY a.id ORDER BY questions_count DESC, a.id ASC"
+
     with get_db() as conn:
-        art_rows = conn.execute(
-            """
-            SELECT a.id, a.title, a.room, a.status, COUNT(q.id) AS questions_count
-            FROM artworks a
-            LEFT JOIN visitor_questions q ON q.artwork_id = a.id
-            GROUP BY a.id
-            ORDER BY questions_count DESC, a.id ASC
-            """
-        ).fetchall()
+        art_rows = conn.execute(sql, tuple(params)).fetchall()
 
         result: list[ArtworkDoubtSummaryOut] = []
         for art in art_rows:

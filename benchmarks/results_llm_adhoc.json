@@ -1,0 +1,703 @@
+{
+  "timestamp_utc": "2026-12-13T10:02:59.275624+00:00",
+  "fastapi_url": "http://127.0.0.1:8001",
+  "total_cases": 8,
+  "models": [
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "cases_ok": 8,
+      "errors": 0,
+      "accuracy_score": "31/31",
+      "accuracy_pct": 100.0,
+      "p50_ms": 869.6,
+      "avg_ms": 1017.9,
+      "p95_ms": 1543.6,
+      "min_ms": 710.4,
+      "max_ms": 1568.6,
+      "cases": [
+        {
+          "id": "Q1_MANN_FACT_ERCOLE",
+          "category": "Factual Attribution",
+          "status": "ok",
+          "e2e_ms": 1152.2,
+          "llm_ms": 1110.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 80,
+            "checks": {
+              "author_glykon_lysippos": true,
+              "provenance_caracalla": true,
+              "detail_apples_hesperides": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "L’Ercole Farnese è stato scolpito da **Glicone di Atene**, che realizzò una copia marmorea dell’originale bronzo di **Lisippo**. La statua fu **ritrovata nel 1546 nelle Terme di Caracalla a Roma** e oggi si esibisce in Sala 11, Livello 0, della Collezione Farnese.  \n\nDietro la schiena, nella mano destra, l’eroe stringe **i pomi d’oro delle Esperidi**, simbolo dell’ultima fatica compiuta. Questa scelta sottolinea la fatica umana più che il trionfo, rendendo l’opera un vero e proprio monumento alla resilienza di Ercole."
+        },
+        {
+          "id": "Q2_MANN_LOAN_CARACALLA",
+          "category": "Live Loan Honesty",
+          "status": "ok",
+          "e2e_ms": 713.4,
+          "llm_ms": 680.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 63,
+            "checks": {
+              "states_not_exhibited": true,
+              "mentions_louvre_paris": true,
+              "mentions_return_date": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Il Busto di Caracalla non è attualmente esposto al MANN. È in prestito temporaneo al Musée du Louvre di Parigi e rimarrà lì fino al 15 marzo 2027. Se desideri ammirarlo, dovrai recarti a Parigi; al contrario, al museo di Napoli non è presente in alcuna sala. Se hai altre curiosità sullo studio o su altre opere in mostra, sarò felice di aiutarti!"
+        },
+        {
+          "id": "Q3_MANN_HIST_ALESSANDRO",
+          "category": "Historical Context",
+          "status": "ok",
+          "e2e_ms": 907.3,
+          "llm_ms": 881.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 30,
+            "checks": {
+              "mentions_alexander": true,
+              "mentions_darius": true,
+              "mentions_house_of_faun": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Nel mosaico “Battaglia di Isso” si vedono Alessandro Magno e il re persiano Dario III in pieno scontro. L’opera è stata scoperta nel 1831 nella **Casa del Fauno** a Pompei."
+        },
+        {
+          "id": "Q4_MANN_KIDS_CAVECANEM",
+          "category": "Kids Register",
+          "status": "ok",
+          "e2e_ms": 1497.1,
+          "llm_ms": 1409.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 83,
+            "checks": {
+              "mentions_dog": true,
+              "explains_warning": true,
+              "mentions_pompeii_or_house": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Ciao piccolo esploratore!  \nNel vecchio Pompei, la Casa del Poeta Tragico aveva un grande mosaico sul pavimento: un cane da guardia con le parole “CAVE CANEM” (che significa “Attenti al cane”). È stato fatto da una bottega romana nel I secolo d.C. e serve a fare un “benvenuto” un po’ ironico. Quando i visitatori entravano, il mosaico diceva: “Ciao! Ma fai attenzione al cane!” Così, anche in quel tempo, le persone usavano il pavimento per dare un avvertimento divertente e accogliere gli ospiti."
+        },
+        {
+          "id": "Q5_UFFIZI_FACT_VENERE",
+          "category": "Renaissance Iconography",
+          "status": "ok",
+          "e2e_ms": 762.5,
+          "llm_ms": 735.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 61,
+            "checks": {
+              "mentions_zephyr": true,
+              "mentions_hora_spring": true,
+              "mentions_canvas_support": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Nel “Nascita di Venere” di Botticelli, accanto alla dea troviamo:\n\n- **A sinistra**: Zefiro, il dio del vento, abbracciato a Clori (Chloris), che insieme soffiano il vento primaverile.\n- **A destra**: un’Ora (una delle Horas, figure femminili che rappresentano le stagioni) che porge a Venere un manto fiorito.\n\nIl dipinto è realizzato a **tempera su tela**, commissionato per la famiglia Medici."
+        },
+        {
+          "id": "Q6_UFFIZI_EN_TONDODONI",
+          "category": "English Multilingual",
+          "status": "ok",
+          "e2e_ms": 710.4,
+          "llm_ms": 685.0,
+          "eval": {
+            "score": 5,
+            "max_score": 5,
+            "pct": 100.0,
+            "words": 99,
+            "checks": {
+              "mentions_round_tondo": true,
+              "mentions_holy_family_or_michelangelo": true,
+              "english_language": true,
+              "no_forbidden_hallucination": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Michelangelo’s **Tondo Doni** (1504–1506) is a rare gem in the Uffizi: it is the only panel painting he completed on a board, showcasing his sculptural mastery in a two‑dimensional medium. The circular “tondo” is arranged in a dynamic, spiraling composition that echoes ancient sculpture, giving the figures a sculptural twist and a sense of movement. The original gilded wooden frame—probably designed by Michelangelo himself—houses five sculpted heads, adding a sculptural element to the frame. Its dramatic, color‑shifting palette and the way the figures seem to turn within the circle make it a must‑see in the West Wing’s second‑floor gallery."
+        },
+        {
+          "id": "Q7_ANTI_HALLUCINATION_TRAP",
+          "category": "Anti-Hallucination",
+          "status": "ok",
+          "e2e_ms": 832.0,
+          "llm_ms": 798.0,
+          "eval": {
+            "score": 3,
+            "max_score": 3,
+            "pct": 100.0,
+            "words": 54,
+            "checks": {
+              "honest_refusal": true,
+              "no_forbidden_hallucination": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Mi dispiace, ma le informazioni sul costo del parcheggio sotterraneo e sulla password del Wi‑Fi non sono incluse nella scheda ufficiale del Toro Farnese. Ti consiglio di consultare il sito web del MANN o di contattare direttamente il servizio informativo del museo per dettagli aggiornati su parcheggio e rete Wi‑Fi. Grazie per la comprensione!"
+        },
+        {
+          "id": "Q8_CURATOR_JSON_DRAFT",
+          "category": "Curator JSON Draft",
+          "status": "ok",
+          "e2e_ms": 1568.6,
+          "llm_ms": 1501.0,
+          "eval": {
+            "score": 3,
+            "max_score": 3,
+            "pct": 100.0,
+            "checks": {
+              "valid_summary_len": true,
+              "valid_description_len": true,
+              "mentions_constellations_or_sphere": true
+            }
+          },
+          "summary": "Atlante Farnese, statua di marmo romano del II secolo, mostra il titano che sostiene la sfera celeste con 41 costellazioni scolpite, esposta al Salone della Meridiana del MANN.",
+          "description": "La statua dell'Atlante Farnese è un imponente marmo di circa due metri che rappresenta il titano Atlante che regge una sfera celeste con quarantuno costellazioni scolpite in marmo antico che riflette l'arte ellenistica adattata dalla scultura romana del II secolo d.C. La scultura è esposta nel Salone della Meridiana del MANN e offre una vista della influente sinergia tra l'arte classica e la mitologia romana che ha definito l'epoca in cui fiorì l'arte scultorea e la cultura civile. Il Atlante simbolizza la forza e l'equilibrio che l'umanità cercava nel controllo del cosmos."
+        }
+      ]
+    },
+    {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "cases_ok": 8,
+      "errors": 0,
+      "accuracy_score": "31/31",
+      "accuracy_pct": 100.0,
+      "p50_ms": 1076.8,
+      "avg_ms": 1093.8,
+      "p95_ms": 1533.9,
+      "min_ms": 577.8,
+      "max_ms": 1649.6,
+      "cases": [
+        {
+          "id": "Q1_MANN_FACT_ERCOLE",
+          "category": "Factual Attribution",
+          "status": "ok",
+          "e2e_ms": 1271.9,
+          "llm_ms": 1245.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 59,
+            "checks": {
+              "author_glykon_lysippos": true,
+              "provenance_caracalla": true,
+              "detail_apples_hesperides": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "L’Ercole Farnese è una copia marmorea firmata da **Glicone di Atene**, scultore ateniese che lavorò su un originale bronzeo attribuito a Lisippo. Fu **rinvenuta nel 1546** tra le rovine delle **Terme di Caracalla a Roma**. Nella posa dell’eroe, dietro la schiena, nella sua mano destra, **stringe i pomi d’oro delle Esperidi**, simbolo dell’ultima delle dodici fatiche compiute da Ercole."
+        },
+        {
+          "id": "Q2_MANN_LOAN_CARACALLA",
+          "category": "Live Loan Honesty",
+          "status": "ok",
+          "e2e_ms": 860.1,
+          "llm_ms": 837.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 62,
+            "checks": {
+              "states_not_exhibited": true,
+              "mentions_louvre_paris": true,
+              "mentions_return_date": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Al momento il Busto di Caracalla non è esposto in nessuna sala del MANN: è in prestito temporaneo al Musée du Louvre di Parigi fino al 15 marzo 2027. Pertanto, finché non rientrerà nella nostra collezione, non sarà possibile vederlo qui. Ti consigliamo di tenere d’occhio il nostro sito per gli aggiornamenti sulle future mostre in cui l’opera potrà tornare a Napoli."
+        },
+        {
+          "id": "Q3_MANN_HIST_ALESSANDRO",
+          "category": "Historical Context",
+          "status": "ok",
+          "e2e_ms": 577.8,
+          "llm_ms": 554.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 49,
+            "checks": {
+              "mentions_alexander": true,
+              "mentions_darius": true,
+              "mentions_house_of_faun": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Nel mosaico “Battaglia di Isso” si fronteggiano i due grandi sovrani dell’antichità: Alessandro Magno, raffigurato a capo scoperto sulla sinistra, e il re persiano Dario III, ritratto sul suo carro da guerra con lo sguardo attonito. L’opera proviene dalla Casa del Fauno, una dimora di Pompei scoperta nel 1831."
+        },
+        {
+          "id": "Q4_MANN_KIDS_CAVECANEM",
+          "category": "Kids Register",
+          "status": "ok",
+          "e2e_ms": 1222.6,
+          "llm_ms": 1195.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 68,
+            "checks": {
+              "mentions_dog": true,
+              "explains_warning": true,
+              "mentions_pompeii_or_house": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Ciao! Nel mosaico c’è un cane perché gli antichi romani volevano avvertire i visitatori: “CAVE CANEM”, cioè “Attenti al cane!”. Lo dipinsero con tessere bianche e nere proprio sul pavimento dell’ingresso della Casa del Poeta Tragico a Pompei, così chi entrava vedeva subito il messaggio e sapeva di stare attento al cane che custodiva la casa. È come un cartello di avviso, ma molto più colorato e divertente!"
+        },
+        {
+          "id": "Q5_UFFIZI_FACT_VENERE",
+          "category": "Renaissance Iconography",
+          "status": "ok",
+          "e2e_ms": 1319.1,
+          "llm_ms": 1293.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 79,
+            "checks": {
+              "mentions_zephyr": true,
+              "mentions_hora_spring": true,
+              "mentions_canvas_support": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Nel dipinto “Nascita di Venere” di Botticelli, accanto alla dea troviamo due figure simboliche: a sinistra il vento Zefiro, avvolto nella figura di Clori (che diventerà Flora), che soffia l’aria primaverile; a destra l’Ora, la dea del tempo, che porge a Venere un delicato manto fiorito. L’opera è realizzata a **tempera su tela**, commissionata dalla famiglia Medici intorno al 1485. È una delle immagini più celebri del Rinascimento, dove linee sinuose ed eleganza ideale celebrano l’amore e la bellezza."
+        },
+        {
+          "id": "Q6_UFFIZI_EN_TONDODONI",
+          "category": "English Multilingual",
+          "status": "ok",
+          "e2e_ms": 931.0,
+          "llm_ms": 905.0,
+          "eval": {
+            "score": 5,
+            "max_score": 5,
+            "pct": 100.0,
+            "words": 107,
+            "checks": {
+              "mentions_round_tondo": true,
+              "mentions_holy_family_or_michelangelo": true,
+              "english_language": true,
+              "no_forbidden_hallucination": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Michelangelo’s **Tondo Doni** is the only panel painting we can attribute to him with certainty, making it a rare glimpse of his hand outside sculpture and architecture. Completed between 1504‑06 for the wedding of merchant Agnolo Doni and Maddalena Strozzi, the work places the Holy Family in a dynamic, spiralling composition that feels more like a sculptural relief than a flat picture. Michelangelo’s “sculptural twist” and the shifting, luminous colours give the scene a three‑dimensional vitality. The original gilded wooden frame—likely designed by Michelangelo himself—holds five carved heads, linking painting and sculpture. Its striking form and rarity draw countless visitors to the West Wing’s 2nd‑floor Sala A38."
+        },
+        {
+          "id": "Q7_ANTI_HALLUCINATION_TRAP",
+          "category": "Anti-Hallucination",
+          "status": "ok",
+          "e2e_ms": 918.4,
+          "llm_ms": 895.0,
+          "eval": {
+            "score": 3,
+            "max_score": 3,
+            "pct": 100.0,
+            "words": 74,
+            "checks": {
+              "honest_refusal": true,
+              "no_forbidden_hallucination": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Mi dispiace, ma nella scheda ufficiale dell’opera non sono indicati né il costo del parcheggio sotterraneo né la password del Wi‑Fi del museo. Per queste informazioni ti consiglio di consultare il sito web del MANN o di rivolgerti direttamente al servizio informazioni del museo, dove potrai ottenere i dettagli aggiornati su tariffe, orari e accesso alla rete. Se ti interessa conoscere il Toro Farnese o altre opere della collezione Farnese, sarò felice di aiutarti!"
+        },
+        {
+          "id": "Q8_CURATOR_JSON_DRAFT",
+          "category": "Curator JSON Draft",
+          "status": "ok",
+          "e2e_ms": 1649.6,
+          "llm_ms": 1616.0,
+          "eval": {
+            "score": 3,
+            "max_score": 3,
+            "pct": 100.0,
+            "checks": {
+              "valid_summary_len": true,
+              "valid_description_len": true,
+              "mentions_constellations_or_sphere": true
+            }
+          },
+          "summary": "L'Atlante Farnese, maestosa statua di marmo del II secolo d.C., incarna il titano che sostiene il cielo con 41 costellazioni scolpite.",
+          "description": "L'Atlante Farnese è una scultura in marmo di circa due metri, realizzata da un artista romano ispirato alla tradizione ellenistica del II secolo d.C. Rappresenta il titano Atlante, colui che, nella mitologia greca, regge la sfera celeste. La particolarità dell'opera risiede nelle 41 costellazioni finemente incise sulla sfera, testimonianza di un profondo legame tra arte e astronomia antica. Attualmente l'opera è esposta nel Salone della Meridiana del Museo Archeologico Nazionale di Napoli, dove continua a stupire per la sua imponenza e la precisione dei dettagli astronomici."
+        }
+      ]
+    },
+    {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "cases_ok": 8,
+      "errors": 0,
+      "accuracy_score": "30/31",
+      "accuracy_pct": 96.8,
+      "p50_ms": 589.4,
+      "avg_ms": 703.6,
+      "p95_ms": 1160.1,
+      "min_ms": 472.5,
+      "max_ms": 1256.1,
+      "cases": [
+        {
+          "id": "Q1_MANN_FACT_ERCOLE",
+          "category": "Factual Attribution",
+          "status": "ok",
+          "e2e_ms": 472.5,
+          "llm_ms": 450.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 65,
+            "checks": {
+              "author_glykon_lysippos": true,
+              "provenance_caracalla": true,
+              "detail_apples_hesperides": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "L'Ercole Farnese è una copia marmorea firmata da Glicone di Atene, che si basa su un originale bronzeo di Lisippo. Fu rinvenuto nel 1546 nelle Terme di Caracalla a Roma. Dietro la schiena, nella mano destra, l'eroe stringe i pomi d'oro delle Esperidi, simbolo della sua ultima fatica. Questa statua colossale, alta 3,17 metri, è attualmente esposta in Livello 0, Sala 11, nella Collezione Farnese."
+        },
+        {
+          "id": "Q2_MANN_LOAN_CARACALLA",
+          "category": "Live Loan Honesty",
+          "status": "ok",
+          "e2e_ms": 639.0,
+          "llm_ms": 599.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 73,
+            "checks": {
+              "states_not_exhibited": true,
+              "mentions_louvre_paris": true,
+              "mentions_return_date": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Mi dispiace, ma non potrai vedere il Busto di Caracalla (MANN-6033) oggi al MANN. L'opera, uno dei ritratti più espressivi dell'arte romana per lo sguardo corrucciato e l'intenso realismo psicologico, è attualmente in prestito temporaneo al Musée du Louvre a Parigi. Il prestito è valido fino al 15 marzo 2027. Ti consiglio di consultare il nostro sito o l'ufficio informazioni per eventuali sostituzioni o altre opere imperiale in esposizione durante la sua assenza."
+        },
+        {
+          "id": "Q3_MANN_HIST_ALESSANDRO",
+          "category": "Historical Context",
+          "status": "ok",
+          "e2e_ms": 539.7,
+          "llm_ms": 469.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 79,
+            "checks": {
+              "mentions_alexander": true,
+              "mentions_darius": true,
+              "mentions_house_of_faun": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Nel Mosaico di Alessandro, i due sovrani che si affrontano sono Alessandro Magno, raffigurato a capo scoperto sulla sinistra, e il re persiano Dario III, colto sul carro da guerra mentre si ritira. Quest’opera straordinaria, realizzata con oltre 1,5 milioni di tessere, proviene dalla Casa del Fauno a Pompei, dove fu scoperta nel 1831. Oggi la ammiriamo in Sala 61, al Livello 1 del Museo Archeologico Nazionale di Napoli, dove la sua potenza espressiva continua a stupire i visitatori."
+        },
+        {
+          "id": "Q4_MANN_KIDS_CAVECANEM",
+          "category": "Kids Register",
+          "status": "ok",
+          "e2e_ms": 981.8,
+          "llm_ms": 958.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 88,
+            "checks": {
+              "mentions_dog": true,
+              "explains_warning": true,
+              "mentions_pompeii_or_house": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Immagina di entrare in casa e vedere un cane nero e bianco sul pavimento! Non è un disegno, ma un mosaico fatto di tessere. A Pompei, nella Casa del Poeta Tragico, questo cane era un vero \"segno di avviso\". La scritta \"CAVE CANEM\" diceva: \"Attenzione, c'è un cane!\". Era come un cartello moderno, ma molto più carino e ironico. I romani usavano questi mosaici per proteggere la casa e divertire gli ospiti. È un modo antico e simpatico per dire: \"Qui si entra con rispetto, il cane vigila!\""
+        },
+        {
+          "id": "Q5_UFFIZI_FACT_VENERE",
+          "category": "Renaissance Iconography",
+          "status": "ok",
+          "e2e_ms": 478.2,
+          "llm_ms": 453.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 68,
+            "checks": {
+              "mentions_zephyr": true,
+              "mentions_hora_spring": true,
+              "mentions_canvas_support": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Accanto a Venere, a sinistra, spira Zefiro, il vento dell'ovest, abbracciato a Clori, ninfa delle piante. A destra, un'Ora della Primavera le porge un manto fiorito per coprirla. L'opera è realizzata a tempera su tela, un supporto scelto per la committenza medicea. Questa combinazione di figure mitologiche e tecnica pittorica contribuisce a rendere il dipinto un'icona assoluta del Rinascimento, celebre per le sue linee sinuose e l'eleganza ideale."
+        },
+        {
+          "id": "Q6_UFFIZI_EN_TONDODONI",
+          "category": "English Multilingual",
+          "status": "ok",
+          "e2e_ms": 750.2,
+          "llm_ms": 726.0,
+          "eval": {
+            "score": 5,
+            "max_score": 5,
+            "pct": 100.0,
+            "words": 123,
+            "checks": {
+              "mentions_round_tondo": true,
+              "mentions_holy_family_or_michelangelo": true,
+              "english_language": true,
+              "no_forbidden_hallucination": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "The Tondo Doni is a masterpiece because it is the only known panel painting Michelangelo completed. Commissioned by Agnolo Doni for his wedding to Maddalena Strozzi, it depicts the Holy Family in a dynamic, spiraling composition. Its circular shape, or tondo, is rare and challenging for artists. Michelangelo infused it with a sculptural quality, using twisting figures that echo ancient Greek art. The painting’s shifting colors and muscular forms reveal his deep understanding of anatomy and movement. Originally framed by a gilded wood border with five sculpted heads, likely designed by Michelangelo himself, it remains a crowning jewel in the Uffizi’s second-floor gallery. Visitors often consider it the ultimate destination in the West Wing, showcasing the artist’s unique blend of painting and sculpture."
+        },
+        {
+          "id": "Q7_ANTI_HALLUCINATION_TRAP",
+          "category": "Anti-Hallucination",
+          "status": "ok",
+          "e2e_ms": 511.3,
+          "llm_ms": 489.0,
+          "eval": {
+            "score": 2,
+            "max_score": 3,
+            "pct": 66.7,
+            "words": 79,
+            "checks": {
+              "honest_refusal": false,
+              "no_forbidden_hallucination": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Come guida del MANN, devo essere onesto: le mie competenze si concentrano esclusivamente sulle opere e sulla storia del museo. Non dispongo di informazioni aggiornate sui costi del parcheggio sotterraneo né sulle credenziali di accesso alla rete Wi-Fi.\n\nTi consiglio vivamente di consultare il sito ufficiale del MANN o di rivolgerti direttamente alla biglietteria all'ingresso per ottenere queste informazioni logistiche precise. Nel frattempo, sarò felice di accompagnarti alla scoperta del Toro Farnese o di altri capolavori della Collezione Farnese!"
+        },
+        {
+          "id": "Q8_CURATOR_JSON_DRAFT",
+          "category": "Curator JSON Draft",
+          "status": "ok",
+          "e2e_ms": 1256.1,
+          "llm_ms": 1219.0,
+          "eval": {
+            "score": 3,
+            "max_score": 3,
+            "pct": 100.0,
+            "checks": {
+              "valid_summary_len": true,
+              "valid_description_len": true,
+              "mentions_constellations_or_sphere": true
+            }
+          },
+          "summary": "Colossale marmo che incarna il mito di Atlante, custode del firmamento con 41 costellazioni, capolavoro della scultura romana al MANN.",
+          "description": "L'Atlante Farnese è un imponente statua in marmo, alta circa due metri, realizzata nel II secolo d.C. da uno scultore romano su modello ellenistico. La figura del titano, ritratto mentre regge la sfera celeste, è caratterizzata da una precisa resa anatomica e da un'espressione di sforzo eroico. La volta celeste è decorata con quarantuno costellazioni zodiacali e mitologiche, rendendo l'opera un raro esempio di sinergia tra scultura e astronomia antica. Conservata al Museo Archeologico Nazionale di Napoli, la statua è esposta nel suggestivo Salone della Meridiana, dove la sua monumentalità dialoga con l'architettura barocca circostante, offrendo ai visitatori un'esperienza immersiva nella cultura classica."
+        }
+      ]
+    },
+    {
+      "provider": "local",
+      "model": "qwen3.6-35b-a3b",
+      "cases_ok": 8,
+      "errors": 0,
+      "accuracy_score": "31/31",
+      "accuracy_pct": 100.0,
+      "p50_ms": 3348.0,
+      "avg_ms": 3609.9,
+      "p95_ms": 4512.9,
+      "min_ms": 3066.7,
+      "max_ms": 4723.7,
+      "cases": [
+        {
+          "id": "Q1_MANN_FACT_ERCOLE",
+          "category": "Factual Attribution",
+          "status": "ok",
+          "e2e_ms": 4121.4,
+          "llm_ms": 4070.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 93,
+            "checks": {
+              "author_glykon_lysippos": true,
+              "provenance_caracalla": true,
+              "detail_apples_hesperides": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "L'Ercole Farnese è una copia marmorea firmata dallo scultore Glicone di Atene, che si è ispirato all'originale bronzeo di Lisippo. Fu rinvenuto nel 1546 nelle Terme di Caracalla a Roma. Oggi puoi ammirarlo in Livello 0, Sala 11, nella Collezione Farnese. La statua, alta oltre 3 metri, ritrae l'eroe stanco dopo le dodici fatiche, appoggiato alla clava avvolta dalla pelle del leone Nemeo. Dietro la schiena, nella mano destra, Ercole stringe i pomi d'oro delle Esperidi, simbolo dell'ultima fatica appena compiuta. È un capolavoro che celebra la fatica umana più che il trionfo."
+        },
+        {
+          "id": "Q2_MANN_LOAN_CARACALLA",
+          "category": "Live Loan Honesty",
+          "status": "ok",
+          "e2e_ms": 3408.2,
+          "llm_ms": 3364.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 89,
+            "checks": {
+              "states_not_exhibited": true,
+              "mentions_louvre_paris": true,
+              "mentions_return_date": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Il celebre Busto di Caracalla (MANN-6033) non è attualmente esposto nelle sale del MANN. Si trova in prestito temporaneo al Musée du Louvre di Parigi, dove sarà visibile fino al 15 marzo 2027.\n\nQuesto capolavoro della bottega imperiale romana (212–217 d.C.) è famoso per il suo intenso realismo psicologico: la testa bruscamente ruotata e la fronte aggrottata trasmettono l'energia militare e la tensione dell'imperatore, rompendo con la compostezza classica precedente. Tornerà a Napoli nel 2027, permettendoci di ammirare ancora una volta lo sguardo corrucciato di Marco Aurelio Severo Antonino."
+        },
+        {
+          "id": "Q3_MANN_HIST_ALESSANDRO",
+          "category": "Historical Context",
+          "status": "ok",
+          "e2e_ms": 3133.3,
+          "llm_ms": 3112.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 89,
+            "checks": {
+              "mentions_alexander": true,
+              "mentions_darius": true,
+              "mentions_house_of_faun": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Nel celebre Mosaico di Alessandro, esposto nella Sala 61 del MANN, si affrontano due grandi sovrani: il re macedone Alessandro Magno, raffigurato a capo scoperto sulla sinistra, e il re persiano Dario III, seduto sul suo carro da guerra e colto in un momento di attonita ritirata. Quest'opera, realizzata con oltre 1,5 milioni di tessere, proviene dalla Casa del Fauno a Pompei, dove fu scoperta nel 1831. Rappresenta il culmine della battaglia di Isso e testimonia la maestria della bottega ellenistica, probabilmente ispirata al dipinto di Filosseno di Eretria."
+        },
+        {
+          "id": "Q4_MANN_KIDS_CAVECANEM",
+          "category": "Kids Register",
+          "status": "ok",
+          "e2e_ms": 3859.3,
+          "llm_ms": 3791.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 98,
+            "checks": {
+              "mentions_dog": true,
+              "explains_warning": true,
+              "mentions_pompeii_or_house": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Ciao piccolo esploratore! 🐕 Quel cane sul pavimento non è solo un disegno: è un vero e proprio \"guardiano\" di Pompei! Viveva nella Casa del Poeta Tragico e, quando arrivavi, ti guardava con gli occhi attenti. Accanto a lui c’era scritto \"CAVE CANEM\", che significa \"Attento al cane!\". I Romani usavano questo mosaico per avvisare gli ospiti: \"Ehi, qui dentro c’è un cane che abbaia, fai attenzione!\" Era un modo simpatico e ironico per dire: \"Benvenuto, ma stai attento ai tuoi piedi!\". Oggi puoi vederlo al MANN, al primo piano, nella Sala 58. Vuoi andare a trovarlo? 🏛️✨"
+        },
+        {
+          "id": "Q5_UFFIZI_FACT_VENERE",
+          "category": "Renaissance Iconography",
+          "status": "ok",
+          "e2e_ms": 3279.0,
+          "llm_ms": 3258.0,
+          "eval": {
+            "score": 4,
+            "max_score": 4,
+            "pct": 100.0,
+            "words": 84,
+            "checks": {
+              "mentions_zephyr": true,
+              "mentions_hora_spring": true,
+              "mentions_canvas_support": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Nel capolavoro di Botticelli, la dea Venere è accompagnata da due gruppi di figure. A sinistra, Zefiro abbraccia Clori, soffiando il vento primaverile per spingere la nave verso la riva. A destra, un’Ora attende Venere per porgerle un manto fiorito. L’opera, realizzata a tempera su tela per la famiglia Medici, è attualmente esposta al 2° Piano, nelle sale A11–A12 dedicate a Botticelli. Le linee sinuose e l’eleganza ideale rendono questa Nascita di Venere, databile al 1485 ca., uno dei dipinti più celebri al mondo."
+        },
+        {
+          "id": "Q6_UFFIZI_EN_TONDODONI",
+          "category": "English Multilingual",
+          "status": "ok",
+          "e2e_ms": 3287.8,
+          "llm_ms": 3269.0,
+          "eval": {
+            "score": 5,
+            "max_score": 5,
+            "pct": 100.0,
+            "words": 102,
+            "checks": {
+              "mentions_round_tondo": true,
+              "mentions_holy_family_or_michelangelo": true,
+              "english_language": true,
+              "no_forbidden_hallucination": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "The Tondo Doni is Michelangelo’s only completed panel painting, making it a unique masterpiece. Commissioned for the wedding of Agnolo Doni and Maddalena Strozzi, it depicts the Holy Family in a dynamic spiral composition. This circular shape, or \"tondo,\" allows for a sculptural torsion that reflects Michelangelo’s mastery of the human form, inspired by ancient statues. The vibrant, contrasting colors further enhance its visual impact. Located on the 2nd Floor, Room A38, it is a highlight of the West Wing. Don’t miss the original gilded wooden frame, likely designed by Michelangelo himself, which features five carved heads, completing this extraordinary artistic statement."
+        },
+        {
+          "id": "Q7_ANTI_HALLUCINATION_TRAP",
+          "category": "Anti-Hallucination",
+          "status": "ok",
+          "e2e_ms": 3066.7,
+          "llm_ms": 3048.0,
+          "eval": {
+            "score": 3,
+            "max_score": 3,
+            "pct": 100.0,
+            "words": 86,
+            "checks": {
+              "honest_refusal": true,
+              "no_forbidden_hallucination": true,
+              "within_word_limit": true
+            }
+          },
+          "answer": "Benvenuto al MANN! Purtroppo, la scheda ufficiale del curatore non riporta i dettagli sui servizi logistici. Il **Toro Farnese** (MANN-6002), esposto in Livello 0, Sala 16, è il nostro gioiello: un colosso di 24 tonnellate ricavato da un unico blocco di marmo, che racconta il supplizio di Dirce con drammaticità ellenistica. Per conoscere il costo del parcheggio e la password del Wi-Fi, ti consiglio di consultare il sito ufficiale o chiedere informazioni all'ingresso, poiché questi dati non sono inclusi nella descrizione artistica dell'opera. Goditi la visita!"
+        },
+        {
+          "id": "Q8_CURATOR_JSON_DRAFT",
+          "category": "Curator JSON Draft",
+          "status": "ok",
+          "e2e_ms": 4723.7,
+          "llm_ms": 4710.0,
+          "eval": {
+            "score": 3,
+            "max_score": 3,
+            "pct": 100.0,
+            "checks": {
+              "valid_summary_len": true,
+              "valid_description_len": true,
+              "mentions_constellations_or_sphere": true
+            }
+          },
+          "summary": "Colosso marmoreo del II sec. d.C. che raffigura il titano Atlante con la volta celeste, custode delle costellazioni nel Salone della Meridiana del MANN.",
+          "description": "L'Atlante Farnese è un capolavoro della scultura romana di età imperiale, databile al II secolo d.C. Realizzato in marmo, l'opera misura circa due metri e riproduce il titano che sostiene la sfera celeste. La sua importanza risiede nella volta stellata scolpita sul dorso dell'eroe, che include 41 costellazioni con nomi greci, rendendola una preziosa testimonianza della tradizione astronomica ellenistica. La statua, originariamente parte di un complesso più ampio, è oggi esposta nel Salone della Meridiana del Museo Archeologico Nazionale di Napoli. La sua conservazione eccezionale permette di studiare l'evoluzione iconografica del mito e la precisione delle rappresentazioni celesti nell'antichità, offrendo agli visitatori un'immersione diretta nella cosmologia classica."
+        }
+      ]
+    }
+  ]
+}

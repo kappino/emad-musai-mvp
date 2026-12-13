@@ -16,6 +16,7 @@ import 'theme/museum_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('it_IT');
+  await AppConfig.loadRuntimeOverrides();
 
   if (AppConfig.useSupabase && AppConfig.supabaseUrl.isNotEmpty) {
     await Supabase.initialize(

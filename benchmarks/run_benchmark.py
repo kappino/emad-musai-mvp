@@ -7,7 +7,7 @@ Benchmark riproducibile per MusAI (Task 4 EMAD):
 Esempio d'uso:
   ../mvp/backend-fastapi/.venv/bin/python run_benchmark.py \
     --fastapi-url http://127.0.0.1:8001 \
-    --llm-targets groq:llama-3.3-70b-versatile local:qwen3.6-35b-a3b
+    --llm-targets groq:openai/gpt-oss-20b local:qwen3.6-35b-a3b
 """
 import argparse
 import json

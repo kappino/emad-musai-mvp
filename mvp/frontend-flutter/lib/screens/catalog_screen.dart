@@ -238,8 +238,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     _stackedTourIds.isEmpty
                         ? 'Seleziona almeno un percorso'
                         : _stackedTourIds.length == 1
-                        ? 'Avvia percorso selezionato →'
-                        : 'Unisci e avvia ${_stackedTourIds.length} percorsi →',
+                        ? 'Avvia percorso selezionato'
+                        : 'Unisci e avvia ${_stackedTourIds.length} percorsi',
                   ),
                 ),
               ),
@@ -572,38 +572,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 ),
               ),
 
-              // 1b. Pillole rapide durata (30 min · 1 ora · 2 ore · Combina)
-              SliverToBoxAdapter(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: Row(
-                    children: [
-                      _QuickDurationPill(
-                        label: 'Rapido · 30 min',
-                        onTap: () => _startCircularTour(30),
-                      ),
-                      const SizedBox(width: 8),
-                      _QuickDurationPill(
-                        label: 'Classico · 1 ora',
-                        onTap: () => _startCircularTour(60),
-                      ),
-                      const SizedBox(width: 8),
-                      _QuickDurationPill(
-                        label: 'Approfondito · 2 ore',
-                        onTap: () => _startCircularTour(120),
-                      ),
-                      const SizedBox(width: 8),
-                      _QuickDurationPill(
-                        label: 'Combina percorsi',
-                        icon: Icons.layers_outlined,
-                        onTap: () => _openToursSheet(isUffizi),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
               // 2. Dashboard 2x2: Percorsi · Planimetria · Collezione · Storia
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -817,53 +785,24 @@ class _TourPosterCard extends StatelessWidget {
       child: Container(
         width: 224,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           color: MuseumTheme.ink,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.14),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           fit: StackFit.expand,
           children: [
             ArtworkPhoto(artwork: data.cover),
-            // Scrim scuro pulito stile musa.guide per leggibilità tipografica
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: const [0.0, 0.42, 1.0],
+                  stops: const [0.48, 1.0],
                   colors: [
-                    Colors.black.withValues(alpha: 0.22),
                     Colors.transparent,
-                    Colors.black.withValues(alpha: 0.86),
+                    Colors.black.withValues(alpha: 0.82),
                   ],
-                ),
-              ),
-            ),
-            Positioned(
-              top: 12,
-              left: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.48),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  data.badge,
-                  style: const TextStyle(
-                    fontSize: 9.5,
-                    letterSpacing: 0.8,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
                 ),
               ),
             ),
@@ -880,7 +819,7 @@ class _TourPosterCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: 'Georgia',
-                      fontSize: 18.5,
+                      fontSize: 18,
                       height: 1.18,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
@@ -892,74 +831,11 @@ class _TourPosterCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11.8,
-                      color: Colors.white.withValues(alpha: 0.86),
+                      fontSize: 12,
+                      color: Colors.white.withValues(alpha: 0.84),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Text(
-                        'Tocca per iniziare',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 14,
-                        color: Colors.white,
-                      ),
-                    ],
-                  ),
                 ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickDurationPill extends StatelessWidget {
-  final String label;
-  final IconData? icon;
-  final VoidCallback onTap;
-
-  const _QuickDurationPill({
-    required this.label,
-    this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: MuseumTheme.border),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 14, color: MuseumTheme.ink),
-              const SizedBox(width: 5),
-            ],
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12.2,
-                fontWeight: FontWeight.w600,
-                color: MuseumTheme.ink,
               ),
             ),
           ],

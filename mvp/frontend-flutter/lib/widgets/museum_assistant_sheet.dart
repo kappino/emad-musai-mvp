@@ -302,7 +302,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                                             MaterialTapTargetSize.shrinkWrap,
                                       ),
                                       child: const Text(
-                                        'Mappa →',
+                                        'Mappa',
                                         style: TextStyle(fontSize: 12),
                                       ),
                                     ),

@@ -19,6 +19,8 @@ class FastApiMuseumRepository implements MuseumRepository {
   @override
   String get backendLabel => 'FastAPI Self-Hosted';
 
+  void clearCache() => _catalogCache.clear();
+
   Future<dynamic> _request(
     String method,
     String path, {
@@ -135,10 +137,19 @@ class FastApiMuseumRepository implements MuseumRepository {
     required String language,
     required String tone,
   }) async {
+    final payload = <String, dynamic>{
+      'question': question,
+      'language': language,
+      'tone': tone,
+      if (AppConfig.llmProviderOverride != null)
+        'provider': AppConfig.llmProviderOverride,
+      if (AppConfig.llmModelOverride != null)
+        'model': AppConfig.llmModelOverride,
+    };
     final data = await _request(
       'POST',
       '/api/artworks/${artwork.id}/ask',
-      body: {'question': question, 'language': language, 'tone': tone},
+      body: payload,
     ) as Map<String, dynamic>;
     return GuideAnswer.fromJson(data);
   }
@@ -237,6 +248,10 @@ class FastApiMuseumRepository implements MuseumRepository {
         'artist': artist,
         'period': period,
         'raw_notes': rawNotes,
+        if (AppConfig.llmProviderOverride != null)
+          'provider': AppConfig.llmProviderOverride,
+        if (AppConfig.llmModelOverride != null)
+          'model': AppConfig.llmModelOverride,
       },
     ) as Map<String, dynamic>;
     return CuratorDraft.fromJson(data);
@@ -252,9 +267,16 @@ class FastApiMuseumRepository implements MuseumRepository {
 
   @override
   Future<String> synthesizeDoubts(int artworkId) async {
+    final q = <String, String>{
+      if (AppConfig.llmProviderOverride != null)
+        'provider': AppConfig.llmProviderOverride!,
+      if (AppConfig.llmModelOverride != null)
+        'model': AppConfig.llmModelOverride!,
+    };
     final data = await _request(
       'POST',
       '/api/curator/artworks/$artworkId/doubts-summary',
+      query: q.isEmpty ? null : q,
     ) as Map<String, dynamic>;
     return data['synthesis'] as String;
   }
@@ -309,7 +331,15 @@ class FastApiMuseumRepository implements MuseumRepository {
     final data = await _request(
       'POST',
       '/api/assistant/chat',
-      body: {'museum_id': museumId, 'message': message, 'language': language},
+      body: {
+        'museum_id': museumId,
+        'message': message,
+        'language': language,
+        if (AppConfig.llmProviderOverride != null)
+          'provider': AppConfig.llmProviderOverride,
+        if (AppConfig.llmModelOverride != null)
+          'model': AppConfig.llmModelOverride,
+      },
     ) as Map<String, dynamic>;
     final refs = ((data['suggested_artworks'] as List?) ?? const [])
         .map(

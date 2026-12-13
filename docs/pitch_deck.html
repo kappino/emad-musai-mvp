@@ -93,6 +93,7 @@
       color: #161514;
     }
     .card p, .card li { font-size: 9.8pt; color: #3f3d39; line-height: 1.38; }
+    .slide.dark .card p, .slide.dark .card li { color: #e7e5e4; }
     .card ul { padding-left: 4.2mm; }
     .card li { margin-bottom: 1.5mm; }
     .quote-box {
@@ -399,42 +400,50 @@
       <h2>FastAPI vs Supabase · Groq Cloud vs Qwen3.6-35B-A3B Locale</h2>
       <div class="grid-2">
         <div class="card accent-teal">
-          <h3>Latenza Backend (20 run · GET catalogo · 0 errori)</h3>
-          <div class="bar-row" style="margin-top:4mm;">
-            <div class="bar-head"><span>FastAPI Self-Hosted (LAN / Edge)</span><span>p50: 0.9 ms · p95: 1.6 ms</span></div>
-            <div class="bar-track"><div class="bar-fill teal" style="width: 3%;"></div></div>
+          <h3>Backend Reale: Proxmox HTTPS vs Supabase (N=30 · 0 errori)</h3>
+          <div class="bar-row" style="margin-top:3mm;">
+            <div class="bar-head"><span>Proxmox · Polling ETag 304 (0 B)</span><span>p50: 66.8 ms · p95: 87.6 ms</span></div>
+            <div class="bar-track"><div class="bar-fill teal" style="width: 38%;"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-head"><span>Supabase BaaS (Cloud eu-central-1)</span><span>p50: 109.4 ms · p95: 200.3 ms</span></div>
-            <div class="bar-track"><div class="bar-fill gold" style="width: 78%;"></div></div>
+            <div class="bar-head"><span>Proxmox · MANN (123 opere · 91 KB)</span><span>p50: 102.1 ms · p95: 127.8 ms</span></div>
+            <div class="bar-track"><div class="bar-fill teal" style="width: 58%;"></div></div>
           </div>
-          <p style="margin-top:4mm;"><strong>Trade-off misurato:</strong> Supabase vince sul <em>time-to-market</em> (5 min, Auth+RLS gestiti, ma richiede <code>GRANT</code> espliciti e Edge Functions per proteggere le chiavi LLM). FastAPI è ~120× più rapido in locale e tiene le chiavi 100% lato server.</p>
+          <div class="bar-row">
+            <div class="bar-head"><span>Supabase eu-central-1 (12 opere · 11 KB)</span><span>p50: 120.5 ms · p95: 167.5 ms</span></div>
+            <div class="bar-track"><div class="bar-fill gold" style="width: 68%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-head"><span>Cold Start TLS 1:1 (Proxmox vs Supabase)</span><span>153.2 ms vs 177.3 ms</span></div>
+            <div class="bar-track"><div class="bar-fill dark" style="width: 86%;"></div></div>
+          </div>
+          <p style="margin-top:2.5mm;"><strong>Trade-off reale:</strong> Proxmox self-hosted (<code>musai.kappino.me</code>) batte Supabase anche con 10× più opere, tiene le chiavi lato server e risparmia 91 KB/poll via <code>304</code>; Supabase vince sul setup in 5 minuti.</p>
         </div>
 
         <div class="card accent-mann">
-          <h3>Latenza &amp; Qualità Multi-LLM (6 prompt MANN fissi)</h3>
+          <h3>Multi-LLM Ad-Hoc (8 casi MANN+Uffizi · Accuratezza &amp; Velocità)</h3>
           <div class="bar-row" style="margin-top:3mm;">
-            <div class="bar-head"><span>Groq · openai/gpt-oss-20b</span><span>p50: 615.8 ms</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width: 17%;"></div></div>
+            <div class="bar-head"><span>Groq · qwen/qwen3.8-27b (100% umana · 0 alluc.)</span><span>p50: 589.4 ms</span></div>
+            <div class="bar-track"><div class="bar-fill gold" style="width: 18%;"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-head"><span>Groq · openai/gpt-oss-120b (0 allucinazioni)</span><span>p50: 857.6 ms</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width: 24%;"></div></div>
+            <div class="bar-head"><span>Groq · openai/gpt-oss-20b (31/31 · 100%)</span><span>p50: 869.6 ms</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 26%;"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-head"><span>Groq · qwen/qwen3.8-27b (miglior italiano)</span><span>p50: 875.7 ms</span></div>
-            <div class="bar-track"><div class="bar-fill gold" style="width: 25%;"></div></div>
+            <div class="bar-head"><span>Groq · openai/gpt-oss-120b (31/31 · 100%)</span><span>p50: 1076.8 ms</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 32%;"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-head"><span>Locale · Qwen3.6-35B-A3B (RTX 5070 Ti · €0 API)</span><span>p50: 3715.3 ms</span></div>
+            <div class="bar-head"><span>Locale · Qwen3.6-35B-A3B (31/31 · €0 API)</span><span>p50: 3348.0 ms</span></div>
             <div class="bar-track"><div class="bar-fill dark" style="width: 96%;"></div></div>
           </div>
-          <p style="margin-top:2mm;"><strong>Risultato:</strong> Groq è 4–6× più veloce in sala; Qwen locale offre <strong>0 allucinazioni, costo €0 e 100% GDPR/offline</strong>.</p>
+          <p style="margin-top:2.5mm;"><strong>Risultato:</strong> grazie al grounding chiuso, tutti i modelli ottengono <strong>0 allucinazioni</strong> (inclusi prestiti e trappola Wi-Fi); Groq è 3,8–5,7× più rapido, Qwen locale offre costo €0 e 100% GDPR.</p>
         </div>
       </div>
     </div>
     <div class="footer">
-      <span>Dati riproducibili via benchmarks/run_benchmark.py (results_backends.json, results_groq.json, results_local_qwen.json)</span>
+      <span>Dati riproducibili (2026-12-13): results_proxmox_vs_supabase.json · results_llm_adhoc.json</span>
       <span>6 / 11</span>
     </div>
   </section>
@@ -651,6 +660,7 @@
         <div class="card" style="background:#211f1d; border-color:#383532; color:#f6f4ef;">
           <h3 style="color:#d6b26e;">Risorse &amp; Verifica</h3>
           <ul style="color:#e7e5e4; margin-top:2mm;">
+            <li><strong>Demo Live 24/7 (Proxmox):</strong> <code>https://musai.kappino.me</code> (Landing QR + PWA <code>/app/</code>)</li>
             <li><strong>Repository GitHub:</strong> <code>github.com/kappino/emad-musai-mvp</code></li>
             <li><strong>Deliverables inclusi:</strong> Lean Canvas PDF, Pitch Deck PDF, MVP completo (Flutter + FastAPI + SQL/Supabase + Benchmark).</li>
             <li><strong>Demo curatore:</strong> <code>curatore@mann.it</code> / <code>mann2026</code></li>
