@@ -20,6 +20,7 @@ class VoiceGuideService {
   final AudioPlayer _player = AudioPlayer();
   final FlutterTts _fallbackTts = FlutterTts();
   final Map<String, Uint8List> _audioCache = {};
+  final Map<String, Future<Uint8List?>> _inFlight = {};
   final ValueNotifier<double?> progress = ValueNotifier<double?>(null);
 
   StreamSubscription<void>? _completeSub;
@@ -33,6 +34,11 @@ class VoiceGuideService {
 
   bool get isSpeaking => _speaking;
 
+  static String _normalizeText(String text) => text
+      .replaceAll(RegExp(r'[*_`#]'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
   static String _localeFor(String lang) => switch (lang) {
     'en' => 'en-US',
     'es' => 'es-ES',
@@ -40,11 +46,30 @@ class VoiceGuideService {
     _ => 'it-IT',
   };
 
-  Future<Uint8List?> _fetchNeuralMp3(String cleanText, String language) async {
+  /// Pre-carica in background l'MP3 neurale così il tap su Play parte istantaneamente.
+  void prefetch(String text, {String language = 'it'}) {
+    final clean = _normalizeText(text);
+    if (clean.isEmpty) return;
+    unawaited(_fetchNeuralMp3(clean, language));
+  }
+
+  Future<Uint8List?> _fetchNeuralMp3(String cleanText, String language) {
     final key = '$language:$cleanText';
     final cached = _audioCache[key];
-    if (cached != null) return cached;
+    if (cached != null) return Future.value(cached);
+    final running = _inFlight[key];
+    if (running != null) return running;
 
+    final future = _downloadNeuralMp3(key, cleanText, language);
+    _inFlight[key] = future;
+    return future;
+  }
+
+  Future<Uint8List?> _downloadNeuralMp3(
+    String key,
+    String cleanText,
+    String language,
+  ) async {
     final base = AppConfig.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
     final uri = base.isEmpty ? Uri.parse('/api/tts') : Uri.parse('$base/api/tts');
     try {
@@ -70,7 +95,10 @@ class VoiceGuideService {
         _audioCache[key] = res.bodyBytes;
         return res.bodyBytes;
       }
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      _inFlight.remove(key);
+    }
     return null;
   }
 
@@ -80,10 +108,7 @@ class VoiceGuideService {
     void Function()? onDone,
   }) async {
     await stop();
-    final clean = text
-        .replaceAll(RegExp(r'[*_`#]'), '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
+    final clean = _normalizeText(text);
     if (clean.isEmpty) {
       onDone?.call();
       return;
@@ -359,16 +384,11 @@ class SpokenHighlightText extends StatelessWidget {
 
         final baseColor = style.color ?? const Color(0xFF232220);
         final upcomingStyle = style.copyWith(
-          color: baseColor.withValues(alpha: 0.56),
+          color: baseColor.withValues(alpha: 0.54),
         );
         final sentenceStyle = style.copyWith(
-          color: baseColor,
-          backgroundColor: accent.withValues(alpha: 0.11),
-        );
-        final activeWordStyle = style.copyWith(
           color: const Color(0xFF141414),
-          fontWeight: FontWeight.w700,
-          backgroundColor: accent.withValues(alpha: 0.24),
+          backgroundColor: accent.withValues(alpha: 0.13),
         );
 
         final spans = <TextSpan>[];
@@ -380,23 +400,12 @@ class SpokenHighlightText extends StatelessWidget {
             ),
           );
         }
-        if (activeIdx > sentStart) {
-          spans.add(
-            TextSpan(
-              text: tokens.sublist(sentStart, activeIdx).join(),
-              style: sentenceStyle,
-            ),
-          );
-        }
-        spans.add(TextSpan(text: tokens[activeIdx], style: activeWordStyle));
-        if (sentEnd > activeIdx) {
-          spans.add(
-            TextSpan(
-              text: tokens.sublist(activeIdx + 1, sentEnd + 1).join(),
-              style: sentenceStyle,
-            ),
-          );
-        }
+        spans.add(
+          TextSpan(
+            text: tokens.sublist(sentStart, sentEnd + 1).join(),
+            style: sentenceStyle,
+          ),
+        );
         if (sentEnd + 1 < tokens.length) {
           spans.add(
             TextSpan(

@@ -112,6 +112,9 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
         _loadingNarrations.remove(key);
         if (text.isNotEmpty) _narrations[key] = text;
       });
+      if (text.isNotEmpty && idx == _index) {
+        _voice.prefetch(text, language: _language);
+      }
       return text;
     } catch (_) {
       if (mounted) {
