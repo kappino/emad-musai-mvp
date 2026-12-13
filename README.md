@@ -3,7 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/Live-musai.kappino.me-9B2B23?style=flat-square)](https://musai.kappino.me)
 [![Backend](https://img.shields.io/badge/FastAPI-Python%203.12-009688?style=flat-square)](mvp/backend-fastapi)
 [![Client](https://img.shields.io/badge/Flutter-Android%20%2B%20Web%20PWA-02569B?style=flat-square)](mvp/frontend-flutter)
-[![Tests](https://img.shields.io/badge/Tests-9%20Backend%20%7C%202%20Flutter-2E7D32?style=flat-square)](#test-automatici)
+[![Tests](https://img.shields.io/badge/Tests-11%20Backend%20%7C%202%20Flutter-2E7D32?style=flat-square)](#test-automatici)
 
 Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA e APK Android), sviluppata come MVP per il corso **Enterprise Mobile Application Development (EMAD)** — Università degli Studi di Salerno (a.a. 2026–2027).
 
@@ -97,6 +97,9 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 | `GET /api/artworks/{id}` | Pubblica | Dettaglio singola opera |
 | `POST /api/route` | Pubblica | Calcolo percorso Focus ordinato con controllo disponibilità |
 | `POST /api/artworks/{id}/ask` | Pubblica (rate-limited) | Q&A AI multilingua/multi-tono ancorato alla scheda |
+| `POST /api/artworks/{id}/narrate` | Pubblica (rate-limited) | Narrazione guidata AI con transizione alla tappa successiva |
+| `POST /api/tts` | Pubblica (rate-limited) | Sintesi vocale neurale MP3 (`edge-tts`, uso demo/MVP) con cache LRU |
+| `POST /api/stt` | Pubblica (rate-limited) | Trascrizione vocale ad alta precisione via Groq Whisper (`whisper-large-v3-turbo`) |
 | `POST /api/assistant/chat` | Pubblica (rate-limited) | Assistente globale in-app con pre-filtro su tutto il catalogo |
 | `GET / POST / DELETE /api/tours` | `GET` pubb. / write curatore | Gestione percorsi tematici stackabili |
 | `POST /api/auth/login\|logout`, `GET /api/auth/me` | Bearer (login rate-limited) | Autenticazione curatore (Argon2 + SHA-256 session token) |
@@ -154,7 +157,9 @@ flutter build web --release --base-href /app/ --dart-define=API_BASE_URL=
 ## Sicurezza
 
 - **Segreti lato server:** chiavi LLM (`GROQ_API_KEY`, `GEMINI_API_KEY`) mai esposte al client; chiave Gemini inviata in header `x-goog-api-key` (non in query string) e risposte `502` sanitizzate.
-- **Controllo modelli & anti-abuso:** allowlist modelli strettamente scoped per singolo provider; override `provider`/`model` riservato ai curatori autenticati; rate limit per IP (`30 req/min` su AI, `10 req/min` su login).
+- **Controllo modelli & anti-abuso:** allowlist modelli strettamente scoped per singolo provider; override `provider`/`model` riservato ai curatori autenticati; rate limit per IP configurabile via `AI_RATE_LIMIT_PER_MIN` (default `120 req/min` per supportare demo su Wi-Fi condiviso) e `10 req/min` su login.
+- **Isolamento multi-tenant curatori:** ogni curatore (`curatore@mann.it`, `curatore@uffizi.it`) è vincolato al proprio `museum_id`; qualsiasi lettura dubbi o modifica verso un altro museo riceve `403 Forbidden`.
+- **Nota privacy / voce (MVP vs produzione):** l'LLM locale garantisce sovranità GDPR on-premise per il testo; nell'MVP la voce utilizza Groq Whisper (STT) e `edge-tts` (TTS non ufficiale adatto alla demo), sostituibili in produzione on-premise con Whisper/Piper locali o servizi con SLA.
 - **Proxy & Host Header:** Uvicorn accetta header inoltrati solo da loopback e reti private RFC1918 (`127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16`); `/api/qr.svg` utilizza `PUBLIC_BASE_URL` per prevenire Host Header Injection.
 - **Database & Auth:** password hashate con Argon2, token sessione hashati SHA-256 con scadenza, `/api/metrics/summary` protetto da autenticazione curatore. In `supabase_setup.sql`, RLS con tabella allowlist `public.curator_emails` e policy `curator_emails_self_read`.
 
@@ -190,7 +195,7 @@ Script: [`benchmarks/run_llm_adhoc_benchmark.py`](benchmarks/run_llm_adhoc_bench
 ## Test Automatici
 
 ```bash
-# Backend FastAPI (9 test: seed 173 opere, ETag 304, N+1 dubbi, allowlist LLM, 502 leak, QR host injection)
+# Backend FastAPI (11 test: seed 173 opere, isolamento curatori 403, ETag 304, N+1 dubbi, allowlist LLM, 502 leak, QR host injection, narrate)
 cd mvp/backend-fastapi && .venv/bin/python -m unittest discover -s tests -v
 
 # Frontend Flutter (analyzer + 2 test percorso adattivo)

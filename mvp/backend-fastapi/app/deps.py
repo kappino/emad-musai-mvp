@@ -7,13 +7,14 @@ from datetime import datetime, timezone
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from .config import AI_RATE_LIMIT_PER_MIN
 from .database import get_db
 from .security import hash_token
 
 _bearer = HTTPBearer(auto_error=False)
 _rate_buckets: dict[str, deque[float]] = defaultdict(deque)
 _login_rate_buckets: dict[str, deque[float]] = defaultdict(deque)
-_AI_RATE_LIMIT = 30
+_AI_RATE_LIMIT = AI_RATE_LIMIT_PER_MIN
 _AI_RATE_WINDOW_SECONDS = 60.0
 _LOGIN_RATE_LIMIT = 10
 _LOGIN_RATE_WINDOW_SECONDS = 60.0

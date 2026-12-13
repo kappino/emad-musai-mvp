@@ -241,7 +241,7 @@
         e un Copilot che trasforma i dubbi dei visitatori in schede sempre vive.
       </p>
       <p class="subtitle" style="font-size: 10.5pt; margin-top: 7mm;">
-        Architettura Dual-Backend (FastAPI self-hosted + Supabase) · Multi-LLM dinamico (Groq Cloud + Qwen3.6 locale) · Onboarding Open Data SPARQL
+        Backend FastAPI self-hosted (confrontato con Supabase nel benchmark) · Multi-LLM dinamico (Groq Cloud + Qwen3.6 locale) · Voce STT/TTS · Onboarding Open Data SPARQL
       </p>
     </div>
     <div class="footer">
@@ -364,12 +364,12 @@
         <div class="arch-box">
           <div class="step">1 · Client</div>
           <h4>Flutter 3</h4>
-          <p>Android APK + Web PWA responsive + TTS vocale e Markdown.</p>
+          <p>Android APK + Web PWA responsive, dettatura Whisper STT, TTS neurale e Markdown.</p>
         </div>
         <div class="arch-box">
-          <div class="step">2 · Dual-Backend</div>
-          <h4>FastAPI / Supabase</h4>
-          <p>Repository Pattern: self-hosted Docker su Proxmox o BaaS gestito.</p>
+          <div class="step">2 · Backend</div>
+          <h4>FastAPI Self-Hosted</h4>
+          <p>Docker su Proxmox + SQLite WAL, isolamento curatori per museo (403) e benchmark vs Supabase.</p>
         </div>
         <div class="arch-box">
           <div class="step">3 · Multi-LLM</div>
@@ -395,8 +395,8 @@
           <h3>Smoke Test Multi-LLM (8 casi MANN + Uffizi · 31 check)</h3>
           <ul>
             <li><strong>Groq Cloud:</strong> <code>qwen3.8-27b</code> (<code>589 ms</code> p50) e <code>gpt-oss-20b</code> (<code>870 ms</code> p50) — <strong>0 allucinazioni osservate</strong> su prestiti, lingue e domande fuori dominio.</li>
-            <li><strong>Locale On-Premise:</strong> <code>Qwen3.6-35B-A3B</code> (RTX 5070 Ti) — <code>3,35 s</code> p50, <strong>31/31 check</strong>, costo API <strong>€0</strong> e 100% GDPR per la PA.</li>
-            <li><strong>Test automatici:</strong> <code>6/6</code> backend (incl. sicurezza 502/allowlist) + <code>2/2</code> Flutter widget test.</li>
+            <li><strong>Locale On-Premise (testo):</strong> <code>Qwen3.6-35B-A3B</code> (RTX 5070 Ti) — <code>3,35 s</code> p50, <strong>31/31 check</strong>, costo API <strong>€0</strong> e 100% GDPR per il testo (in produzione on-premise anche STT/TTS usano engine locali).</li>
+            <li><strong>Test automatici:</strong> <code>11/11</code> backend (isolamento musei 403, sicurezza 502/allowlist, QR, N+1) + <code>2/2</code> Flutter test.</li>
           </ul>
         </div>
       </div>
@@ -540,7 +540,7 @@
         <div class="card accent-uffizi">
           <h3>Large / On-Premise PA</h3>
           <div class="stat-num gold" style="font-size:22pt;">€499<span style="font-size:11pt; color:#666;">/mese</span></div>
-          <p style="margin-top:2mm;">Deploy Docker self-hosted + <strong>LLM locale (Qwen)</strong> per 100% sovranità dati GDPR, zero costi API variabili e integrazione SIGECweb/ICCD.</p>
+          <p style="margin-top:2mm;">Deploy Docker self-hosted + <strong>LLM locale (Qwen)</strong> + STT/TTS on-premise (Whisper/Piper) per sovranità dati GDPR, zero costi API variabili e integrazione SIGECweb/ICCD.</p>
         </div>
       </div>
       <div class="grid-2">
@@ -572,16 +572,16 @@
         <div class="card accent-mann">
           <h3>Fase 1 · Oggi (MVP Live)</h3>
           <ul>
-            <li>App Flutter Android + Web PWA zero-download.</li>
-            <li>Pilota multi-museo reale: <strong>MANN (123 opere)</strong> &amp; <strong>Uffizi (50 opere)</strong>.</li>
-            <li>Benchmark completato: FastAPI vs Supabase e Groq vs Qwen locale.</li>
-            <li>Bolla Assistente globale + TTS vocale integrato.</li>
+            <li>App Flutter Android + Web PWA zero-download con cambio piano interattivo.</li>
+            <li>Pilota multi-museo reale: <strong>MANN (123 opere)</strong> &amp; <strong>Uffizi (50 opere)</strong> con curatori isolati.</li>
+            <li>Voce bidirezionale funzionante: dettatura <strong>Groq Whisper</strong> + <strong>TTS neurale</strong> su percorsi e chat.</li>
+            <li>Benchmark completato: FastAPI vs Supabase e Groq vs Qwen locale (<code>11 + 2</code> test verdi).</li>
           </ul>
         </div>
         <div class="card accent-uffizi">
           <h3>Fase 2 · Q1–Q2 2027 (Pilot B2B)</h3>
           <ul>
-            <li>Voce bidirezionale completa (STT microfono + risposta TTS fluida).</li>
+            <li>Sostituzione <code>edge-tts</code> (demo) con TTS commerciale/on-premise (Piper/Azure Speech SLA).</li>
             <li>Pilot gratuito 60 giorni in <strong>5 musei civici campani</strong> tramite reti Comuni/ANCI e ICOM Italia.</li>
             <li>Import automatico da export <strong>SIGECweb / MiC</strong>.</li>
           </ul>
@@ -614,15 +614,15 @@
         <div class="card" style="background:#211f1d; border-color:#383532; color:#f6f4ef;">
           <h3 style="color:#d6b26e;">Crescenzo Esposito</h3>
           <p style="color:#e7e5e4; margin-top:2mm;">Studente &amp; Sviluppatore Full-Stack / Cybersecurity — Corso <strong>EMAD</strong> (Enterprise Mobile Application Development), Università degli Studi di Salerno.</p>
-          <p style="color:#a8a29e; margin-top:4mm; font-size:9.2pt;">Progetto sviluppato end-to-end: ricerca mercato &amp; Customer Discovery, architettura Dual-Backend, Multi-LLM benchmarking, UI editoriale multi-museo e deployment PWA/Docker.</p>
+          <p style="color:#a8a29e; margin-top:4mm; font-size:9.2pt;">Progetto sviluppato end-to-end: ricerca mercato &amp; Customer Discovery, backend FastAPI self-hosted (confrontato con Supabase), Multi-LLM + Voce STT/TTS, UI editoriale multi-museo e deployment PWA/Docker.</p>
         </div>
         <div class="card" style="background:#211f1d; border-color:#383532; color:#f6f4ef;">
           <h3 style="color:#d6b26e;">Risorse &amp; Verifica</h3>
           <ul style="color:#e7e5e4; margin-top:2mm;">
             <li><strong>Demo Live 24/7 (Proxmox):</strong> <code>https://musai.kappino.me</code> (Landing QR + PWA <code>/app/</code>)</li>
             <li><strong>Repository GitHub:</strong> <code>github.com/kappino/emad-musai-mvp</code></li>
-            <li><strong>Deliverables inclusi:</strong> Lean Canvas PDF, Pitch Deck PDF, MVP completo (Flutter + FastAPI + SQL/Supabase + Benchmark).</li>
-            <li><strong>Sicurezza:</strong> chiavi LLM solo lato server, allowlist modelli, rate limit 30 req/min e credenziali curatore protette via <code>.env</code>.</li>
+            <li><strong>Deliverables inclusi:</strong> Lean Canvas PDF, Pitch Deck PDF, MVP completo (Flutter + FastAPI + SQL + Benchmark + <code>CREDITS.md</code>).</li>
+            <li><strong>Sicurezza:</strong> chiavi LLM solo server, isolamento curatori per museo (<code>403</code>), allowlist modelli, rate limit configurabile e password via <code>.env</code>.</li>
           </ul>
         </div>
       </div>
