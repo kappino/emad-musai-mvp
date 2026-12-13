@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from ..database import get_db
-from ..deps import AuthenticatedCurator, get_current_curator
+from ..deps import AuthenticatedCurator, enforce_login_rate_limit, get_current_curator
 from ..schemas import CuratorOut, LoginRequest, LoginResponse
 from ..security import generate_session_token, session_expiry_iso, utc_now_iso, verify_password
 
@@ -9,7 +9,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(payload: LoginRequest):
+def login(payload: LoginRequest, _: None = Depends(enforce_login_rate_limit)):
     with get_db() as conn:
         row = conn.execute(
             "SELECT id, name, email, password_hash, created_at FROM curators WHERE email = ?",

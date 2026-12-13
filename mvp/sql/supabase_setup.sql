@@ -40,6 +40,7 @@ create index if not exists artworks_floor_room_idx on public.artworks (floor, ro
 create index if not exists visitor_questions_artwork_idx on public.visitor_questions (artwork_id, created_at desc);
 
 -- Allowlist esplicita dei curatori autorizzati (evita che un qualsiasi utente registrato diventi curatore)
+-- Nota Auth: registrare curatore@mann.it in Supabase Auth con conferma email attiva (o signup pubblico disabilitato).
 create table if not exists public.curator_emails (
   email text primary key
 );
@@ -48,6 +49,12 @@ insert into public.curator_emails (email) values ('curatore@mann.it') on conflic
 alter table public.artworks enable row level security;
 alter table public.visitor_questions enable row level security;
 alter table public.curator_emails enable row level security;
+
+grant select on public.curator_emails to authenticated;
+drop policy if exists "curator_emails_self_read" on public.curator_emails;
+create policy "curator_emails_self_read" on public.curator_emails
+  for select to authenticated
+  using (lower(email) = lower(auth.jwt() ->> 'email'));
 
 -- Visitatori anonimi possono leggere tutte le opere e salvare le proprie domande
 drop policy if exists "artworks_public_read" on public.artworks;

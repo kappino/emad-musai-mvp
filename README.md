@@ -104,7 +104,7 @@ docker compose up -d --build
 ```
 - Swagger UI: `http://localhost:8001/docs`
 - Curatore locale (configurabile via `CURATOR_DEMO_EMAIL` / `CURATOR_DEMO_PASSWORD` in `.env`; sull'istanza live usare una password dedicata).
-- **Sicurezza:** chiavi LLM solo lato server (`x-goog-api-key` in header per Gemini), risposte 502 sanitizzate, allowlist modelli e override `provider`/`model` riservato ai curatori autenticati, rate limit `30 req/min` per IP su `/ask` e `/assistant/chat`.
+- **Sicurezza:** chiavi LLM solo lato server (`x-goog-api-key` in header per Gemini), risposte 502 sanitizzate, allowlist modelli e override `provider`/`model` riservato ai curatori autenticati, `/api/metrics/summary` autenticato, rate limit per IP (`30 req/min` AI, `10 req/min` login; header proxy accettati solo da loopback/rete privata).
 - **Build Web per Docker:** se nell'archivio di consegna `mvp/web-pwa/` è omesso per ridurre la dimensione, rigeneralo prima del `docker compose up --build` con:
   ```bash
   (cd mvp/frontend-flutter && flutter build web --release --base-href /app/ --dart-define=BACKEND=fastapi --dart-define=API_BASE_URL=)
@@ -170,7 +170,7 @@ Smoke test di qualità e latenza (`benchmarks/run_llm_adhoc_benchmark.py` → `b
   ```bash
   cd mvp/frontend-flutter && flutter analyze --no-fatal-infos && flutter test
   ```
-- **Crediti & Licenze:** fotografie delle opere da **Wikimedia Commons** (licenze **CC BY-SA / Pubblico Dominio**, metadati Open Data da Wikidata `Q637248` e `Q51252`); planimetrie ufficiali di **MANN Napoli** e **Gallerie degli Uffizi**.
+- **Crediti & Licenze:** vedi [CREDITS.md](CREDITS.md) per l'attribuzione puntuale (autore, licenza e link sorgente) di tutte le fotografie **Wikimedia Commons** e dei metadati Open Data Wikidata (`Q637248`, `Q51252`), oltre alle planimetrie ufficiali di **MANN Napoli** e **Gallerie degli Uffizi**.
 
 ---
 
@@ -181,6 +181,6 @@ Smoke test di qualità e latenza (`benchmarks/run_llm_adhoc_benchmark.py` → `b
 [Anteprima della mappa dopo il cambio di stato](screenshots/percorso-adattivo.png)
 
 1. **Visitatore.** Apri `https://musai.kappino.me/app/?tab=map` (o l'app Android), cerca *Ercole Farnese* e aggiungilo al percorso.
-2. **Curatore.** In un’altra finestra apri `https://musai.kappino.me/app/?tab=curator` (`curatore@mann.it` / `mann2026`), vai su **Opere** e segna *Ercole Farnese* **In restauro**.
+2. **Curatore.** In un’altra finestra apri `https://musai.kappino.me/app/?tab=curator` (accedi con le credenziali del curatore configurate su `.env`), vai su **Opere** e segna *Ercole Farnese* **In restauro**.
 3. **Visitatore.** Entro 15 secondi (con polling leggero `304 Not Modified` quando nulla cambia) o premendo **Aggiorna disponibilità**, la mappa segnala lo stato e propone un’opera esposta sullo stesso piano: un tap su **Sostituisci tappa** aggiorna il percorso.
 4. **Ripeti.** Rimetti *Ercole Farnese* su **Esposta** al termine della demo.

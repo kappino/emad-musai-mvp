@@ -502,8 +502,8 @@ async def synthesize_artwork_doubts(
 
 
 @router.get("/api/metrics/summary")
-def metrics_summary():
-    """Statistiche aggregate delle chiamate LLM (per benchmark e dashboard tecnica)."""
+def metrics_summary(_: AuthenticatedCurator = Depends(get_current_curator)):
+    """Statistiche aggregate delle chiamate LLM (riservate ai curatori autenticati)."""
     with get_db() as conn:
         rows = conn.execute(
             """
