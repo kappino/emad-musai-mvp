@@ -5,6 +5,7 @@ import '../models/artwork.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../screens/artwork_detail_screen.dart';
+import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import 'simple_markdown_text.dart';
 
@@ -19,14 +20,36 @@ class MuseumAssistantSheet extends StatefulWidget {
 class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
   final TextEditingController _ctrl = TextEditingController();
   final ScrollController _scroll = ScrollController();
+  final VoiceInputService _voiceInput = VoiceInputService();
   final List<AssistantReply> _history = [];
   bool _loading = false;
+  bool _listening = false;
 
   @override
   void dispose() {
+    _voiceInput.dispose();
     _ctrl.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleDictation() async {
+    final err = await _voiceInput.toggle(
+      language: 'it',
+      onText: (text, _) {
+        if (!mounted) return;
+        setState(() {
+          _ctrl.text = text;
+          _ctrl.selection = TextSelection.collapsed(offset: text.length);
+        });
+      },
+      onListeningChanged: (listening) {
+        if (mounted) setState(() => _listening = listening);
+      },
+    );
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    }
   }
 
   List<String> _starterPrompts(bool isUffizi) => isUffizi
@@ -347,11 +370,12 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                     Expanded(
                       child: TextField(
                         controller: _ctrl,
-                        decoration: const InputDecoration(
-                          hintText:
-                              'Chiedi una sala, un\'opera o un percorso...',
+                        decoration: InputDecoration(
+                          hintText: _listening
+                              ? 'Ti ascolto... parla ora'
+                              : 'Chiedi una sala, un\'opera o un percorso...',
                           isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 11,
                           ),
@@ -359,7 +383,20 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                         onSubmitted: (_) => _send(),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      tooltip: _listening
+                          ? 'Ferma dettatura'
+                          : 'Detta domanda a voce',
+                      onPressed: _loading ? null : _toggleDictation,
+                      icon: Icon(
+                        _listening
+                            ? Icons.mic_rounded
+                            : Icons.mic_none_rounded,
+                        color: _listening ? accent : MuseumTheme.mutedInk,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
                     FilledButton(
                       onPressed: _loading ? null : () => _send(),
                       style: FilledButton.styleFrom(

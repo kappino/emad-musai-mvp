@@ -5,6 +5,7 @@ import '../models/artwork.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/voice_guide_service.dart';
+import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
 import '../widgets/simple_markdown_text.dart';
@@ -60,8 +61,10 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   final Set<String> _loadingNarrations = {};
   final TextEditingController _inputCtrl = TextEditingController();
   final VoiceGuideService _voice = VoiceGuideService();
+  final VoiceInputService _voiceInput = VoiceInputService();
   bool _asking = false;
   bool _speaking = false;
+  bool _listening = false;
 
   @override
   void initState() {
@@ -117,9 +120,33 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   @override
   void dispose() {
     _voice.dispose();
+    _voiceInput.dispose();
     _pageCtrl.dispose();
     _inputCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleDictation() async {
+    if (_speaking) {
+      await _voice.stop();
+      if (mounted) setState(() => _speaking = false);
+    }
+    final err = await _voiceInput.toggle(
+      language: _language,
+      onText: (text, _) {
+        if (!mounted) return;
+        setState(() {
+          _inputCtrl.text = text;
+          _inputCtrl.selection = TextSelection.collapsed(offset: text.length);
+        });
+      },
+      onListeningChanged: (listening) {
+        if (mounted) setState(() => _listening = listening);
+      },
+    );
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    }
   }
 
   Artwork get _current => widget.stops[_index];
@@ -694,9 +721,11 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                     controller: _inputCtrl,
                     style: const TextStyle(fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'Chiedi qualsiasi cosa su quest\'opera...',
-                      hintStyle: const TextStyle(
-                        color: Color(0xFF9C9992),
+                      hintText: _listening
+                          ? 'Ti ascolto... parla ora'
+                          : 'Chiedi qualsiasi cosa su quest\'opera...',
+                      hintStyle: TextStyle(
+                        color: _listening ? accent : const Color(0xFF9C9992),
                         fontSize: 13.5,
                       ),
                       filled: true,
@@ -707,7 +736,9 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide.none,
+                        borderSide: _listening
+                            ? BorderSide(color: accent, width: 1.2)
+                            : BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
@@ -718,18 +749,38 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                         horizontal: 16,
                         vertical: 11,
                       ),
-                      suffixIcon: IconButton(
-                        tooltip: 'Invia domanda',
-                        icon: Icon(
-                          Icons.arrow_upward_rounded,
-                          size: 20,
-                          color: _inputCtrl.text.trim().length >= 3
-                              ? MuseumTheme.ink
-                              : const Color(0xFFB5B2AA),
-                        ),
-                        onPressed: _inputCtrl.text.trim().length >= 3
-                            ? () => _ask(art)
-                            : null,
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: _listening
+                                ? 'Ferma dettatura'
+                                : 'Detta domanda a voce',
+                            icon: Icon(
+                              _listening
+                                  ? Icons.mic_rounded
+                                  : Icons.mic_none_rounded,
+                              size: 20,
+                              color: _listening
+                                  ? accent
+                                  : const Color(0xFF6E6E6A),
+                            ),
+                            onPressed: _asking ? null : _toggleDictation,
+                          ),
+                          IconButton(
+                            tooltip: 'Invia domanda',
+                            icon: Icon(
+                              Icons.arrow_upward_rounded,
+                              size: 20,
+                              color: _inputCtrl.text.trim().length >= 3
+                                  ? MuseumTheme.ink
+                                  : const Color(0xFFB5B2AA),
+                            ),
+                            onPressed: _inputCtrl.text.trim().length >= 3
+                                ? () => _ask(art)
+                                : null,
+                          ),
+                        ],
                       ),
                     ),
                     onChanged: (_) => setState(() {}),

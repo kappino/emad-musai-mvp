@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/artwork.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
+import '../services/voice_input_service.dart';
 import '../widgets/artwork_photo.dart';
 import '../widgets/simple_markdown_text.dart';
 import '../widgets/status_badge.dart';
@@ -20,10 +21,40 @@ class ArtworkDetailScreen extends StatefulWidget {
 
 class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
   final TextEditingController _questionCtrl = TextEditingController();
+  final VoiceInputService _voiceInput = VoiceInputService();
   final List<GuideAnswer> _messages = [];
   String _language = 'it';
   String _tone = 'standard';
   bool _asking = false;
+  bool _listening = false;
+
+  @override
+  void dispose() {
+    _voiceInput.dispose();
+    _questionCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggleDictation() async {
+    final err = await _voiceInput.toggle(
+      language: _language,
+      onText: (text, _) {
+        if (!mounted) return;
+        setState(() {
+          _questionCtrl.text = text;
+          _questionCtrl.selection = TextSelection.collapsed(
+            offset: text.length,
+          );
+        });
+      },
+      onListeningChanged: (listening) {
+        if (mounted) setState(() => _listening = listening);
+      },
+    );
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+    }
+  }
 
   static const _languages = [
     ('it', 'Italiano'),
@@ -91,12 +122,6 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _questionCtrl.dispose();
-    super.dispose();
   }
 
   Future<void> _sendQuestion([String? preset]) async {
@@ -359,10 +384,12 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
               Expanded(
                 child: TextField(
                   controller: _questionCtrl,
-                  decoration: const InputDecoration(
-                    hintText: 'Scrivi una domanda...',
+                  decoration: InputDecoration(
+                    hintText: _listening
+                        ? 'Ti ascolto... parla ora'
+                        : 'Scrivi una domanda...',
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
+                    contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 12,
                     ),
@@ -370,7 +397,20 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
                   onSubmitted: (_) => _sendQuestion(),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
+              IconButton(
+                tooltip: _listening
+                    ? 'Ferma dettatura'
+                    : 'Detta domanda a voce',
+                onPressed: _asking ? null : _toggleDictation,
+                icon: Icon(
+                  _listening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                  color: _listening
+                      ? const Color(0xFF9B2B23)
+                      : const Color(0xFF6E6E6A),
+                ),
+              ),
+              const SizedBox(width: 4),
               FilledButton(
                 onPressed: _asking ? null : () => _sendQuestion(),
                 style: FilledButton.styleFrom(
