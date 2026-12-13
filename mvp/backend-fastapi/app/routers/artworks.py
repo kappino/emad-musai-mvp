@@ -92,7 +92,11 @@ def get_artwork(artwork_id: int):
 
 
 _IMG_CACHE_DIR = DATA_DIR / "img_cache"
-_ALLOWED_IMG_HOSTS = ("commons.wikimedia.org", "upload.wikimedia.org")
+_ALLOWED_IMG_HOSTS = (
+    "commons.wikimedia.org",
+    "upload.wikimedia.org",
+    "thumb.wikimedia.org",
+)
 
 
 @router.get("/api/artworks/{artwork_id}/image")
