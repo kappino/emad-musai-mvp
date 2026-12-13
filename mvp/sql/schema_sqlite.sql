@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS curators (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    museum_id TEXT NOT NULL DEFAULT 'mann',
     password_hash TEXT NOT NULL,
     created_at TEXT NOT NULL
 );

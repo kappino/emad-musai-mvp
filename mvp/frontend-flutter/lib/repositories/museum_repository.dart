@@ -40,6 +40,7 @@ abstract class MuseumRepository {
   });
 
   // --- Area Curatore ---
+  String? get curatorMuseumId;
   Future<String?> restoreCuratorEmail();
   Future<String> loginCurator(String email, String password);
   Future<void> logoutCurator();

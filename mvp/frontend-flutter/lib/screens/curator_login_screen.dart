@@ -68,7 +68,7 @@ class _CuratorLoginScreenState extends State<CuratorLoginScreen> {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Gestione catalogo, stato opere e domande dei visitatori.',
+                  'Accesso separato per istituto (MANN Napoli · Galleria degli Uffizi).',
                   style: TextStyle(fontSize: 13, color: Color(0xFF6E6E6A)),
                 ),
                 const SizedBox(height: 20),

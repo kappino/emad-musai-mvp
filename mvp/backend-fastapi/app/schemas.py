@@ -21,6 +21,7 @@ class CuratorOut(BaseModel):
     id: int
     name: str
     email: str
+    museum_id: str = "mann"
     created_at: str
 
 

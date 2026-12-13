@@ -16,6 +16,10 @@ class FastApiMuseumRepository implements MuseumRepository {
   final Map<String, ({String etag, List<Artwork> artworks})> _catalogCache = {};
   final Map<String, String> _narrationCache = {};
   String? _token;
+  String? _curatorMuseumId;
+
+  @override
+  String? get curatorMuseumId => _curatorMuseumId;
 
   @override
   String get backendLabel => 'FastAPI Self-Hosted';
@@ -203,10 +207,12 @@ class FastApiMuseumRepository implements MuseumRepository {
     try {
       final data =
           await _request('GET', '/api/auth/me') as Map<String, dynamic>;
+      _curatorMuseumId = (data['museum_id'] as String?)?.toLowerCase() ?? 'mann';
       return data['email'] as String?;
     } on RepositoryException catch (e) {
       if (e.statusCode == 401) {
         _token = null;
+        _curatorMuseumId = null;
         await prefs.remove(_tokenKey);
       }
       return null;
@@ -223,9 +229,12 @@ class FastApiMuseumRepository implements MuseumRepository {
       body: {'email': email, 'password': password},
     ) as Map<String, dynamic>;
     _token = data['token'] as String;
+    final curator = data['curator'] as Map<String, dynamic>;
+    _curatorMuseumId =
+        (curator['museum_id'] as String?)?.toLowerCase() ?? 'mann';
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, _token!);
-    return (data['curator'] as Map)['email'] as String;
+    return curator['email'] as String;
   }
 
   @override
@@ -234,6 +243,7 @@ class FastApiMuseumRepository implements MuseumRepository {
       await _request('POST', '/api/auth/logout');
     } catch (_) {}
     _token = null;
+    _curatorMuseumId = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
   }

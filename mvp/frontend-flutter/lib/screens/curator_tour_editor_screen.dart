@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/artwork.dart';
+import '../providers/curator_auth_provider.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../widgets/artwork_photo.dart';
@@ -46,7 +47,9 @@ class _CuratorTourEditorScreenState extends State<CuratorTourEditorScreen> {
     }
     setState(() => _saving = true);
     try {
-      final museumId = context.read<VisitPlanProvider>().activeMuseumId;
+      final museumId =
+          context.read<CuratorAuthProvider>().museumId ??
+          context.read<VisitPlanProvider>().activeMuseumId;
       await context.read<MuseumRepository>().createTour(
         museumId: museumId,
         title: _titleCtrl.text.trim(),

@@ -23,6 +23,14 @@ logger = logging.getLogger("musai.curator")
 router = APIRouter(tags=["curator"])
 
 
+def _assert_same_museum(curator: AuthenticatedCurator, target_museum_id: str) -> None:
+    if target_museum_id.strip().lower() != curator.museum_id.strip().lower():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Accesso negato: questo account curatore appartiene a un altro museo.",
+        )
+
+
 @router.post(
     "/api/curator/artworks",
     response_model=ArtworkOut,
@@ -30,8 +38,9 @@ router = APIRouter(tags=["curator"])
 )
 def create_artwork(
     payload: ArtworkUpsertRequest,
-    _: AuthenticatedCurator = Depends(get_current_curator),
+    curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
+    _assert_same_museum(curator, payload.museum_id)
     updated_at = utc_now_iso()
     try:
         with get_db() as conn:
@@ -74,11 +83,18 @@ def create_artwork(
 def update_artwork(
     artwork_id: int,
     payload: ArtworkUpsertRequest,
-    _: AuthenticatedCurator = Depends(get_current_curator),
+    curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
+    _assert_same_museum(curator, payload.museum_id)
     updated_at = utc_now_iso()
     try:
         with get_db() as conn:
+            existing = conn.execute(
+                "SELECT museum_id FROM artworks WHERE id = ?", (artwork_id,)
+            ).fetchone()
+            if existing is None:
+                raise HTTPException(status_code=404, detail="Opera non trovata.")
+            _assert_same_museum(curator, existing["museum_id"])
             cur = conn.execute(
                 """
                 UPDATE artworks SET
@@ -124,9 +140,15 @@ def update_artwork(
 def update_artwork_availability(
     artwork_id: int,
     payload: ArtworkAvailabilityRequest,
-    _: AuthenticatedCurator = Depends(get_current_curator),
+    curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
     with get_db() as conn:
+        existing = conn.execute(
+            "SELECT museum_id FROM artworks WHERE id = ?", (artwork_id,)
+        ).fetchone()
+        if existing is None:
+            raise HTTPException(status_code=404, detail="Opera non trovata.")
+        _assert_same_museum(curator, existing["museum_id"])
         row = conn.execute(
             """
             UPDATE artworks SET status = ?, status_note = ?, updated_at = ?
@@ -199,19 +221,20 @@ async def generate_curator_draft(
 @router.get("/api/curator/doubts", response_model=list[ArtworkDoubtSummaryOut])
 def list_curator_doubts(
     museum_id: str | None = Query(None),
-    _: AuthenticatedCurator = Depends(get_current_curator),
+    curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
-    """Dashboard Dubbi: opere ordinate per numero di domande ricevute dai visitatori."""
+    """Dashboard Dubbi: opere del solo museo del curatore ordinate per numero di domande."""
+    if museum_id and museum_id.strip():
+        _assert_same_museum(curator, museum_id)
+    effective_museum = curator.museum_id.strip().lower()
     sql = """
         SELECT a.id, a.title, a.room, a.status, COUNT(q.id) AS questions_count
         FROM artworks a
         LEFT JOIN visitor_questions q ON q.artwork_id = a.id
+        WHERE a.museum_id = ?
+        GROUP BY a.id ORDER BY questions_count DESC, a.id ASC
     """
-    params: list[object] = []
-    if museum_id and museum_id.strip():
-        sql += " WHERE a.museum_id = ?"
-        params.append(museum_id.strip().lower())
-    sql += " GROUP BY a.id ORDER BY questions_count DESC, a.id ASC"
+    params: list[object] = [effective_museum]
 
     with get_db() as conn:
         art_rows = conn.execute(sql, tuple(params)).fetchall()
@@ -261,15 +284,17 @@ async def synthesize_artwork_doubts(
     artwork_id: int,
     provider: str | None = Query(None),
     model: str | None = Query(None),
-    _: AuthenticatedCurator = Depends(get_current_curator),
+    curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
     """Sintesi AI dei dubbi emersi dai visitatori su un'opera + suggerimento per aggiornare la scheda."""
     with get_db() as conn:
         art = conn.execute(
-            "SELECT title, description FROM artworks WHERE id = ?", (artwork_id,)
+            "SELECT museum_id, title, description FROM artworks WHERE id = ?",
+            (artwork_id,),
         ).fetchone()
         if art is None:
             raise HTTPException(status_code=404, detail="Opera non trovata.")
+        _assert_same_museum(curator, art["museum_id"])
         q_rows = conn.execute(
             "SELECT question, language FROM visitor_questions WHERE artwork_id = ? ORDER BY id DESC LIMIT 30",
             (artwork_id,),

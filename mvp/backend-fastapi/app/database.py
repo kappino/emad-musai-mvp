@@ -3,7 +3,15 @@ import sqlite3
 from contextlib import contextmanager
 from typing import Iterator
 
-from .config import CURATOR_DEMO_EMAIL, CURATOR_DEMO_PASSWORD, DATA_DIR, DB_PATH, SQL_DIR
+from .config import (
+    CURATOR_DEMO_EMAIL,
+    CURATOR_DEMO_PASSWORD,
+    DATA_DIR,
+    DB_PATH,
+    SQL_DIR,
+    UFFIZI_CURATOR_EMAIL,
+    UFFIZI_CURATOR_PASSWORD,
+)
 from .security import hash_password, utc_now_iso
 
 
@@ -24,7 +32,7 @@ def init_db() -> None:
         _configure_connection(conn)
         conn.executescript(schema_file.read_text(encoding="utf-8"))
         # Migrazione sicura multi-museo per DB esistenti
-        for tbl in ("artworks", "curated_tours"):
+        for tbl in ("curators", "artworks", "curated_tours"):
             cols = {r[1] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
             if "museum_id" not in cols:
                 conn.execute(f"ALTER TABLE {tbl} ADD COLUMN museum_id TEXT NOT NULL DEFAULT 'mann'")
@@ -43,21 +51,21 @@ def init_db() -> None:
         od_uffizi = SQL_DIR / "seed_opendata_uffizi.sql"
         if uffizi_count < 20 and od_uffizi.is_file():
             conn.executescript(od_uffizi.read_text(encoding="utf-8"))
-        # Crea account curatore demo se assente
-        existing = conn.execute(
-            "SELECT id FROM curators WHERE email = ?", (CURATOR_DEMO_EMAIL,)
-        ).fetchone()
-        if existing is None:
-            conn.execute(
-                "INSERT INTO curators (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
-                (
-                    "Curatore MANN Napoli",
-                    CURATOR_DEMO_EMAIL,
-                    hash_password(CURATOR_DEMO_PASSWORD),
-                    utc_now_iso(),
-                ),
-            )
-            conn.commit()
+        # Crea account curatori separati per museo se assenti
+        seed_curators = [
+            ("Curatore MANN Napoli", CURATOR_DEMO_EMAIL, "mann", CURATOR_DEMO_PASSWORD),
+            ("Curatore Galleria degli Uffizi", UFFIZI_CURATOR_EMAIL, "uffizi", UFFIZI_CURATOR_PASSWORD),
+        ]
+        for cname, cemail, cmuseum, cpass in seed_curators:
+            existing = conn.execute(
+                "SELECT id FROM curators WHERE email = ?", (cemail,)
+            ).fetchone()
+            if existing is None:
+                conn.execute(
+                    "INSERT INTO curators (name, email, museum_id, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (cname, cemail, cmuseum, hash_password(cpass), utc_now_iso()),
+                )
+        conn.commit()
         # Popola percorsi tematici ufficiali MANN se assenti
         tours_count = conn.execute("SELECT COUNT(*) FROM curated_tours").fetchone()[0]
         if tours_count == 0:

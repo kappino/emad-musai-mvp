@@ -40,8 +40,14 @@ def list_tours(museum_id: str = Query("mann")):
 @router.post("", response_model=TourOut, status_code=status.HTTP_201_CREATED)
 def create_tour(
     payload: TourCreateIn,
-    _: AuthenticatedCurator = Depends(get_current_curator),
+    curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
+    target_museum = payload.museum_id.strip().lower()
+    if target_museum != curator.museum_id.strip().lower():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Accesso negato: questo account curatore appartiene a un altro museo.",
+        )
     unique_ids = list(dict.fromkeys(payload.artwork_ids))
     now = utc_now_iso()
     with get_db() as conn:
@@ -52,7 +58,7 @@ def create_tour(
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                payload.museum_id.strip().lower(),
+                target_museum,
                 payload.title.strip(),
                 payload.category,
                 payload.description.strip(),
@@ -70,9 +76,17 @@ def create_tour(
 @router.delete("/{tour_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_tour(
     tour_id: int,
-    _: AuthenticatedCurator = Depends(get_current_curator),
+    curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
     with get_db() as conn:
-        cur = conn.execute("DELETE FROM curated_tours WHERE id = ?", (tour_id,))
-        if cur.rowcount == 0:
+        existing = conn.execute(
+            "SELECT museum_id FROM curated_tours WHERE id = ?", (tour_id,)
+        ).fetchone()
+        if existing is None:
             raise HTTPException(status_code=404, detail="Percorso non trovato.")
+        if existing["museum_id"].strip().lower() != curator.museum_id.strip().lower():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Accesso negato: questo percorso appartiene a un altro museo.",
+            )
+        conn.execute("DELETE FROM curated_tours WHERE id = ?", (tour_id,))

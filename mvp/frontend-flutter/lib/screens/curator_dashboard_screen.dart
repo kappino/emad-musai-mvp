@@ -52,7 +52,9 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     });
     try {
       final repo = context.read<MuseumRepository>();
-      final museumId = context.read<VisitPlanProvider>().activeMuseumId;
+      final museumId =
+          context.read<CuratorAuthProvider>().museumId ??
+          context.read<VisitPlanProvider>().activeMuseumId;
       _loadedMuseumId = museumId;
       final arts = await repo.getArtworks(museumId: museumId);
       final tours = await repo.getTours(museumId: museumId);
@@ -75,7 +77,9 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
   }
 
   Future<void> _openEditor({Artwork? existing, String? initialRawNotes}) async {
-    final museumId = context.read<VisitPlanProvider>().activeMuseumId;
+    final museumId =
+        context.read<CuratorAuthProvider>().museumId ??
+        context.read<VisitPlanProvider>().activeMuseumId;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => CuratorArtworkEditorScreen(
@@ -255,8 +259,11 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<CuratorAuthProvider>();
     final plan = context.watch<VisitPlanProvider>();
-    if (_loadedMuseumId != plan.activeMuseumId && !_loading) {
+    final curatorMuseumId = auth.museumId ?? plan.activeMuseumId;
+    final isUffiziCurator = curatorMuseumId == 'uffizi';
+    if (_loadedMuseumId != curatorMuseumId && !_loading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _load();
       });
@@ -270,7 +277,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          plan.isUffizi ? 'Area Curatore · Uffizi' : 'Area Curatore · MANN',
+          isUffiziCurator ? 'Area Curatore · Uffizi' : 'Area Curatore · MANN',
         ),
         actions: [
           IconButton(
@@ -327,6 +334,28 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                   child: Column(
                     children: [
+                      if (plan.activeMuseumId != curatorMuseumId)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF3C7),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0xFFFDE68A)),
+                          ),
+                          child: Text(
+                            'Account attivo per ${auth.museumLabel}. Per gestire l\'altro museo effettua il logout e accedi con le relative credenziali.',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF78350F),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
                       // KPI Strip
                       Row(
                         children: [

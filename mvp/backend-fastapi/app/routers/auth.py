@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 def login(payload: LoginRequest, _: None = Depends(enforce_login_rate_limit)):
     with get_db() as conn:
         row = conn.execute(
-            "SELECT id, name, email, password_hash, created_at FROM curators WHERE email = ?",
+            "SELECT id, name, email, museum_id, password_hash, created_at FROM curators WHERE email = ?",
             (payload.email.lower(),),
         ).fetchone()
         if row is None or not verify_password(payload.password, row["password_hash"]):
@@ -28,6 +28,7 @@ def login(payload: LoginRequest, _: None = Depends(enforce_login_rate_limit)):
             id=row["id"],
             name=row["name"],
             email=row["email"],
+            museum_id=row["museum_id"],
             created_at=row["created_at"],
         ),
     )
@@ -37,7 +38,7 @@ def login(payload: LoginRequest, _: None = Depends(enforce_login_rate_limit)):
 def me(curator: AuthenticatedCurator = Depends(get_current_curator)):
     with get_db() as conn:
         row = conn.execute(
-            "SELECT id, name, email, created_at FROM curators WHERE id = ?",
+            "SELECT id, name, email, museum_id, created_at FROM curators WHERE id = ?",
             (curator.id,),
         ).fetchone()
     return CuratorOut(**dict(row))

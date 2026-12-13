@@ -100,6 +100,7 @@ class AuthenticatedCurator:
     id: int
     name: str
     email: str
+    museum_id: str
     token_hash: str
 
 
@@ -117,7 +118,7 @@ def get_current_curator(
     with get_db() as conn:
         row = conn.execute(
             """
-            SELECT c.id, c.name, c.email, s.expires_at
+            SELECT c.id, c.name, c.email, c.museum_id, s.expires_at
             FROM sessions s
             JOIN curators c ON c.id = s.curator_id
             WHERE s.token_hash = ?
@@ -136,5 +137,6 @@ def get_current_curator(
         id=row["id"],
         name=row["name"],
         email=row["email"],
+        museum_id=row["museum_id"],
         token_hash=token_hash,
     )

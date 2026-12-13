@@ -5,12 +5,14 @@ from unittest.mock import patch
 
 import httpx
 
-from app import database
+from app import database, deps
 from app.main import app
 
 
 class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        deps._login_rate_buckets.clear()
+        deps._rate_buckets.clear()
         data_dir = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(
             patch.multiple(
@@ -19,6 +21,8 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
                 DB_PATH=data_dir / "musai.db",
                 CURATOR_DEMO_EMAIL="curator@example.org",
                 CURATOR_DEMO_PASSWORD="demo-password",
+                UFFIZI_CURATOR_EMAIL="uffizi@example.org",
+                UFFIZI_CURATOR_PASSWORD="uffizi-password",
             )
         )
         await self.enterAsyncContext(app.router.lifespan_context(app))
@@ -33,7 +37,18 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
             json={"email": "curator@example.org", "password": "demo-password"},
         )
         self.assertEqual(login.status_code, 200)
+        self.assertEqual(login.json()["curator"]["museum_id"], "mann")
         self.curator = {"Authorization": f"Bearer {login.json()['token']}"}
+
+        uffizi_login = await self.client.post(
+            "/api/auth/login",
+            json={"email": "uffizi@example.org", "password": "uffizi-password"},
+        )
+        self.assertEqual(uffizi_login.status_code, 200)
+        self.assertEqual(uffizi_login.json()["curator"]["museum_id"], "uffizi")
+        self.uffizi_curator = {
+            "Authorization": f"Bearer {uffizi_login.json()['token']}"
+        }
 
     async def catalog(self, museum_id):
         response = await self.client.get("/api/artworks", params={"museum_id": museum_id})
@@ -46,7 +61,7 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         seed = next(iter(uffizi.values()))
         response = await self.client.post(
             "/api/curator/artworks",
-            headers=self.curator,
+            headers=self.uffizi_curator,
             json={**seed, "code": "UFF-TEST-01"},
         )
         self.assertEqual(response.status_code, 201)
@@ -60,7 +75,9 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         anonymous = await self.client.patch(path, json=loan)
         self.assertEqual(anonymous.status_code, 401)
 
-        update = await self.client.patch(path, json=loan, headers=self.curator)
+        update = await self.client.patch(
+            path, json=loan, headers=self.uffizi_curator
+        )
         self.assertEqual(update.status_code, 200)
         published = (await self.catalog("uffizi"))[artwork_id]
         self.assertEqual(published["status"], "on_loan")
@@ -75,7 +92,7 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         restored = await self.client.patch(
             path,
             json={**loan, "status": "exhibited"},
-            headers=self.curator,
+            headers=self.uffizi_curator,
         )
         self.assertEqual(restored.status_code, 200)
         self.assertEqual(restored.json()["status_note"], "")
@@ -279,3 +296,51 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
             sys_prompt = mock_gen.call_args.kwargs["system_prompt"]
             self.assertIn(floor1["title"], sys_prompt)
             self.assertIn("scalone", sys_prompt)
+
+    async def test_curator_isolation_blocks_cross_museum_access(self):
+        mann_art = next(iter((await self.catalog("mann")).values()))
+        uffizi_art = next(iter((await self.catalog("uffizi")).values()))
+
+        # Il curatore MANN non può modificare, creare o leggere dubbi degli Uffizi
+        r1 = await self.client.patch(
+            f"/api/curator/artworks/{uffizi_art['id']}/availability",
+            json={"status": "restoration", "status_note": "test"},
+            headers=self.curator,
+        )
+        self.assertEqual(r1.status_code, 403)
+
+        r2 = await self.client.post(
+            "/api/curator/artworks",
+            json={**uffizi_art, "code": "UFF-FORBIDDEN-01"},
+            headers=self.curator,
+        )
+        self.assertEqual(r2.status_code, 403)
+
+        r3 = await self.client.get(
+            "/api/curator/doubts",
+            params={"museum_id": "uffizi"},
+            headers=self.curator,
+        )
+        self.assertEqual(r3.status_code, 403)
+
+        r4 = await self.client.post(
+            "/api/tours",
+            json={
+                "museum_id": "uffizi",
+                "title": "Tour vietato",
+                "category": "Tema",
+                "description": "Test",
+                "estimated_minutes": 20,
+                "artwork_ids": [uffizi_art["id"]],
+            },
+            headers=self.curator,
+        )
+        self.assertEqual(r4.status_code, 403)
+
+        # Viceversa, il curatore Uffizi non può toccare il MANN
+        r5 = await self.client.patch(
+            f"/api/curator/artworks/{mann_art['id']}/availability",
+            json={"status": "on_loan", "status_note": "test"},
+            headers=self.uffizi_curator,
+        )
+        self.assertEqual(r5.status_code, 403)
