@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -60,6 +62,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   final List<GuideAnswer> _history = [];
   final Map<String, String> _narrations = {};
   final Set<String> _loadingNarrations = {};
+  Timer? _narrationDebounce;
   final TextEditingController _inputCtrl = TextEditingController();
   final VoiceGuideService _voice = VoiceGuideService();
   final VoiceInputService _voiceInput = VoiceInputService();
@@ -121,6 +124,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
 
   @override
   void dispose() {
+    _narrationDebounce?.cancel();
     _voice.dispose();
     _voiceInput.dispose();
     _pageCtrl.dispose();
@@ -493,8 +497,15 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                 setState(() {
                   _index = i;
                   _speaking = false;
+                  _speakingAnswerId = null;
                 });
-                _ensureNarration(i);
+                _narrationDebounce?.cancel();
+                _narrationDebounce = Timer(
+                  const Duration(milliseconds: 450),
+                  () {
+                    if (mounted && _index == i) _ensureNarration(i);
+                  },
+                );
               },
               itemBuilder: (context, idx) {
                 final stop = widget.stops[idx];
@@ -596,6 +607,33 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                               ),
                             ),
                           ],
+                        ),
+                      )
+                    else if (!isNarrating && narration == null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => _ensureNarration(idx),
+                            style: TextButton.styleFrom(
+                              foregroundColor: accent,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(Icons.refresh_rounded, size: 15),
+                            label: const Text(
+                              'Genera racconto guidato AI',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     SimpleMarkdownText(

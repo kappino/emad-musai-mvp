@@ -39,8 +39,11 @@ class ArtworkPhoto extends StatelessWidget {
 
   Widget _networkOrFallback() {
     if (artwork.imageUrl.isEmpty) return _fallback();
+    final safeUrl = artwork.imageUrl.startsWith('http://')
+        ? artwork.imageUrl.replaceFirst('http://', 'https://')
+        : artwork.imageUrl;
     return Image.network(
-      artwork.imageUrl,
+      safeUrl,
       width: width,
       height: height,
       fit: fit,

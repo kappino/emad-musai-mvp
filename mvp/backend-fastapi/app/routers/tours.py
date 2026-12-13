@@ -141,7 +141,7 @@ async def build_custom_tour_plan(
         hay = f"{r['title']} {r['artist']} {r['period']} {r['room']} {r['summary']}".lower()
         hits = sum(1 for t in tokens if t in hay)
         is_core = 1 if "(Open Data)" not in r["room"] else 0
-        scored.append((hits * 10 + is_core * 3, -idx, r))
+        scored.append((hits * 10 + is_core * 8, -idx, r))
     scored.sort(reverse=True)
     candidates = [r for _, _, r in scored[:25]]
     by_id = {r["id"]: r for r in rows}
