@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 
@@ -130,5 +131,61 @@ class VoiceGuideService {
   void dispose() {
     stop();
     _player.dispose();
+  }
+}
+
+/// Pulsante discreto "Ascolta / Ferma" per riprodurre on-demand una risposta del chatbot via TTS neurale.
+class SpeakReplyButton extends StatelessWidget {
+  final bool speaking;
+  final Color accent;
+  final VoidCallback onTap;
+
+  const SpeakReplyButton({
+    super.key,
+    required this.speaking,
+    required this.accent,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: speaking
+              ? accent.withValues(alpha: 0.12)
+              : const Color(0xFFF3F2EE),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: speaking ? accent : const Color(0xFFE4E4E0),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              speaking ? '■' : '▶',
+              style: TextStyle(
+                fontSize: 9.5,
+                color: speaking ? accent : const Color(0xFF4A4A46),
+                height: 1.0,
+              ),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              speaking ? 'Ferma audio' : 'Ascolta',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: speaking ? accent : const Color(0xFF3A3A36),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

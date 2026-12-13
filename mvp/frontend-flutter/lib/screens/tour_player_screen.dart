@@ -64,6 +64,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   final VoiceInputService _voiceInput = VoiceInputService();
   bool _asking = false;
   bool _speaking = false;
+  int? _speakingAnswerId;
   bool _listening = false;
 
   @override
@@ -161,22 +162,50 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   Future<void> _toggleVoice(Artwork art) async {
     if (_speaking) {
       await _voice.stop();
-      if (mounted) setState(() => _speaking = false);
+      if (mounted) {
+        setState(() {
+          _speaking = false;
+          _speakingAnswerId = null;
+        });
+      }
       return;
     }
-    setState(() => _speaking = true);
+    setState(() {
+      _speaking = true;
+      _speakingAnswerId = null;
+    });
     final key = _narrationKey(_index);
     final narrated = _narrations[key] ?? await _ensureNarration(_index);
     if (!mounted || !_speaking) return;
     final rawText = (narrated != null && narrated.isNotEmpty)
         ? narrated
         : '${art.title}, di ${art.artist}. ${art.description}';
-    final cleanForSpeech = rawText.replaceAll(RegExp(r'[*_`#]'), '');
     await _voice.speak(
-      cleanForSpeech,
+      rawText,
       language: _language,
       onDone: () {
         if (mounted) setState(() => _speaking = false);
+      },
+    );
+  }
+
+  Future<void> _toggleAnswerVoice(GuideAnswer ans) async {
+    if (_speakingAnswerId == ans.hashCode) {
+      await _voice.stop();
+      if (mounted) setState(() => _speakingAnswerId = null);
+      return;
+    }
+    setState(() {
+      _speaking = false;
+      _speakingAnswerId = ans.hashCode;
+    });
+    await _voice.speak(
+      ans.answer,
+      language: ans.language.isNotEmpty ? ans.language : _language,
+      onDone: () {
+        if (mounted && _speakingAnswerId == ans.hashCode) {
+          setState(() => _speakingAnswerId = null);
+        }
       },
     );
   }
@@ -640,6 +669,12 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                                   height: 1.55,
                                   color: MuseumTheme.ink,
                                 ),
+                              ),
+                              const SizedBox(height: 6),
+                              SpeakReplyButton(
+                                speaking: _speakingAnswerId == ans.hashCode,
+                                accent: accent,
+                                onTap: () => _toggleAnswerVoice(ans),
                               ),
                             ],
                           ),

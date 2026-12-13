@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/artwork.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
+import '../services/voice_guide_service.dart';
 import '../services/voice_input_service.dart';
 import '../widgets/artwork_photo.dart';
 import '../widgets/simple_markdown_text.dart';
@@ -21,18 +22,39 @@ class ArtworkDetailScreen extends StatefulWidget {
 
 class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
   final TextEditingController _questionCtrl = TextEditingController();
+  final VoiceGuideService _voice = VoiceGuideService();
   final VoiceInputService _voiceInput = VoiceInputService();
   final List<GuideAnswer> _messages = [];
   String _language = 'it';
   String _tone = 'standard';
   bool _asking = false;
   bool _listening = false;
+  int? _speakingMsgId;
 
   @override
   void dispose() {
+    _voice.dispose();
     _voiceInput.dispose();
     _questionCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleSpeakAnswer(GuideAnswer ans) async {
+    if (_speakingMsgId == ans.hashCode) {
+      await _voice.stop();
+      if (mounted) setState(() => _speakingMsgId = null);
+      return;
+    }
+    setState(() => _speakingMsgId = ans.hashCode);
+    await _voice.speak(
+      ans.answer,
+      language: ans.language.isNotEmpty ? ans.language : _language,
+      onDone: () {
+        if (mounted && _speakingMsgId == ans.hashCode) {
+          setState(() => _speakingMsgId = null);
+        }
+      },
+    );
   }
 
   Future<void> _toggleDictation() async {
@@ -363,7 +385,12 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
 
           if (_messages.isNotEmpty) ...[
             const SizedBox(height: 14),
-            for (final m in _messages) _MessageCard(answer: m),
+            for (final m in _messages)
+              _MessageCard(
+                answer: m,
+                speaking: _speakingMsgId == m.hashCode,
+                onToggleSpeak: () => _toggleSpeakAnswer(m),
+              ),
           ],
 
           if (_asking)
@@ -452,8 +479,14 @@ class _ArtworkDetailScreenState extends State<ArtworkDetailScreen> {
 
 class _MessageCard extends StatelessWidget {
   final GuideAnswer answer;
+  final bool speaking;
+  final VoidCallback onToggleSpeak;
 
-  const _MessageCard({required this.answer});
+  const _MessageCard({
+    required this.answer,
+    required this.speaking,
+    required this.onToggleSpeak,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -495,13 +528,26 @@ class _MessageCard extends StatelessWidget {
                     color: Color(0xFF141414),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  '${answer.llmProvider} · ${answer.llmModel} · ${answer.latencyMs} ms',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: Color(0xFF8C8C87),
-                  ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    SpeakReplyButton(
+                      speaking: speaking,
+                      accent: const Color(0xFF9B2B23),
+                      onTap: onToggleSpeak,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${answer.llmProvider} · ${answer.llmModel} · ${answer.latencyMs} ms',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: Color(0xFF8C8C87),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

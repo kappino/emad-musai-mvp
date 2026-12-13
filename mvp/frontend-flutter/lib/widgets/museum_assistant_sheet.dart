@@ -5,6 +5,7 @@ import '../models/artwork.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../screens/artwork_detail_screen.dart';
+import '../services/voice_guide_service.dart';
 import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import 'simple_markdown_text.dart';
@@ -20,17 +21,38 @@ class MuseumAssistantSheet extends StatefulWidget {
 class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
   final TextEditingController _ctrl = TextEditingController();
   final ScrollController _scroll = ScrollController();
+  final VoiceGuideService _voice = VoiceGuideService();
   final VoiceInputService _voiceInput = VoiceInputService();
   final List<AssistantReply> _history = [];
   bool _loading = false;
   bool _listening = false;
+  int? _speakingIndex;
 
   @override
   void dispose() {
+    _voice.dispose();
     _voiceInput.dispose();
     _ctrl.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleSpeakReply(int idx, String text) async {
+    if (_speakingIndex == idx) {
+      await _voice.stop();
+      if (mounted) setState(() => _speakingIndex = null);
+      return;
+    }
+    setState(() => _speakingIndex = idx);
+    await _voice.speak(
+      text,
+      language: 'it',
+      onDone: () {
+        if (mounted && _speakingIndex == idx) {
+          setState(() => _speakingIndex = null);
+        }
+      },
+    );
   }
 
   Future<void> _toggleDictation() async {
@@ -245,7 +267,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                   ],
 
                   // Exchanges
-                  for (final item in _history) ...[
+                  for (var idx = 0; idx < _history.length; idx++) ...[
                     const SizedBox(height: 12),
                     Align(
                       alignment: Alignment.centerRight,
@@ -259,7 +281,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          item.userMessage,
+                          _history[idx].userMessage,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 13.5,
@@ -279,18 +301,25 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SimpleMarkdownText(
-                            item.reply,
+                            _history[idx].reply,
                             style: const TextStyle(
                               fontSize: 13.8,
                               height: 1.48,
                               color: MuseumTheme.ink,
                             ),
                           ),
-                          if (item.suggestedArtworks.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          SpeakReplyButton(
+                            speaking: _speakingIndex == idx,
+                            accent: accent,
+                            onTap: () =>
+                                _toggleSpeakReply(idx, _history[idx].reply),
+                          ),
+                          if (_history[idx].suggestedArtworks.isNotEmpty) ...[
                             const SizedBox(height: 10),
                             const Divider(height: 1),
                             const SizedBox(height: 8),
-                            for (final ref in item.suggestedArtworks)
+                            for (final ref in _history[idx].suggestedArtworks)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 6),
                                 child: Row(
