@@ -26,14 +26,44 @@ class _CuratorTourEditorScreenState extends State<CuratorTourEditorScreen> {
   int? _floorFilter;
   String _query = '';
   final Set<int> _selectedIds = <int>{};
+  final _aiPromptCtrl = TextEditingController();
+  bool _generatingAi = false;
   bool _saving = false;
 
   @override
   void dispose() {
+    _aiPromptCtrl.dispose();
     _titleCtrl.dispose();
     _descCtrl.dispose();
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _generateWithAi() async {
+    final p = _aiPromptCtrl.text.trim();
+    if (p.length < 3 || _generatingAi) return;
+    setState(() => _generatingAi = true);
+    try {
+      final res = await context.read<MuseumRepository>().aiDraftTour(p);
+      if (!mounted) return;
+      final ids = ((res['artwork_ids'] as List?) ?? const [])
+          .map((e) => (e as num).toInt())
+          .toList();
+      setState(() {
+        _titleCtrl.text = (res['title'] ?? '').toString();
+        _descCtrl.text = (res['description'] ?? '').toString();
+        _selectedIds
+          ..clear()
+          ..addAll(ids);
+        _generatingAi = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _generatingAi = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Errore AI: $e')));
+    }
   }
 
   Future<void> _save() async {
@@ -102,6 +132,32 @@ class _CuratorTourEditorScreenState extends State<CuratorTourEditorScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _aiPromptCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Tema per bozza AI (es. Miti in 45 min)',
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonalIcon(
+                      onPressed: _generatingAi ? null : _generateWithAi,
+                      icon: _generatingAi
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.auto_awesome, size: 16),
+                      label: const Text('Genera AI'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
                 TextField(
                   controller: _titleCtrl,
                   decoration: const InputDecoration(

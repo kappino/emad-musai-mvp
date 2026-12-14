@@ -15,6 +15,8 @@ from ..llm import generate_text
 from ..schemas import (
     CustomTourPlanRequest,
     CustomTourPlanResponse,
+    TourAiDraftRequest,
+    TourAiDraftResponse,
     TourCreateIn,
     TourOut,
     UNMAPPED_COORDS,
@@ -105,6 +107,82 @@ def delete_tour(
                 detail="Accesso negato: questo percorso appartiene a un altro museo.",
             )
         conn.execute("DELETE FROM curated_tours WHERE id = ?", (tour_id,))
+
+
+@router.post("/ai-draft", response_model=TourAiDraftResponse)
+async def ai_draft_tour(
+    payload: TourAiDraftRequest,
+    curator: AuthenticatedCurator = Depends(get_current_curator),
+):
+    """Genera una bozza di percorso tematico (titolo, descrizione, tappe) per il curatore."""
+    with get_db() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, title, artist, period, floor_label, room, summary
+            FROM artworks
+            WHERE museum_id = ? AND status = 'exhibited'
+            ORDER BY floor ASC, room_order ASC, id ASC
+            LIMIT 60
+            """,
+            (curator.museum_id,),
+        ).fetchall()
+    if not rows:
+        raise HTTPException(status_code=400, detail="Nessuna opera esposta disponibile.")
+
+    valid_ids = {int(r["id"]) for r in rows}
+    catalog_lines = "\n".join(
+        f"- id={r['id']} | {r['title']} ({r['artist']}, {r['period']}) | {r['floor_label']}, {r['room'].replace(' (Open Data)', '')} | {r['summary'][:90]}"
+        for r in rows
+    )
+    system_prompt = (
+        "Sei un curatore museale senior. Crea un percorso tematico ordinato per piano/sala usando SOLO gli ID nel catalogo.\n"
+        'Rispondi SOLO con JSON valido: {"title":"...","description":"...","artwork_ids":[1,2,...]}\n'
+        "Scegli tra 4 e 10 opere coerenti col tema richiesto.\n\n"
+        f"CATALOGO:\n{catalog_lines}"
+    )
+    try:
+        res = await generate_text(
+            task_type="tour_ai_draft",
+            system_prompt=system_prompt,
+            user_prompt=payload.prompt,
+            temperature=0.35,
+        )
+    except Exception:
+        logger.exception("Errore LLM su /api/tours/ai-draft")
+        raise HTTPException(
+            status_code=502,
+            detail="Servizio generazione percorsi AI temporaneamente non disponibile.",
+        )
+
+    raw = res.text.strip()
+    m = re.search(r"\{.*\}", raw, flags=re.DOTALL)
+    parsed = {}
+    if m:
+        try:
+            parsed = json.loads(m.group(0))
+        except Exception:
+            parsed = {}
+
+    chosen_ids: list[int] = []
+    for raw_id in parsed.get("artwork_ids") or []:
+        try:
+            aid = int(raw_id)
+        except (TypeError, ValueError):
+            continue
+        if aid in valid_ids and aid not in chosen_ids:
+            chosen_ids.append(aid)
+
+    if not chosen_ids:
+        chosen_ids = [int(r["id"]) for r in rows[:6]]
+
+    return TourAiDraftResponse(
+        title=(str(parsed.get("title") or "").strip() or payload.prompt[:60]),
+        description=(str(parsed.get("description") or "").strip() or "Percorso tematico generato con assistente AI."),
+        artwork_ids=chosen_ids,
+        llm_provider=res.provider,
+        llm_model=res.model,
+        latency_ms=res.latency_ms,
+    )
 
 
 @router.post("/custom-plan", response_model=CustomTourPlanResponse)

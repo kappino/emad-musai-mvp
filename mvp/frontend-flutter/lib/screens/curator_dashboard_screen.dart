@@ -7,6 +7,7 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
+import '../widgets/curator_opendata_sheet.dart';
 import '../widgets/curator_report_sheet.dart';
 import '../widgets/simple_markdown_text.dart';
 import '../widgets/status_badge.dart';
@@ -335,13 +336,38 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
         ],
       ),
       floatingActionButton: _tab == 0
-          ? FloatingActionButton.extended(
-              onPressed: () => _openEditor(),
-              backgroundColor: const Color(0xFF141414),
-              foregroundColor: Colors.white,
-              elevation: 2,
-              icon: const Icon(Icons.add),
-              label: const Text('Nuova opera'),
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FloatingActionButton.extended(
+                  heroTag: 'opendata',
+                  onPressed: () async {
+                    final museumId =
+                        context.read<CuratorAuthProvider>().museumId ??
+                        context.read<VisitPlanProvider>().activeMuseumId;
+                    final ok = await showCuratorOpenDataSheet(
+                      context,
+                      museumId: museumId,
+                    );
+                    if (ok && mounted) _load();
+                  },
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF141414),
+                  elevation: 2,
+                  icon: const Icon(Icons.cloud_download_outlined, size: 19),
+                  label: const Text('Open Data'),
+                ),
+                const SizedBox(width: 10),
+                FloatingActionButton.extended(
+                  heroTag: 'newart',
+                  onPressed: () => _openEditor(),
+                  backgroundColor: const Color(0xFF141414),
+                  foregroundColor: Colors.white,
+                  elevation: 2,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nuova opera'),
+                ),
+              ],
             )
           : _tab == 1
           ? FloatingActionButton.extended(

@@ -95,4 +95,14 @@ abstract class MuseumRepository {
     required String message,
     String language = 'it',
   });
+
+  // --- Connettore Open Data & AI Tour Draft (Curatore) ---
+  Future<Map<String, dynamic>> previewOpenData({
+    String qid = '',
+    int limit = 30,
+  });
+
+  Future<Map<String, dynamic>> importOpenData(List<Map<String, dynamic>> items);
+
+  Future<Map<String, dynamic>> aiDraftTour(String prompt);
 }

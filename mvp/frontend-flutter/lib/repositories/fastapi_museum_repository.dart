@@ -447,4 +447,39 @@ class FastApiMuseumRepository implements MuseumRepository {
       latencyMs: (data['latency_ms'] as num?)?.toInt() ?? 0,
     );
   }
+
+  @override
+  Future<Map<String, dynamic>> previewOpenData({
+    String qid = '',
+    int limit = 30,
+  }) async {
+    return await _request(
+          'POST',
+          '/api/curator/opendata/preview',
+          body: {'qid': qid, 'limit': limit},
+        )
+        as Map<String, dynamic>;
+  }
+
+  @override
+  Future<Map<String, dynamic>> importOpenData(
+    List<Map<String, dynamic>> items,
+  ) async {
+    return await _request(
+          'POST',
+          '/api/curator/opendata/import',
+          body: {'items': items},
+        )
+        as Map<String, dynamic>;
+  }
+
+  @override
+  Future<Map<String, dynamic>> aiDraftTour(String prompt) async {
+    return await _request(
+          'POST',
+          '/api/tours/ai-draft',
+          body: {'prompt': prompt},
+        )
+        as Map<String, dynamic>;
+  }
 }

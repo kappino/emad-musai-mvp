@@ -311,3 +311,61 @@ class AssistantChatOut(BaseModel):
     llm_provider: str
     llm_model: str
     latency_ms: int
+
+
+class OpenDataPreviewRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    qid: str = Field("", max_length=32)
+    limit: int = Field(30, ge=5, le=60)
+
+
+class OpenDataCandidateOut(BaseModel):
+    qid: str
+    title: str
+    artist: str
+    period: str
+    description: str
+    image_url: str
+    already_imported: bool = False
+
+
+class OpenDataPreviewResponse(BaseModel):
+    qid: str
+    source: str
+    candidates: list[OpenDataCandidateOut]
+
+
+class OpenDataImportItem(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    qid: str = Field(..., min_length=2, max_length=32)
+    title: str = Field(..., min_length=2, max_length=160)
+    artist: str = Field("", max_length=160)
+    period: str = Field("", max_length=120)
+    description: str = Field("", max_length=2000)
+    image_url: str = Field("", max_length=500)
+
+
+class OpenDataImportRequest(BaseModel):
+    items: list[OpenDataImportItem] = Field(..., min_length=1, max_length=60)
+
+
+class OpenDataImportResponse(BaseModel):
+    imported_count: int
+    skipped_count: int
+
+
+class TourAiDraftRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    prompt: str = Field(..., min_length=3, max_length=400)
+
+
+class TourAiDraftResponse(BaseModel):
+    title: str
+    description: str
+    artwork_ids: list[int]
+    llm_provider: str
+    llm_model: str
+    latency_ms: int
