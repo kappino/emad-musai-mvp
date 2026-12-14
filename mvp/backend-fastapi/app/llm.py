@@ -74,7 +74,7 @@ async def _call_openai_compatible(
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    payload = {
+    payload: dict = {
         "model": model,
         "temperature": temperature,
         "messages": [
@@ -82,6 +82,8 @@ async def _call_openai_compatible(
             {"role": "user", "content": user_prompt},
         ],
     }
+    if "gpt-oss" in model.lower():
+        payload["reasoning_effort"] = "low"
     async with httpx.AsyncClient(timeout=LLM_TIMEOUT_SECONDS) as client:
         resp = await client.post(f"{base_url}/chat/completions", headers=headers, json=payload)
         resp.raise_for_status()

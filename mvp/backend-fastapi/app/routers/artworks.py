@@ -513,9 +513,21 @@ async def narrate_tour_stop(
             detail="Servizio narrazione AI temporaneamente non disponibile.",
         )
 
+    narration = res.text.strip()
+    if not narration:
+        base = (art["description"] or art["summary"] or art["title"]).strip()
+        if next_art is not None:
+            narration = (
+                f"{base}\n\n"
+                f"La prossima tappa del percorso è {next_title}, "
+                f"in {next_art['floor_label']}, {next_room}."
+            )
+        else:
+            narration = base
+
     return NarrateStopResponse(
         artwork_id=artwork_id,
-        narration=res.text,
+        narration=narration,
         next_artwork_id=next_art["id"] if next_art is not None else None,
         next_artwork_title=next_title,
         next_room=next_room,
