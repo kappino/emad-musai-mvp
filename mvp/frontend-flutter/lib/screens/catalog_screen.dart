@@ -102,7 +102,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     if (mounted) _load();
   }
 
-  void _startCircularTour(int? minutesBudget) {
+  Future<void> _startCircularTour(int? minutesBudget) async {
     final plan = context.read<VisitPlanProvider>();
     final result = TourPlanner.buildCircularTour(
       allArtworks: _allArtworks,
@@ -110,7 +110,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
       mustIncludeIds: plan.focusIds,
     );
     if (result.stops.isEmpty) return;
-    plan.setFocusIds(result.stops.take(20).map((a) => a.id));
     if (result.unavailableWarnings.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -120,11 +119,25 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ),
       );
     }
+    final accent =
+        plan.isUffizi ? MuseumTheme.uffiziAccent : MuseumTheme.mannAccent;
+    final config = await showTourSummarySheet(
+      context,
+      title: result.title,
+      stops: result.stops,
+      accent: accent,
+    );
+    if (config == null || !mounted) return;
+
+    plan.setFocusIds(config.stops.take(20).map((a) => a.id));
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            TourPlayerScreen(tourTitle: result.title, stops: result.stops),
+        builder: (_) => TourPlayerScreen(
+          tourTitle: result.title,
+          stops: config.stops,
+          initialTone: config.tone,
+        ),
       ),
     );
   }
