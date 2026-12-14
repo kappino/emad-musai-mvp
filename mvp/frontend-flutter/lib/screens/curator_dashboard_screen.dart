@@ -488,9 +488,15 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     final q = _catalogQuery.trim().toLowerCase();
     final enrichCount = _artworks.where(_needsEnrichment).length;
     final unavailCount = _artworks.where((a) => !a.isExhibited).length;
+    final unmappedCount = _artworks
+        .where((a) => a.mapX == 0.5 && a.mapY == 0.5)
+        .length;
     final filtered = _artworks.where((a) {
       if (_catalogFilter == 'enrich' && !_needsEnrichment(a)) return false;
       if (_catalogFilter == 'unavailable' && a.isExhibited) return false;
+      if (_catalogFilter == 'unmapped' && !(a.mapX == 0.5 && a.mapY == 0.5)) {
+        return false;
+      }
       if (q.isEmpty) return true;
       return a.title.toLowerCase().contains(q) ||
           a.room.toLowerCase().contains(q) ||
@@ -539,6 +545,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                         ('all', 'Tutte (${_artworks.length})'),
                         ('enrich', 'Da arricchire ($enrichCount)'),
                         ('unavailable', 'Non in sala ($unavailCount)'),
+                        ('unmapped', 'Da posizionare ($unmappedCount)'),
                       ]) ...[
                         ChoiceChip(
                           label: Text(

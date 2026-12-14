@@ -37,6 +37,8 @@ class _CuratorArtworkEditorScreenState
   late final TextEditingController _description;
 
   int _floor = 0;
+  double? _pickedMapX;
+  double? _pickedMapY;
   String _status = 'exhibited';
   bool _generating = false;
   bool _saving = false;
@@ -61,6 +63,8 @@ class _CuratorArtworkEditorScreenState
     _summary = TextEditingController(text: e?.summary ?? '');
     _description = TextEditingController(text: e?.description ?? '');
     _floor = e?.floor ?? (widget.museumId == 'uffizi' ? 2 : 0);
+    _pickedMapX = e?.mapX;
+    _pickedMapY = e?.mapY;
     _status = e?.status ?? 'exhibited';
   }
 
@@ -146,8 +150,8 @@ class _CuratorArtworkEditorScreenState
             : _floorLabel(_floor),
         room: room,
         roomOrder: keepPosition ? e.roomOrder : 999,
-        mapX: keepPosition ? e.mapX : 0.5,
-        mapY: keepPosition ? e.mapY : 0.5,
+        mapX: _pickedMapX ?? (keepPosition ? e.mapX : 0.5),
+        mapY: _pickedMapY ?? (keepPosition ? e.mapY : 0.5),
         status: _status,
         statusNote: _status == 'exhibited' ? '' : _statusNote.text.trim(),
         summary: _summary.text.trim(),
@@ -167,6 +171,90 @@ class _CuratorArtworkEditorScreenState
       setState(() => _saving = false);
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Errore salvataggio: $e')));
+    }
+  }
+
+  String _mapAssetForFloor() {
+    if (widget.museumId == 'uffizi') {
+      return _floor == 1
+          ? 'assets/images/maps/uffizi_level_1.png'
+          : 'assets/images/maps/uffizi_level_2.png';
+    }
+    return switch (_floor) {
+      1 => 'assets/images/maps/mann_level_1.png',
+      2 => 'assets/images/maps/mann_level_2.png',
+      _ => 'assets/images/maps/mann_level_0.png',
+    };
+  }
+
+  Future<void> _openMapPinPicker() async {
+    var tempX = _pickedMapX ?? 0.5;
+    var tempY = _pickedMapY ?? 0.5;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
+          title: Text(
+            'Tocca la planimetria (${_floorLabel(_floor)})',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          content: SizedBox(
+            width: 440,
+            child: LayoutBuilder(
+              builder: (_, box) => GestureDetector(
+                onTapDown: (details) {
+                  final w = box.maxWidth;
+                  final h = w * 0.72;
+                  setDlg(() {
+                    tempX = (details.localPosition.dx / w).clamp(0.02, 0.98);
+                    tempY = (details.localPosition.dy / h).clamp(0.02, 0.98);
+                  });
+                },
+                child: AspectRatio(
+                  aspectRatio: 1 / 0.72,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.asset(
+                          _mapAssetForFloor(),
+                          fit: BoxFit.fill,
+                        ),
+                      ),
+                      Positioned(
+                        left: tempX * box.maxWidth - 12,
+                        top: tempY * (box.maxWidth * 0.72) - 24,
+                        child: const Icon(
+                          Icons.location_on,
+                          color: Color(0xFF9B2B23),
+                          size: 28,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Annulla'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Usa questo punto'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed == true && mounted) {
+      setState(() {
+        _pickedMapX = tempX;
+        _pickedMapY = tempY;
+      });
     }
   }
 
@@ -208,6 +296,17 @@ class _CuratorArtworkEditorScreenState
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _openMapPinPicker,
+            icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+            label: Text(
+              (_pickedMapX != null &&
+                      (_pickedMapX != 0.5 || _pickedMapY != 0.5))
+                  ? 'Pin impostato (${(_pickedMapX! * 100).round()}%, ${(_pickedMapY! * 100).round()}%) · Modifica'
+                  : 'Posiziona su mappa (Tap-to-Pin)',
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
