@@ -107488,7 +107488,7 @@ $S:688}
 A.uQ.prototype={
 ac(){return new A.a35()}}
 A.a35.prototype={
-G(a0){var s,r,q,p,o,n,m,l,k,j,i,h,g,f=this,e=null,d=f.a.d.length,c=B.h.cT(d*4,10,180),b=f.d==="children"&&d>8,a=f.a.d
+G(a0){var s,r,q,p,o,n,m,l,k,j,i,h,g,f=this,e=null,d=f.a.d.length,c=B.h.cT(d*4,10,180),b=f.d==="kids"&&d>8,a=f.a.d
 a=new A.a6(a,new A.aKH(),A.U(a).i("a6<1,o>")).fT(0)
 s=A.V(a,A.m(a).c)
 a=f.a.d
@@ -107510,7 +107510,7 @@ j=A.b([B.a6u,B.c7],k)
 for(i=0;h=q.length,i<h;i=g){g=i+1
 h=q[i]
 j.push(new A.aw(B.qL,A.S(""+g+". "+h.d+" ("+h.w+")",1,B.a8,e,B.E7,e,e),e))}if(d>h)j.push(A.S("+ altre "+(d-h)+" opere nel percorso",e,e,e,B.a2f,e,e))
-r=A.b([r,B.bk,p,B.c7,n,B.an,A.b4(e,A.b9(j,B.L,B.l,B.o),B.n,e,e,new A.aV(B.qo,e,l,m,e,e,B.E),e,e,e,B.cA,e,e,e),B.bk,B.a6H,B.aZ,A.lv(B.bF,A.b([f.LF("standard","Standard"),f.LF("children","Bambini / Famiglie"),f.LF("expert","Esperto")],k),B.cL,8,8)],k)
+r=A.b([r,B.bk,p,B.c7,n,B.an,A.b4(e,A.b9(j,B.L,B.l,B.o),B.n,e,e,new A.aV(B.qo,e,l,m,e,e,B.E),e,e,e,B.cA,e,e,e),B.bk,B.a6H,B.aZ,A.lv(B.bF,A.b([f.LF("standard","Standard"),f.LF("kids","Bambini / Famiglie"),f.LF("expert","Esperto")],k),B.cL,8,8)],k)
 if(b){p=A.aW(10)
 n=A.d0(B.It,1)
 B.c.M(r,A.b([B.an,A.b4(e,A.b9(A.b([A.S("Percorso impegnativo per bambini ("+d+" tappe, ~"+c+" min): adattiamo comunque il tono AI, ma puoi ridurlo alle 6 opere principali.",e,e,e,B.a1G,e,e),B.cr,A.Bk(f.a.e,B.aa,B.eM,!0,new A.aKI(f),e,e,e,B.a6s,f.e)],k),B.L,B.l,B.o),B.n,e,e,new A.aV(B.Iu,e,n,p,e,e,B.E),e,e,e,B.fQ,e,e,e)],k))}r.push(B.aO)

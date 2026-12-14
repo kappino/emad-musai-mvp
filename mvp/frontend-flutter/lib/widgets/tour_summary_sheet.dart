@@ -58,7 +58,7 @@ class _TourSummarySheetState extends State<_TourSummarySheet> {
   Widget build(BuildContext context) {
     final totalStops = widget.stops.length;
     final estMinutes = (totalStops * 4).clamp(10, 180);
-    final isLongForKids = _tone == 'children' && totalStops > 8;
+    final isLongForKids = _tone == 'kids' && totalStops > 8;
     final floors = widget.stops.map((s) => s.floorLabel).toSet().toList();
     final preview = widget.stops.take(4).toList();
 
@@ -155,7 +155,7 @@ class _TourSummarySheetState extends State<_TourSummarySheet> {
                 runSpacing: 8,
                 children: [
                   _toneChip('standard', 'Standard'),
-                  _toneChip('children', 'Bambini / Famiglie'),
+                  _toneChip('kids', 'Bambini / Famiglie'),
                   _toneChip('expert', 'Esperto'),
                 ],
               ),
