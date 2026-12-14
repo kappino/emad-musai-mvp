@@ -63,7 +63,7 @@ class ArtworkUpsertRequest(BaseModel):
     title: str = Field(..., min_length=2, max_length=160)
     artist: str = Field(..., min_length=2, max_length=160)
     period: str = Field(..., min_length=2, max_length=120)
-    floor: int = Field(0, ge=0, le=5)
+    floor: int = Field(0, ge=-2, le=5)
     floor_label: str = Field("Piano Terra", min_length=2, max_length=60)
     room: str = Field(..., min_length=2, max_length=120)
     room_order: int = Field(1, ge=1, le=999)
@@ -85,6 +85,9 @@ class ArtworkAvailabilityRequest(BaseModel):
 
 class RouteRequest(BaseModel):
     artwork_ids: list[int] = Field(..., min_length=1, max_length=30)
+    accessible: bool = False
+    start_room: str | None = None
+    preserve_order: bool = False
 
 
 class RouteStopOut(BaseModel):
@@ -92,6 +95,7 @@ class RouteStopOut(BaseModel):
     artwork: ArtworkOut
     available: bool
     warning: str = ""
+    path_from_prev: list[str] = Field(default_factory=list)
 
 
 class RouteResponse(BaseModel):
@@ -145,6 +149,7 @@ class NarrateStopRequest(BaseModel):
     tour_title: str | None = Field(default=None, max_length=120)
     provider: str | None = None
     model: str | None = None
+    accessible: bool = False
 
 
 class NarrateStopResponse(BaseModel):
@@ -246,6 +251,7 @@ class CustomTourPlanRequest(BaseModel):
     language: GuideLanguage = "it"
     provider: LlmProviderName | None = None
     model: str | None = None
+    accessible: bool = False
 
 
 class CustomTourPlanResponse(BaseModel):
@@ -317,7 +323,7 @@ class OpenDataPreviewRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     qid: str = Field("", max_length=32)
-    limit: int = Field(200, ge=5, le=500)
+    limit: int = Field(1000, ge=5, le=5000)
 
 
 class OpenDataCandidateOut(BaseModel):
@@ -369,3 +375,52 @@ class TourAiDraftResponse(BaseModel):
     llm_provider: str
     llm_model: str
     latency_ms: int
+
+
+MapNodeType = Literal["room", "entrance", "stairs", "elevator"]
+
+
+class MapNodeCreateRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    floor: int = Field(0, ge=-2, le=5)
+    node_key: str = Field("", max_length=64)
+    label: str = Field(..., min_length=1, max_length=120)
+    node_type: MapNodeType = "room"
+    x: float = Field(..., ge=0.0, le=1.0)
+    y: float = Field(..., ge=0.0, le=1.0)
+    radius: float = Field(0.05, ge=0.01, le=0.35)
+
+
+class MapNodeOut(BaseModel):
+    id: int
+    museum_id: str
+    floor: int
+    node_key: str
+    label: str
+    node_type: MapNodeType
+    x: float
+    y: float
+    radius: float
+
+
+class MapEdgeCreateRequest(BaseModel):
+    from_node_id: int = Field(..., ge=1)
+    to_node_id: int = Field(..., ge=1)
+    weight: float = Field(10.0, gt=0.0, le=600.0)
+    requires_stairs: bool = False
+
+
+class MapEdgeOut(BaseModel):
+    id: int
+    museum_id: str
+    from_node_id: int
+    to_node_id: int
+    weight: float
+    requires_stairs: bool
+
+
+class MapGraphOut(BaseModel):
+    museum_id: str
+    nodes: list[MapNodeOut]
+    edges: list[MapEdgeOut]

@@ -170,7 +170,7 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fresh.json()[0]["status"], "restoration")
 
     async def test_clean_clone_loads_all_173_artworks(self):
-        self.assertEqual(len(await self.catalog("mann")), 123)
+        self.assertEqual(len(await self.catalog("mann")), 153)
         self.assertEqual(len(await self.catalog("uffizi")), 50)
 
     async def test_llm_errors_never_leak_keys_and_overrides_require_curator(self):
@@ -523,3 +523,146 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         with patch("app.routers.curator.httpx.AsyncClient", FakeAsyncClient):
             extract = await _fetch_wikipedia_extract("Opera Sconosciuta", "Autore Test")
         self.assertEqual(extract, "Estratto valido dell'opera reale.")
+
+    async def test_routing_optimizes_room_order_without_backtracking(self):
+        mann = {a["code"]: a for a in (await self.catalog("mann")).values()}
+        # Seleziona in ordine sparso: Toro (Sala 16), Atlante (Sala 1), Ercole (Sala 11)
+        toro = mann["MANN-6002"]["id"]
+        atlante = mann["MANN-6374"]["id"]
+        ercole = mann["MANN-6001"]["id"]
+
+        res = await self.client.post(
+            "/api/route",
+            json={"artwork_ids": [toro, atlante, ercole]},
+        )
+        self.assertEqual(res.status_code, 200)
+        stops = res.json()["stops"]
+        self.assertEqual(len(stops), 3)
+        ordered_codes = [s["artwork"]["code"] for s in stops]
+        # Dall'atrio deve seguire l'ordine topologico Sala 1 -> Sala 11 -> Sala 16 senza backtracking
+        self.assertEqual(ordered_codes, ["MANN-6374", "MANN-6001", "MANN-6002"])
+        for s in stops:
+            self.assertTrue(len(s["path_from_prev"]) >= 1)
+
+    async def test_routing_accessible_avoids_stairs(self):
+        mann = {a["code"]: a for a in (await self.catalog("mann")).values()}
+        ercole = mann["MANN-6001"]["id"]  # Livello 0
+        alessandro = mann["MANN-10020"]["id"]  # Livello 1
+
+        res = await self.client.post(
+            "/api/route",
+            json={"artwork_ids": [ercole, alessandro], "accessible": True},
+        )
+        self.assertEqual(res.status_code, 200)
+        stops = res.json()["stops"]
+        all_nodes = [n for s in stops for n in s["path_from_prev"]]
+        self.assertFalse(any(n.startswith("scalone_") for n in all_nodes))
+        self.assertTrue(any(n.startswith("ascensore_") for n in all_nodes))
+
+    async def test_routing_fallback_for_unknown_room(self):
+        mann = {a["code"]: a for a in (await self.catalog("mann")).values()}
+        seed = mann["MANN-6001"]
+        created = await self.client.post(
+            "/api/curator/artworks",
+            headers=self.curator,
+            json={
+                **seed,
+                "code": "MANN-TMP-ROOM",
+                "title": "Reperto Sala Temporanea",
+                "room": "Sala Speciale Temporanea",
+                "floor": 0,
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+        tmp_id = created.json()["id"]
+
+        res = await self.client.post(
+            "/api/route",
+            json={"artwork_ids": [seed["id"], tmp_id]},
+        )
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body["available_count"], 2)
+        returned_ids = {s["artwork"]["id"] for s in body["stops"]}
+        self.assertIn(tmp_id, returned_ids)
+
+    async def test_curator_map_nodes_and_edges_crud_and_isolation(self):
+        n1 = await self.client.post(
+            "/api/curator/map/nodes",
+            headers=self.curator,
+            json={"floor": 0, "label": "Ingresso Test", "node_type": "entrance", "x": 0.5, "y": 0.8},
+        )
+        self.assertEqual(n1.status_code, 201)
+        n2 = await self.client.post(
+            "/api/curator/map/nodes",
+            headers=self.curator,
+            json={"floor": 0, "label": "Sala 11", "node_type": "room", "x": 0.9, "y": 0.77, "radius": 0.06},
+        )
+        self.assertEqual(n2.status_code, 201)
+
+        edge = await self.client.post(
+            "/api/curator/map/edges",
+            headers=self.curator,
+            json={"from_node_id": n1.json()["id"], "to_node_id": n2.json()["id"], "weight": 15.0},
+        )
+        self.assertEqual(edge.status_code, 201)
+
+        graph = await self.client.get("/api/curator/map/graph", headers=self.curator)
+        self.assertEqual(graph.status_code, 200)
+        self.assertEqual(len(graph.json()["nodes"]), 2)
+        self.assertEqual(len(graph.json()["edges"]), 1)
+
+        # Isolamento multi-museo: curatore Uffizi riceve 403 su nodi/archi MANN
+        uff_headers = self.uffizi_curator
+        del_edge = await self.client.delete(
+            f"/api/curator/map/edges/{edge.json()['id']}", headers=uff_headers
+        )
+        self.assertEqual(del_edge.status_code, 403)
+        del_node = await self.client.delete(
+            f"/api/curator/map/nodes/{n1.json()['id']}", headers=uff_headers
+        )
+        self.assertEqual(del_node.status_code, 403)
+
+    async def test_routing_uses_custom_db_graph_when_present(self):
+        # Crea grafo custom MANN con ingresso -> ascensore_custom -> Sala 61 (e scala alternativa)
+        ent = (await self.client.post(
+            "/api/curator/map/nodes",
+            headers=self.curator,
+            json={"floor": 0, "node_key": "ingresso_custom", "label": "Ingresso", "node_type": "entrance", "x": 0.5, "y": 0.8},
+        )).json()
+        s11 = (await self.client.post(
+            "/api/curator/map/nodes",
+            headers=self.curator,
+            json={"floor": 0, "node_key": "sala_11", "label": "Sala 11", "node_type": "room", "x": 0.9, "y": 0.77},
+        )).json()
+        stairs = (await self.client.post(
+            "/api/curator/map/nodes",
+            headers=self.curator,
+            json={"floor": 0, "node_key": "scale_custom", "label": "Scale", "node_type": "stairs", "x": 0.5, "y": 0.5},
+        )).json()
+        elev = (await self.client.post(
+            "/api/curator/map/nodes",
+            headers=self.curator,
+            json={"floor": 0, "node_key": "lift_custom", "label": "Ascensore", "node_type": "elevator", "x": 0.6, "y": 0.5},
+        )).json()
+        s61 = (await self.client.post(
+            "/api/curator/map/nodes",
+            headers=self.curator,
+            json={"floor": 1, "node_key": "sala_61", "label": "Sala 61", "node_type": "room", "x": 0.2, "y": 0.3},
+        )).json()
+
+        await self.client.post("/api/curator/map/edges", headers=self.curator, json={"from_node_id": ent["id"], "to_node_id": s11["id"], "weight": 10.0})
+        await self.client.post("/api/curator/map/edges", headers=self.curator, json={"from_node_id": s11["id"], "to_node_id": stairs["id"], "weight": 5.0, "requires_stairs": True})
+        await self.client.post("/api/curator/map/edges", headers=self.curator, json={"from_node_id": stairs["id"], "to_node_id": s61["id"], "weight": 5.0, "requires_stairs": True})
+        await self.client.post("/api/curator/map/edges", headers=self.curator, json={"from_node_id": s11["id"], "to_node_id": elev["id"], "weight": 20.0, "requires_stairs": False})
+        await self.client.post("/api/curator/map/edges", headers=self.curator, json={"from_node_id": elev["id"], "to_node_id": s61["id"], "weight": 20.0, "requires_stairs": False})
+
+        mann = {a["code"]: a for a in (await self.catalog("mann")).values()}
+        res = await self.client.post(
+            "/api/route",
+            json={"artwork_ids": [mann["MANN-6001"]["id"], mann["MANN-10020"]["id"]], "accessible": True},
+        )
+        self.assertEqual(res.status_code, 200)
+        all_nodes = [n for s in res.json()["stops"] for n in s["path_from_prev"]]
+        self.assertIn("lift_custom", all_nodes)
+        self.assertNotIn("scale_custom", all_nodes)

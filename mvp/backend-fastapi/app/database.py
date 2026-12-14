@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from pathlib import Path
 from contextlib import contextmanager
 from typing import Iterator
 
@@ -69,31 +70,74 @@ def init_db() -> None:
                     (cname, cemail, cmuseum, hash_password(cpass), utc_now_iso()),
                 )
         conn.commit()
-        # Popola percorsi tematici ufficiali MANN e Uffizi se assenti
+        # Popola percorsi tematici ufficiali MANN (audioguida) e Uffizi se assenti
+        ag_seed = Path(__file__).resolve().parents[2] / "sql" / "seed_mann_audioguide.sql"
+        if ag_seed.exists():
+            conn.executescript(ag_seed.read_text(encoding="utf-8"))
+            conn.commit()
+        # Sostituisci i vecchi tour legacy MANN con i 5 percorsi ufficiali audioguida
+        conn.execute(
+            "DELETE FROM curated_tours WHERE museum_id = 'mann' AND title IN ('Collezione Farnese', 'Pompei · Mosaici e Affreschi', 'Scultura Greca e Bronzi')"
+        )
+        conn.commit()
         _seed_curated_tours(
             conn,
             "mann",
             [
                 (
-                    "Collezione Farnese",
+                    "Benvenuto al MANN · Giro Completo",
                     "Collezione",
-                    "Le grandi sculture marmoree romane ed ellenistiche del Livello 0.",
-                    30,
-                    ["MANN-6001", "MANN-6374", "MANN-6033", "MANN-6020", "MANN-6002"],
+                    "Percorso completo dall'introduzione storica a Farnese, Campania Romana, Mosaici, Pompei, Villa dei Papiri, Magna Grecia ed Egitto.",
+                    120,
+                    [
+                        "MANN-AG-01", "MANN-AG-02",
+                        "MANN-6009", "MANN-6278", "MANN-6001", "MANN-6002", "MANN-6020", "MANN-27611",
+                        "MANN-AG-03", "MANN-AG-04", "MANN-6011", "WD-Q3606270", "MANN-AG-05", "MANN-AG-06", "MANN-AG-07",
+                        "MANN-AG-08", "MANN-AG-09", "MANN-109982", "MANN-10020", "MANN-AG-10", "MANN-AG-11",
+                        "MANN-AG-12", "MANN-AG-13", "MANN-AG-14", "MANN-AG-15",
+                        "MANN-AG-16", "MANN-AG-17", "MANN-AG-18", "MANN-8996", "MANN-9084",
+                        "MANN-AG-19", "MANN-5625", "MANN-5628",
+                        "MANN-AG-20", "MANN-AG-21", "MANN-AG-22", "MANN-AG-23", "MANN-AG-24",
+                        "MANN-AG-25", "MANN-AG-26", "MANN-AG-27", "MANN-AG-28", "MANN-AG-29",
+                    ],
                 ),
                 (
-                    "Pompei · Mosaici e Affreschi",
+                    "Introduzione & Collezione Farnese",
                     "Collezione",
-                    "I mosaici della Casa del Fauno e gli affreschi pompeiani (Livelli 1–2).",
-                    25,
-                    ["MANN-9991", "MANN-10020", "MANN-9084"],
+                    "Storia del museo, Statua di Ferdinando IV e i grandi marmi e gemme Farnese al Livello 0.",
+                    35,
+                    ["MANN-AG-01", "MANN-AG-02", "MANN-6009", "MANN-6278", "MANN-6001", "MANN-6002", "MANN-6020", "MANN-27611"],
                 ),
                 (
-                    "Scultura Greca e Bronzi",
+                    "Pompei · Mosaici, Affreschi e Vita Quotidiana",
                     "Tema",
-                    "Canone classico, democrazia ateniese e Villa dei Papiri di Ercolano.",
+                    "Dall'introduzione al museo ai mosaici, Gabinetto Segreto, vita quotidiana, Plastico di Pompei, Tempio di Iside e affreschi.",
+                    55,
+                    [
+                        "MANN-AG-01",
+                        "MANN-AG-08", "MANN-AG-09", "MANN-109982", "MANN-10020", "MANN-AG-10", "MANN-AG-11",
+                        "MANN-AG-12", "MANN-AG-13", "MANN-AG-14", "MANN-AG-15",
+                        "MANN-AG-16", "MANN-AG-17", "MANN-AG-18", "MANN-8996", "MANN-9084",
+                    ],
+                ),
+                (
+                    "Campania Romana, Villa dei Papiri e Magna Grecia",
+                    "Tema",
+                    "Campania in Età Romana al Livello 0, bronzi della Villa dei Papiri e capolavori della Magna Grecia al Livello 2.",
+                    55,
+                    [
+                        "MANN-AG-01",
+                        "MANN-AG-03", "MANN-AG-04", "MANN-6011", "WD-Q3606270", "MANN-AG-05", "MANN-AG-06", "MANN-AG-07",
+                        "MANN-AG-19", "MANN-5625", "MANN-5628",
+                        "MANN-AG-20", "MANN-AG-21", "MANN-AG-22", "MANN-AG-23", "MANN-AG-24",
+                    ],
+                ),
+                (
+                    "Collezione Egizia",
+                    "Piano",
+                    "La seconda collezione egizia più importante d'Italia al Livello -1 (Sale 17–23).",
                     25,
-                    ["MANN-6009", "MANN-6011", "MANN-5626"],
+                    ["MANN-AG-01", "MANN-AG-25", "MANN-AG-26", "MANN-AG-27", "MANN-AG-28", "MANN-AG-29"],
                 ),
             ],
         )

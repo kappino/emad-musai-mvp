@@ -1,4 +1,5 @@
 import '../models/artwork.dart';
+import '../models/map_graph.dart';
 
 class RepositoryException implements Exception {
   final String message;
@@ -105,4 +106,30 @@ abstract class MuseumRepository {
   Future<Map<String, dynamic>> importOpenData(List<Map<String, dynamic>> items);
 
   Future<Map<String, dynamic>> aiDraftTour(String prompt);
+
+  // --- Spatial CMS (Mappa & Nodi Curatore) ---
+  Future<MapGraph> getCuratorMapGraph();
+
+  Future<MapNode> createMapNode({
+    required int floor,
+    required String label,
+    required String nodeType,
+    required double x,
+    required double y,
+    double radius = 0.05,
+    String nodeKey = '',
+  });
+
+  Future<void> deleteMapNode(int nodeId);
+
+  Future<MapEdge> createMapEdge({
+    required int fromNodeId,
+    required int toNodeId,
+    required double weight,
+    bool requiresStairs = false,
+  });
+
+  Future<void> deleteMapEdge(int edgeId);
+
+  Future<MapGraph> seedMapFromCatalog();
 }

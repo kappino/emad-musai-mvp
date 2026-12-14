@@ -124,6 +124,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
           : 'assets/images/maps/uffizi_level_2.png';
     }
     return switch (_activeFloor) {
+      -1 => 'assets/images/maps/mann_level_-1.png',
       1 => 'assets/images/maps/mann_level_1.png',
       2 => 'assets/images/maps/mann_level_2.png',
       _ => 'assets/images/maps/mann_level_0.png',
@@ -135,6 +136,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
       return 1713 / 1132; // Planimetria ufficiale Uffizi Ottobre 2026
     }
     return switch (_activeFloor) {
+      -1 => 638 / 610, // Livello -1 Collezione Egizia
       1 => 964 / 244, // Livello 1 Mosaici (strip)
       2 => 1219 / 656, // Livello 2
       _ => 1219 / 978, // Livello 0
@@ -559,6 +561,13 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                           ),
                         ]
                       : const [
+                          ButtonSegment(
+                            value: -1,
+                            label: Text(
+                              'Liv. -1 · Egitto',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
                           ButtonSegment(
                             value: 0,
                             label: Text(

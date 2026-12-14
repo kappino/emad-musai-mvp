@@ -76,3 +76,30 @@ CREATE TABLE IF NOT EXISTS curated_tours (
     artwork_ids_json TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS map_nodes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    museum_id TEXT NOT NULL DEFAULT 'mann',
+    floor INTEGER NOT NULL DEFAULT 0,
+    node_key TEXT NOT NULL,
+    label TEXT NOT NULL,
+    node_type TEXT NOT NULL DEFAULT 'room'
+        CHECK (node_type IN ('room', 'entrance', 'stairs', 'elevator')),
+    x REAL NOT NULL,
+    y REAL NOT NULL,
+    radius REAL NOT NULL DEFAULT 0.05,
+    created_at TEXT NOT NULL,
+    UNIQUE (museum_id, node_key)
+);
+
+CREATE TABLE IF NOT EXISTS map_edges (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    museum_id TEXT NOT NULL DEFAULT 'mann',
+    from_node_id INTEGER NOT NULL,
+    to_node_id INTEGER NOT NULL,
+    weight REAL NOT NULL DEFAULT 10.0,
+    requires_stairs INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (from_node_id) REFERENCES map_nodes(id) ON DELETE CASCADE,
+    FOREIGN KEY (to_node_id) REFERENCES map_nodes(id) ON DELETE CASCADE,
+    UNIQUE (museum_id, from_node_id, to_node_id)
+);

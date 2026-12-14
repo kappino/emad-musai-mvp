@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/artwork.dart';
+import '../models/map_graph.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../theme/museum_theme.dart';
@@ -181,6 +184,7 @@ class _CuratorArtworkEditorScreenState
           : 'assets/images/maps/uffizi_level_2.png';
     }
     return switch (_floor) {
+      -1 => 'assets/images/maps/mann_level_-1.png',
       1 => 'assets/images/maps/mann_level_1.png',
       2 => 'assets/images/maps/mann_level_2.png',
       _ => 'assets/images/maps/mann_level_0.png',
@@ -196,6 +200,14 @@ class _CuratorArtworkEditorScreenState
         .allArtworks
         .where((a) => a.floor == _floor && a.id != widget.existing?.id && !a.room.contains('(Open Data)'))
         .toList();
+    List<MapNode> roomNodes = const [];
+    try {
+      final graph = await context.read<MuseumRepository>().getCuratorMapGraph();
+      roomNodes = graph.nodes
+          .where((n) => n.floor == _floor && n.nodeType == 'room')
+          .toList(growable: false);
+    } catch (_) {}
+    if (!mounted) return;
     final txCtrl = TransformationController();
 
     void zoomBy(double factor) {
@@ -275,11 +287,24 @@ class _CuratorArtworkEditorScreenState
                                 if (nearest != null) {
                                   tempX = nearest.mapX;
                                   tempY = nearest.mapY;
-                                  snappedRoom = nearest.room;
+                                  snappedRoom = !nearest.room.contains('(Open Data)')
+                                      ? nearest.room
+                                      : null;
                                 } else {
                                   tempX = nx;
                                   tempY = ny;
-                                  snappedRoom = null;
+                                  MapNode? hitZone;
+                                  var bestZoneDist = double.infinity;
+                                  for (final zn in roomNodes) {
+                                    final d = math.sqrt(
+                                      math.pow(zn.x - nx, 2) + math.pow(zn.y - ny, 2),
+                                    );
+                                    if (d <= zn.radius && d < bestZoneDist) {
+                                      bestZoneDist = d;
+                                      hitZone = zn;
+                                    }
+                                  }
+                                  snappedRoom = hitZone?.label;
                                 }
                               });
                             },
@@ -287,6 +312,25 @@ class _CuratorArtworkEditorScreenState
                               fit: StackFit.expand,
                               children: [
                                 Image.asset(_mapAssetForFloor(), fit: BoxFit.fill),
+                                for (final zn in roomNodes)
+                                  Positioned(
+                                    left: (zn.x - zn.radius) * w,
+                                    top: zn.y * h - zn.radius * w,
+                                    child: IgnorePointer(
+                                      child: Container(
+                                        width: zn.radius * 2 * w,
+                                        height: zn.radius * 2 * w,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF9B2B23).withValues(alpha: 0.12),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: const Color(0xFF9B2B23).withValues(alpha: 0.45),
+                                            width: 1,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 for (final a in floorArtworks)
                                   Positioned(
                                     left: a.mapX * w - 4,
@@ -381,6 +425,7 @@ class _CuratorArtworkEditorScreenState
                   decoration: const InputDecoration(labelText: 'Piano'),
                   items: [
                     for (final floor in {
+                      if (widget.museumId != 'uffizi') -1,
                       if (widget.museumId != 'uffizi') 0,
                       1,
                       2,

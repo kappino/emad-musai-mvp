@@ -812,6 +812,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       if (!isUffizi) ...[
                         const SizedBox(width: 8),
                         FilterTab(
+                          label:
+                              'Livello -1 (${_allArtworks.where((a) => a.floor == -1).length})',
+                          selected: _floorFilter == -1,
+                          onTap: () => setState(() => _floorFilter = -1),
+                        ),
+                        const SizedBox(width: 8),
+                        FilterTab(
                           label: 'Livello 0 ($lvl0Count)',
                           selected: _floorFilter == 0,
                           onTap: () => setState(() => _floorFilter = 0),

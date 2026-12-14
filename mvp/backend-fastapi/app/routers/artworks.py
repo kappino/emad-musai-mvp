@@ -27,6 +27,13 @@ from ..schemas import (
 from ..security import utc_now_iso
 
 logger = logging.getLogger("musai.artworks")
+from ..routing import (
+    ENTRY_NODE,
+    describe_transition,
+    optimize_artwork_order,
+    room_to_node,
+    shortest_path,
+)
 from ..utils import LANG_LABEL, MUSEUM_NAMES, clean_room_name, ensure_https
 
 router = APIRouter(tags=["museum"])
@@ -42,7 +49,7 @@ _TONE_INSTRUCTION = {
 @router.get("/api/artworks", response_model=list[ArtworkOut])
 def list_artworks(
     museum_id: str = Query("mann"),
-    floor: int | None = Query(None, ge=0, le=5),
+    floor: int | None = Query(None, ge=-2, le=5),
     q: str | None = Query(None),
     if_none_match: str | None = Header(None),
 ):
@@ -168,38 +175,75 @@ def build_focus_route(payload: RouteRequest):
             status_code=404, detail="Nessuna opera trovata per gli ID indicati."
         )
 
-    stops: list[RouteStopOut] = []
-    available_count = 0
-    step = 0
+    museum_id = (rows[0]["museum_id"] or "mann").strip().lower()
+    available_dicts: list[dict] = []
+    unavailable_stops: list[RouteStopOut] = []
     for r in rows:
-        art = ArtworkOut(**dict(r))
-        available = art.status == "exhibited" and art.has_mapped_location
-        if available:
-            available_count += 1
-            step += 1
-            warning = ""
-        elif art.status == "exhibited":
-            warning = "Posizione in planimetria da verificare."
-        elif art.status == "on_loan":
-            warning = (
-                art.status_note
-                or "Opera temporaneamente in prestito presso un altro museo."
-            )
+        d = dict(r)
+        art = ArtworkOut(**d)
+        if art.status == "exhibited" and art.has_mapped_location:
+            available_dicts.append(d)
         else:
-            warning = (
-                art.status_note
-                or "Opera attualmente in restauro e non visibile in sala."
+            if art.status == "exhibited":
+                warning = "Posizione in planimetria da verificare."
+            elif art.status == "on_loan":
+                warning = (
+                    art.status_note
+                    or "Opera temporaneamente in prestito presso un altro museo."
+                )
+            else:
+                warning = (
+                    art.status_note
+                    or "Opera attualmente in restauro e non visibile in sala."
+                )
+            unavailable_stops.append(
+                RouteStopOut(
+                    step=0,
+                    artwork=art,
+                    available=False,
+                    warning=warning,
+                    path_from_prev=[],
+                )
             )
-        stops.append(
-            RouteStopOut(
-                step=step if available else 0,
-                artwork=art,
-                available=available,
-                warning=warning,
-            )
+
+    start_node = (
+        room_to_node(museum_id, payload.start_room, 0)
+        if payload.start_room
+        else ENTRY_NODE.get(museum_id, "atrio")
+    )
+    if payload.preserve_order:
+        by_id = {d["id"]: d for d in available_dicts}
+        ordered_available = [by_id[i] for i in unique_ids if i in by_id]
+    else:
+        ordered_available = optimize_artwork_order(
+            museum_id,
+            available_dicts,
+            start_node=start_node,
+            accessible=payload.accessible,
         )
 
-    unavailable_count = len(stops) - available_count
+    stops: list[RouteStopOut] = []
+    prev_node = start_node
+    for idx, d in enumerate(ordered_available, start=1):
+        art = ArtworkOut(**d)
+        curr_node = room_to_node(museum_id, art.room, art.floor)
+        _, path = shortest_path(
+            museum_id, prev_node, curr_node, accessible=payload.accessible
+        )
+        stops.append(
+            RouteStopOut(
+                step=idx,
+                artwork=art,
+                available=True,
+                warning="",
+                path_from_prev=path,
+            )
+        )
+        prev_node = curr_node
+
+    stops.extend(unavailable_stops)
+    available_count = len(ordered_available)
+    unavailable_count = len(unavailable_stops)
     return RouteResponse(
         total_selected=len(stops),
         available_count=available_count,
@@ -437,17 +481,13 @@ async def narrate_tour_stop(
     if next_art is not None:
         next_title = next_art["title"]
         next_room = clean_room_name(next_art["room"])
-        if next_art["floor"] != art["floor"]:
-            floor_change = True
-            direction = "salire" if next_art["floor"] > art["floor"] else "scendere"
-            move_hint = (
-                f"usa lo scalone o l'ascensore per {direction} al {next_art['floor_label']} "
-                f"e raggiungere {next_room}"
-            )
-        elif next_room == clean_room:
-            move_hint = f"resta in questa stessa sala ({next_room})"
-        else:
-            move_hint = f"spostati verso {next_room} sullo stesso piano ({next_art['floor_label']})"
+        floor_change = next_art["floor"] != art["floor"]
+        move_hint = describe_transition(
+            art["museum_id"],
+            dict(art),
+            dict(next_art),
+            accessible=payload.accessible,
+        )
         transition_block = (
             f"PROSSIMA TAPPA:\n"
             f"- Opera successiva: {next_title}\n"

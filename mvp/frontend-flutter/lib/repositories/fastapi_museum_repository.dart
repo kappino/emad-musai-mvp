@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_config.dart';
 import '../models/artwork.dart';
+import '../models/map_graph.dart';
 import 'museum_repository.dart';
 
 class FastApiMuseumRepository implements MuseumRepository {
@@ -481,5 +482,77 @@ class FastApiMuseumRepository implements MuseumRepository {
           body: {'prompt': prompt},
         )
         as Map<String, dynamic>;
+  }
+
+  @override
+  Future<MapGraph> getCuratorMapGraph() async {
+    final data = await _request('GET', '/api/curator/map/graph')
+        as Map<String, dynamic>;
+    return MapGraph.fromJson(data);
+  }
+
+  @override
+  Future<MapNode> createMapNode({
+    required int floor,
+    required String label,
+    required String nodeType,
+    required double x,
+    required double y,
+    double radius = 0.05,
+    String nodeKey = '',
+  }) async {
+    final data = await _request(
+          'POST',
+          '/api/curator/map/nodes',
+          body: {
+            'floor': floor,
+            'node_key': nodeKey,
+            'label': label,
+            'node_type': nodeType,
+            'x': x,
+            'y': y,
+            'radius': radius,
+          },
+        )
+        as Map<String, dynamic>;
+    return MapNode.fromJson(data);
+  }
+
+  @override
+  Future<void> deleteMapNode(int nodeId) async {
+    await _request('DELETE', '/api/curator/map/nodes/$nodeId');
+  }
+
+  @override
+  Future<MapEdge> createMapEdge({
+    required int fromNodeId,
+    required int toNodeId,
+    required double weight,
+    bool requiresStairs = false,
+  }) async {
+    final data = await _request(
+          'POST',
+          '/api/curator/map/edges',
+          body: {
+            'from_node_id': fromNodeId,
+            'to_node_id': toNodeId,
+            'weight': weight,
+            'requires_stairs': requiresStairs,
+          },
+        )
+        as Map<String, dynamic>;
+    return MapEdge.fromJson(data);
+  }
+
+  @override
+  Future<void> deleteMapEdge(int edgeId) async {
+    await _request('DELETE', '/api/curator/map/edges/$edgeId');
+  }
+
+  @override
+  Future<MapGraph> seedMapFromCatalog() async {
+    final data = await _request('POST', '/api/curator/map/seed-from-catalog')
+        as Map<String, dynamic>;
+    return MapGraph.fromJson(data);
   }
 }

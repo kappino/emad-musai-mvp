@@ -34,6 +34,8 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
   late final TextEditingController _qidCtrl = TextEditingController(
     text: widget.museumId == 'uffizi' ? 'Q51252' : 'Q637248',
   );
+  final _searchCtrl = TextEditingController();
+  String _query = '';
   bool _loading = false;
   bool _importing = false;
   String? _error;
@@ -50,6 +52,7 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
   @override
   void dispose() {
     _qidCtrl.dispose();
+    _searchCtrl.dispose();
     super.dispose();
   }
 
@@ -61,7 +64,7 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
     });
     try {
       final repo = context.read<MuseumRepository>();
-      final res = await repo.previewOpenData(qid: _qidCtrl.text.trim(), limit: 200);
+      final res = await repo.previewOpenData(qid: _qidCtrl.text.trim(), limit: 500);
       final raw = (res['candidates'] as List?) ?? const [];
       final list = raw
           .map((e) => (e as Map).cast<String, dynamic>())
@@ -171,6 +174,17 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
                 ],
               ),
               const SizedBox(height: 10),
+              TextField(
+                controller: _searchCtrl,
+                onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+                decoration: const InputDecoration(
+                  hintText: 'Cerca per nome o autore...',
+                  prefixIcon: Icon(Icons.search_rounded, size: 18),
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
               if (_loading)
                 const Expanded(
                   child: Center(child: CircularProgressIndicator()),
@@ -196,12 +210,21 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
                 ),
                 const SizedBox(height: 6),
                 Expanded(
-                  child: ListView.separated(
-                    controller: scrollCtrl,
-                    itemCount: _candidates.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (_, i) {
-                      final c = _candidates[i];
+                  child: Builder(
+                    builder: (_) {
+                      final filtered = _query.isEmpty
+                          ? _candidates
+                          : _candidates.where((c) {
+                              final t = (c['title'] ?? '').toString().toLowerCase();
+                              final a = (c['artist'] ?? '').toString().toLowerCase();
+                              return t.contains(_query) || a.contains(_query);
+                            }).toList(growable: false);
+                      return ListView.separated(
+                        controller: scrollCtrl,
+                        itemCount: filtered.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (_, i) {
+                          final c = filtered[i];
                       final qid = (c['qid'] ?? '').toString();
                       final already = c['already_imported'] == true;
                       final checked = _selectedQids.contains(qid);
@@ -238,8 +261,10 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
                             : null,
                       );
                     },
-                  ),
-                ),
+                  );
+                },
+              ),
+            ),
                 const SizedBox(height: 10),
                 FilledButton(
                   onPressed: (_selectedQids.isEmpty || _importing)

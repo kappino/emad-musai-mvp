@@ -24,6 +24,7 @@ from ..schemas import (
 from ..security import utc_now_iso
 
 logger = logging.getLogger("musai.tours")
+from ..routing import optimize_artwork_order
 from ..utils import clean_room_name
 
 router = APIRouter(prefix="/api/tours", tags=["tours"])
@@ -257,14 +258,12 @@ async def build_custom_tour_plan(
     if not valid_ids:
         valid_ids = [r["id"] for r in candidates[:5]]
 
-    # Ordina sempre per piano e ordine sala (Uffizi 2°->1°, MANN 0->1->2)
-    valid_ids.sort(
-        key=lambda i: (
-            -by_id[i]["floor"] if museum_id == "uffizi" else by_id[i]["floor"],
-            by_id[i]["room_order"],
-            i,
-        )
+    ordered_arts = optimize_artwork_order(
+        museum_id,
+        [dict(by_id[i]) for i in valid_ids],
+        accessible=payload.accessible,
     )
+    valid_ids = [int(a["id"]) for a in ordered_arts]
     tone = parsed.get("tone") if parsed.get("tone") in ("standard", "kids", "expert") else "standard"
     title = str(parsed.get("title") or "Percorso su misura").strip()[:100] or "Percorso su misura"
     rationale = str(parsed.get("rationale") or "Itinerario composto in base alle tue preferenze tra le opere esposte.").strip()[:320]

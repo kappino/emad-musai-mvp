@@ -13,6 +13,7 @@ import '../widgets/simple_markdown_text.dart';
 import '../widgets/status_badge.dart';
 import 'admin_settings_screen.dart';
 import 'curator_artwork_editor_screen.dart';
+import 'curator_map_editor_screen.dart';
 import 'curator_tour_editor_screen.dart';
 
 class CuratorDashboardScreen extends StatefulWidget {
@@ -309,6 +310,19 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
             tooltip: 'Report Direzione',
             icon: const Icon(Icons.assessment_outlined),
             onPressed: _openReport,
+          ),
+          IconButton(
+            tooltip: 'Editor Mappa & Nodi',
+            icon: const Icon(Icons.hub_outlined),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CuratorMapEditorScreen(museumId: curatorMuseumId),
+                ),
+              );
+              if (mounted) _load();
+            },
           ),
           IconButton(
             tooltip: 'Impostazioni sistema',
