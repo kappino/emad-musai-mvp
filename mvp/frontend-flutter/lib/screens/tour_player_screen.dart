@@ -39,11 +39,13 @@ List<String> curiosityHooksFor(Artwork art) {
 class TourPlayerScreen extends StatefulWidget {
   final String tourTitle;
   final List<Artwork> stops;
+  final String initialTone;
 
   const TourPlayerScreen({
     super.key,
     required this.tourTitle,
     required this.stops,
+    this.initialTone = 'standard',
   });
 
   @override
@@ -55,7 +57,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   int _index = 0;
   bool _showText = false;
   String _language = 'it';
-  String _tone = 'standard';
+  late String _tone = widget.initialTone;
 
   final Map<int, List<GuideAnswer>> _answersByArtId = {};
   final List<GuideAnswer> _history = [];

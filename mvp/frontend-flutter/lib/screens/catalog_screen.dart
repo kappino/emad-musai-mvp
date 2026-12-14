@@ -9,6 +9,7 @@ import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/catalog_cards.dart';
 import '../widgets/custom_voice_tour_sheet.dart';
+import '../widgets/tour_summary_sheet.dart';
 import 'artwork_detail_screen.dart';
 import 'tour_player_screen.dart';
 
@@ -128,7 +129,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  void _startStackedTours(Set<int> ids) {
+  Future<void> _startStackedTours(Set<int> ids) async {
     final selectedTours = _tours.where((t) => ids.contains(t.id)).toList();
     if (selectedTours.isEmpty) return;
 
@@ -148,13 +149,27 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ? selectedTours.first.title
         : selectedTours.map((t) => t.title.split('·').first.trim()).join(' + ');
 
+    final isUffizi = chosen.first.museumId == 'uffizi';
+    final accent = isUffizi ? MuseumTheme.uffiziAccent : MuseumTheme.mannAccent;
+    final config = await showTourSummarySheet(
+      context,
+      title: title,
+      stops: result.stops,
+      accent: accent,
+    );
+    if (config == null || !mounted) return;
+
     context.read<VisitPlanProvider>().setFocusIds(
-      result.stops.map((a) => a.id),
+      config.stops.map((a) => a.id),
     );
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => TourPlayerScreen(tourTitle: title, stops: result.stops),
+        builder: (_) => TourPlayerScreen(
+          tourTitle: title,
+          stops: config.stops,
+          initialTone: config.tone,
+        ),
       ),
     );
   }
