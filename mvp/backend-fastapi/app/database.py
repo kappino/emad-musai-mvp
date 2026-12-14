@@ -71,7 +71,7 @@ def init_db() -> None:
                 )
         conn.commit()
         # Popola percorsi tematici ufficiali MANN (audioguida) e Uffizi se assenti
-        ag_seed = Path(__file__).resolve().parents[2] / "sql" / "seed_mann_audioguide.sql"
+        ag_seed = SQL_DIR / "seed_mann_audioguide.sql"
         if ag_seed.exists():
             conn.executescript(ag_seed.read_text(encoding="utf-8"))
             conn.commit()
