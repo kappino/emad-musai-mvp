@@ -190,51 +190,146 @@ class _CuratorArtworkEditorScreenState
   Future<void> _openMapPinPicker() async {
     var tempX = _pickedMapX ?? 0.5;
     var tempY = _pickedMapY ?? 0.5;
+    String? snappedRoom;
+    final floorArtworks = context
+        .read<VisitPlanProvider>()
+        .allArtworks
+        .where((a) => a.floor == _floor && a.id != widget.existing?.id && !a.room.contains('(Open Data)'))
+        .toList();
+    final txCtrl = TransformationController();
+
+    void zoomBy(double factor) {
+      final current = txCtrl.value.getMaxScaleOnAxis();
+      final next = (current * factor).clamp(1.0, 4.0);
+      final ratio = next / current;
+      txCtrl.value = txCtrl.value.clone()..scaleByDouble(ratio, ratio, ratio, 1.0);
+    }
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
-          title: Text(
-            'Tocca la planimetria (${_floorLabel(_floor)})',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-          content: SizedBox(
-            width: 440,
-            child: LayoutBuilder(
-              builder: (_, box) => GestureDetector(
-                onTapDown: (details) {
-                  final w = box.maxWidth;
-                  final h = w * 0.72;
-                  setDlg(() {
-                    tempX = (details.localPosition.dx / w).clamp(0.02, 0.98);
-                    tempY = (details.localPosition.dy / h).clamp(0.02, 0.98);
-                  });
-                },
-                child: AspectRatio(
-                  aspectRatio: 1 / 0.72,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.asset(
-                          _mapAssetForFloor(),
-                          fit: BoxFit.fill,
-                        ),
-                      ),
-                      Positioned(
-                        left: tempX * box.maxWidth - 12,
-                        top: tempY * (box.maxWidth * 0.72) - 24,
-                        child: const Icon(
-                          Icons.location_on,
-                          color: Color(0xFF9B2B23),
-                          size: 28,
-                        ),
-                      ),
-                    ],
-                  ),
+          title: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Tocca la planimetria (${_floorLabel(_floor)})',
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: 'Zoom +',
+                onPressed: () => zoomBy(1.4),
+                icon: const Icon(Icons.zoom_in, size: 20),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: 'Zoom -',
+                onPressed: () => zoomBy(1 / 1.4),
+                icon: const Icon(Icons.zoom_out, size: 20),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: 'Reset zoom',
+                onPressed: () => txCtrl.value = Matrix4.identity(),
+                icon: const Icon(Icons.center_focus_strong, size: 18),
+              ),
+            ],
+          ),
+          content: SizedBox(
+            width: 480,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LayoutBuilder(
+                  builder: (_, box) {
+                    final w = box.maxWidth;
+                    final h = w * 0.72;
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: SizedBox(
+                        width: w,
+                        height: h,
+                        child: InteractiveViewer(
+                          transformationController: txCtrl,
+                          minScale: 1.0,
+                          maxScale: 4.0,
+                          child: GestureDetector(
+                            onTapDown: (details) {
+                              final nx = (details.localPosition.dx / w).clamp(0.02, 0.98);
+                              final ny = (details.localPosition.dy / h).clamp(0.02, 0.98);
+                              Artwork? nearest;
+                              var bestDistSq = 0.04 * 0.04;
+                              for (final a in floorArtworks) {
+                                final dx = a.mapX - nx;
+                                final dy = a.mapY - ny;
+                                final dSq = dx * dx + dy * dy;
+                                if (dSq <= bestDistSq) {
+                                  bestDistSq = dSq;
+                                  nearest = a;
+                                }
+                              }
+                              setDlg(() {
+                                if (nearest != null) {
+                                  tempX = nearest.mapX;
+                                  tempY = nearest.mapY;
+                                  snappedRoom = nearest.room;
+                                } else {
+                                  tempX = nx;
+                                  tempY = ny;
+                                  snappedRoom = null;
+                                }
+                              });
+                            },
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.asset(_mapAssetForFloor(), fit: BoxFit.fill),
+                                for (final a in floorArtworks)
+                                  Positioned(
+                                    left: a.mapX * w - 4,
+                                    top: a.mapY * h - 4,
+                                    child: Container(
+                                      width: 8,
+                                      height: 8,
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withValues(alpha: 0.45),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: Colors.white, width: 1),
+                                      ),
+                                    ),
+                                  ),
+                                Positioned(
+                                  left: tempX * w - 14,
+                                  top: tempY * h - 28,
+                                  child: const Icon(
+                                    Icons.location_on,
+                                    color: Color(0xFF9B2B23),
+                                    size: 28,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  snappedRoom != null
+                      ? 'Agganciato a: $snappedRoom (la sala verrà compilata)'
+                      : 'Nuovo pin libero (${(tempX * 100).round()}%, ${(tempY * 100).round()}%) · Pizzica o usa +/- per zoomare',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: snappedRoom != null ? FontWeight.w600 : FontWeight.normal,
+                    color: snappedRoom != null ? const Color(0xFF2E7D32) : Colors.black54,
+                  ),
+                ),
+              ],
             ),
           ),
           actions: [
@@ -250,10 +345,14 @@ class _CuratorArtworkEditorScreenState
         ),
       ),
     );
+    txCtrl.dispose();
     if (confirmed == true && mounted) {
       setState(() {
         _pickedMapX = tempX;
         _pickedMapY = tempY;
+        if (snappedRoom != null && snappedRoom!.isNotEmpty) {
+          _room.text = snappedRoom!;
+        }
       });
     }
   }
