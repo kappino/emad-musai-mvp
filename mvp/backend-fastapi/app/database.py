@@ -75,10 +75,22 @@ def init_db() -> None:
         if ag_seed.exists():
             conn.executescript(ag_seed.read_text(encoding="utf-8"))
             conn.commit()
-        # Sostituisci i vecchi tour legacy MANN con i 5 percorsi ufficiali audioguida
+        # Sostituisci i vecchi tour legacy MANN (o tour seed incompleti) con i 5 percorsi ufficiali audioguida
         conn.execute(
-            "DELETE FROM curated_tours WHERE museum_id = 'mann' AND title IN ('Collezione Farnese', 'Pompei · Mosaici e Affreschi', 'Scultura Greca e Bronzi')"
+            "DELETE FROM curated_tours WHERE museum_id = 'mann' AND title IN ("
+            "'Collezione Farnese', 'Pompei · Mosaici e Affreschi', 'Scultura Greca e Bronzi'"
+            ")"
         )
+        incomplete = conn.execute(
+            "SELECT id, artwork_ids_json FROM curated_tours WHERE museum_id = 'mann' AND title = 'Benvenuto al MANN · Giro Completo'"
+        ).fetchone()
+        if incomplete is not None and len(json.loads(incomplete["artwork_ids_json"] or "[]")) < 40:
+            conn.execute(
+                "DELETE FROM curated_tours WHERE museum_id = 'mann' AND title IN ("
+                "'Benvenuto al MANN · Giro Completo', 'Introduzione & Collezione Farnese', "
+                "'Pompei · Mosaici, Affreschi e Vita Quotidiana', 'Campania Romana, Villa dei Papiri e Magna Grecia', 'Collezione Egizia'"
+                ")"
+            )
         conn.commit()
         _seed_curated_tours(
             conn,
