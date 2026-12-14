@@ -317,7 +317,7 @@ class OpenDataPreviewRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     qid: str = Field("", max_length=32)
-    limit: int = Field(30, ge=5, le=60)
+    limit: int = Field(200, ge=5, le=500)
 
 
 class OpenDataCandidateOut(BaseModel):

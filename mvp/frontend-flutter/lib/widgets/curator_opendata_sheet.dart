@@ -61,7 +61,7 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
     });
     try {
       final repo = context.read<MuseumRepository>();
-      final res = await repo.previewOpenData(qid: _qidCtrl.text.trim(), limit: 35);
+      final res = await repo.previewOpenData(qid: _qidCtrl.text.trim(), limit: 200);
       final raw = (res['candidates'] as List?) ?? const [];
       final list = raw
           .map((e) => (e as Map).cast<String, dynamic>())
