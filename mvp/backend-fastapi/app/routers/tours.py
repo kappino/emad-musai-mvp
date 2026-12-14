@@ -11,7 +11,7 @@ from ..deps import (
     get_current_curator,
     get_optional_curator,
 )
-from ..llm import generate_text
+from ..llm import extract_json_object, generate_text
 from ..schemas import (
     CustomTourPlanRequest,
     CustomTourPlanResponse,
@@ -24,6 +24,8 @@ from ..schemas import (
 from ..security import utc_now_iso
 
 logger = logging.getLogger("musai.tours")
+from ..utils import clean_room_name
+
 router = APIRouter(prefix="/api/tours", tags=["tours"])
 
 
@@ -59,12 +61,8 @@ def create_tour(
     payload: TourCreateIn,
     curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
+    curator.assert_museum(payload.museum_id)
     target_museum = payload.museum_id.strip().lower()
-    if target_museum != curator.museum_id.strip().lower():
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Accesso negato: questo account curatore appartiene a un altro museo.",
-        )
     unique_ids = list(dict.fromkeys(payload.artwork_ids))
     now = utc_now_iso()
     with get_db() as conn:
@@ -101,11 +99,7 @@ def delete_tour(
         ).fetchone()
         if existing is None:
             raise HTTPException(status_code=404, detail="Percorso non trovato.")
-        if existing["museum_id"].strip().lower() != curator.museum_id.strip().lower():
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Accesso negato: questo percorso appartiene a un altro museo.",
-            )
+        curator.assert_museum(existing["museum_id"])
         conn.execute("DELETE FROM curated_tours WHERE id = ?", (tour_id,))
 
 
@@ -131,7 +125,7 @@ async def ai_draft_tour(
 
     valid_ids = {int(r["id"]) for r in rows}
     catalog_lines = "\n".join(
-        f"- id={r['id']} | {r['title']} ({r['artist']}, {r['period']}) | {r['floor_label']}, {r['room'].replace(' (Open Data)', '')} | {r['summary'][:90]}"
+        f"- id={r['id']} | {r['title']} ({r['artist']}, {r['period']}) | {r['floor_label']}, {clean_room_name(r['room'])} | {r['summary'][:90]}"
         for r in rows
     )
     system_prompt = (
@@ -146,6 +140,7 @@ async def ai_draft_tour(
             system_prompt=system_prompt,
             user_prompt=payload.prompt,
             temperature=0.35,
+            json_mode=True,
         )
     except Exception:
         logger.exception("Errore LLM su /api/tours/ai-draft")
@@ -154,14 +149,7 @@ async def ai_draft_tour(
             detail="Servizio generazione percorsi AI temporaneamente non disponibile.",
         )
 
-    raw = res.text.strip()
-    m = re.search(r"\{.*\}", raw, flags=re.DOTALL)
-    parsed = {}
-    if m:
-        try:
-            parsed = json.loads(m.group(0))
-        except Exception:
-            parsed = {}
+    parsed = extract_json_object(res.text)
 
     chosen_ids: list[int] = []
     for raw_id in parsed.get("artwork_ids") or []:
@@ -225,7 +213,7 @@ async def build_custom_tour_plan(
     by_id = {r["id"]: r for r in rows}
 
     catalog_lines = "\n".join(
-        f"- id={r['id']} | {r['title']} ({r['artist']}, {r['period']}) | {r['floor_label']}, {r['room'].replace(' (Open Data)', '')} | {r['summary'][:110]}"
+        f"- id={r['id']} | {r['title']} ({r['artist']}, {r['period']}) | {r['floor_label']}, {clean_room_name(r['room'])} | {r['summary'][:110]}"
         for r in candidates
     )
 
@@ -251,6 +239,7 @@ async def build_custom_tour_plan(
             temperature=0.25,
             provider_override=eff_provider,
             model_override=eff_model,
+            json_mode=True,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -261,13 +250,7 @@ async def build_custom_tour_plan(
             detail="Servizio composizione percorso AI temporaneamente non disponibile.",
         )
 
-    parsed = {}
-    match = re.search(r"\{.*\}", res.text, re.DOTALL)
-    if match:
-        try:
-            parsed = json.loads(match.group(0))
-        except Exception:
-            parsed = {}
+    parsed = extract_json_object(res.text)
 
     raw_ids = parsed.get("artwork_ids") if isinstance(parsed.get("artwork_ids"), list) else []
     valid_ids = [int(i) for i in dict.fromkeys(raw_ids) if isinstance(i, int) and i in by_id]

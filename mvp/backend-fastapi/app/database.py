@@ -69,14 +69,11 @@ def init_db() -> None:
                     (cname, cemail, cmuseum, hash_password(cpass), utc_now_iso()),
                 )
         conn.commit()
-        # Popola percorsi tematici ufficiali MANN se assenti
-        tours_count = conn.execute("SELECT COUNT(*) FROM curated_tours").fetchone()[0]
-        if tours_count == 0:
-            code_to_id = {
-                r["code"]: r["id"]
-                for r in conn.execute("SELECT id, code FROM artworks").fetchall()
-            }
-            seed_tours = [
+        # Popola percorsi tematici ufficiali MANN e Uffizi se assenti
+        _seed_curated_tours(
+            conn,
+            "mann",
+            [
                 (
                     "Collezione Farnese",
                     "Collezione",
@@ -98,32 +95,12 @@ def init_db() -> None:
                     25,
                     ["MANN-6009", "MANN-6011", "MANN-5626"],
                 ),
-            ]
-            now = utc_now_iso()
-            for title, cat, desc, mins, codes in seed_tours:
-                ids = [code_to_id[c] for c in codes if c in code_to_id]
-                if ids:
-                    conn.execute(
-                        """
-                        INSERT INTO curated_tours
-                            (title, category, description, estimated_minutes, artwork_ids_json, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                        """,
-                        (title, cat, desc, mins, json.dumps(ids), now),
-                    )
-            conn.commit()
-        # Popola percorsi tematici ufficiali Uffizi se assenti
-        uff_tours = conn.execute(
-            "SELECT COUNT(*) FROM curated_tours WHERE museum_id = 'uffizi'"
-        ).fetchone()[0]
-        if uff_tours == 0:
-            code_to_id = {
-                r["code"]: r["id"]
-                for r in conn.execute(
-                    "SELECT id, code FROM artworks WHERE museum_id = 'uffizi'"
-                ).fetchall()
-            }
-            uffizi_seed_tours = [
+            ],
+        )
+        _seed_curated_tours(
+            conn,
+            "uffizi",
+            [
                 (
                     "Botticelli e Leonardo",
                     "Collezione",
@@ -145,22 +122,37 @@ def init_db() -> None:
                     25,
                     ["UFF-1437", "UFF-1351", "UFF-5312"],
                 ),
-            ]
-            now = utc_now_iso()
-            for title, cat, desc, mins, codes in uffizi_seed_tours:
-                ids = [code_to_id[c] for c in codes if c in code_to_id]
-                if ids:
-                    conn.execute(
-                        """
-                        INSERT INTO curated_tours
-                            (museum_id, title, category, description, estimated_minutes, artwork_ids_json, created_at)
-                        VALUES ('uffizi', ?, ?, ?, ?, ?, ?)
-                        """,
-                        (title, cat, desc, mins, json.dumps(ids), now),
-                    )
-            conn.commit()
+            ],
+        )
     finally:
         conn.close()
+
+
+def _seed_curated_tours(conn: sqlite3.Connection, museum_id: str, tours: list[tuple]) -> None:
+    count = conn.execute(
+        "SELECT COUNT(*) FROM curated_tours WHERE museum_id = ?", (museum_id,)
+    ).fetchone()[0]
+    if count > 0:
+        return
+    code_to_id = {
+        r["code"]: r["id"]
+        for r in conn.execute(
+            "SELECT id, code FROM artworks WHERE museum_id = ?", (museum_id,)
+        ).fetchall()
+    }
+    now = utc_now_iso()
+    for title, cat, desc, mins, codes in tours:
+        ids = [code_to_id[c] for c in codes if c in code_to_id]
+        if ids:
+            conn.execute(
+                """
+                INSERT INTO curated_tours
+                    (museum_id, title, category, description, estimated_minutes, artwork_ids_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (museum_id, title, cat, desc, mins, json.dumps(ids), now),
+            )
+    conn.commit()
 
 
 @contextmanager

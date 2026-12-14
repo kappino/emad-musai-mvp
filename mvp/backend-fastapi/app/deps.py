@@ -104,6 +104,13 @@ class AuthenticatedCurator:
     museum_id: str
     token_hash: str
 
+    def assert_museum(self, target_museum_id: str) -> None:
+        if target_museum_id.strip().lower() != self.museum_id.strip().lower():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Accesso negato: questo account curatore appartiene a un altro museo.",
+            )
+
 
 def get_current_curator(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),

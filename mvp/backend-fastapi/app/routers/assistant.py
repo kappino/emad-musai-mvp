@@ -13,6 +13,8 @@ from ..llm import generate_text
 from ..schemas import AssistantChatIn, AssistantChatOut, SuggestedArtworkOut
 
 logger = logging.getLogger("musai.assistant")
+from ..utils import LANG_LABEL, clean_room_name
+
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 
 _MUSEUM_META = {
@@ -77,7 +79,7 @@ async def museum_assistant_chat(
             else f"NON ESPOSTA ({a['status']}: {a['status_note']})"
         )
         catalog_lines.append(
-            f"- [ID {a['id']}] {a['title']} ({a['artist']}) | {a['floor_label']}, {a['room'].replace(' (Open Data)', '')} | {st}"
+            f"- [ID {a['id']}] {a['title']} ({a['artist']}) | {a['floor_label']}, {clean_room_name(a['room'])} | {st}"
         )
 
     tours_lines = [
@@ -86,10 +88,9 @@ async def museum_assistant_chat(
     ]
 
     museum_desc = _MUSEUM_META.get(mid, _MUSEUM_META["mann"])
-    lang_map = {"it": "italiano", "en": "English", "es": "español", "fr": "français"}
     system_prompt = (
         f"Sei l'assistente ufficiale in-app di {museum_desc} ({len(all_artworks)} opere in catalogo). "
-        f"Rispondi in {lang_map.get(payload.language, 'italiano')} in modo chiaro, pratico e sintetico (max 110 parole). "
+        f"Rispondi in {LANG_LABEL.get(payload.language, 'italiano')} in modo chiaro, pratico e sintetico (max 110 parole). "
         "Aiuta il visitatore a orientarsi tra le sale, trovare opere specifiche, verificare se un'opera è in prestito/restauro "
         "o scegliere un percorso in base al tempo disponibile. Usa SOLO i dati reali qui sotto senza inventare sale o orari.\n\n"
         "OPERE PERTINENTI E PRINCIPALI IN CATALOGO:\n"
@@ -135,7 +136,7 @@ async def museum_assistant_chat(
                 SuggestedArtworkOut(
                     id=a["id"],
                     title=a["title"],
-                    room=a["room"].replace(" (Open Data)", ""),
+                    room=clean_room_name(a["room"]),
                     floor_label=a["floor_label"],
                     status=a["status"],
                 )

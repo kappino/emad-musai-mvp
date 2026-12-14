@@ -27,25 +27,15 @@ from ..schemas import (
 from ..security import utc_now_iso
 
 logger = logging.getLogger("musai.artworks")
+from ..utils import LANG_LABEL, MUSEUM_NAMES, clean_room_name, ensure_https
+
 router = APIRouter(tags=["museum"])
 _ARTWORK_LIST = TypeAdapter(list[ArtworkOut])
-
-_LANG_LABEL = {
-    "it": "italiano",
-    "en": "English",
-    "es": "español",
-    "fr": "français",
-}
 
 _TONE_INSTRUCTION = {
     "standard": "Usa un tono divulgativo, chiaro e coinvolgente (max 120 parole).",
     "kids": "Spiega in modo semplice, giocoso e curioso adatto a bambini di 8-10 anni (max 100 parole).",
     "expert": "Usa un registro storico-artistico approfondito e terminologia tecnica precisa (max 160 parole).",
-}
-
-_MUSEUM_NAMES = {
-    "mann": "MANN (Museo Archeologico Nazionale di Napoli)",
-    "uffizi": "Galleria degli Uffizi di Firenze",
 }
 
 
@@ -110,8 +100,7 @@ async def get_artwork_image(artwork_id: int):
         raise HTTPException(status_code=404, detail="Immagine non disponibile.")
 
     url = row["image_url"].strip()
-    if url.startswith("http://"):
-        url = "https://" + url[len("http://"):]
+    url = ensure_https(url)
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname not in _ALLOWED_IMG_HOSTS:
         raise HTTPException(status_code=404, detail="Host immagine non consentito.")
@@ -139,8 +128,7 @@ async def get_artwork_image(artwork_id: int):
                 resp = await client.get(cur_url)
                 if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
                     nxt = urljoin(cur_url, resp.headers["location"])
-                    if nxt.startswith("http://"):
-                        nxt = "https://" + nxt[len("http://"):]
+                    nxt = ensure_https(nxt)
                     nxt_parsed = urlsplit(nxt)
                     if nxt_parsed.scheme != "https" or nxt_parsed.hostname not in _ALLOWED_IMG_HOSTS:
                         raise HTTPException(status_code=404, detail="Redirect immagine non consentito.")
@@ -241,7 +229,7 @@ def _tour_block(conn, art: dict, tour) -> str:
         s = stops[i]
         mark = " <- IL VISITATORE È QUI" if i == current else ""
         closed = "" if s["status"] == "exhibited" else " (NON ESPOSTA)"
-        room = s["room"].replace(" (Open Data)", "")
+        room = clean_room_name(s["room"])
         return f"{i + 1}. {s['title']} | {s['floor_label']}, {room}{closed}{mark}"
 
     first, last = (
@@ -314,13 +302,13 @@ async def ask_artwork_guide(
         "restoration": f"NON esposta: in restauro. {art['status_note']}",
     }[art["status"]]
 
-    museum_name = _MUSEUM_NAMES.get(
+    museum_name = MUSEUM_NAMES.get(
         art.get("museum_id", "mann"),
         "MANN (Museo Archeologico Nazionale di Napoli)",
     )
     system_prompt = (
         f"Sei MusAI, guida museale ufficiale di {museum_name}. "
-        f"Rispondi ESCLUSIVAMENTE in {_LANG_LABEL[payload.language]}. "
+        f"Rispondi ESCLUSIVAMENTE in {LANG_LABEL[payload.language]}. "
         f"{_TONE_INSTRUCTION[payload.tone]} "
         "Basa la risposta in modo fedele sui dati della scheda ufficiale del curatore qui sotto. "
         "Se il visitatore chiede informazioni non presenti o fuori contesto, dillo con onestà senza inventare fatti.\n\n"
@@ -434,7 +422,7 @@ async def narrate_tour_stop(
         if art["museum_id"] == "uffizi"
         else "Museo Archeologico Nazionale di Napoli (MANN)"
     )
-    clean_room = art["room"].replace(" (Open Data)", "")
+    clean_room = clean_room_name(art["room"])
     step_ctx = (
         f"Tappa {payload.step_index} di {payload.total_steps}"
         if payload.step_index and payload.total_steps
@@ -448,7 +436,7 @@ async def narrate_tour_stop(
     next_room = None
     if next_art is not None:
         next_title = next_art["title"]
-        next_room = next_art["room"].replace(" (Open Data)", "")
+        next_room = clean_room_name(next_art["room"])
         if next_art["floor"] != art["floor"]:
             floor_change = True
             direction = "salire" if next_art["floor"] > art["floor"] else "scendere"
@@ -477,7 +465,7 @@ async def narrate_tour_stop(
 
     system_prompt = (
         f"Sei MusAI, guida museale dal vivo di {museum_name}. "
-        f"Scrivi ESCLUSIVAMENTE in {_LANG_LABEL[payload.language]}. "
+        f"Scrivi ESCLUSIVAMENTE in {LANG_LABEL[payload.language]}. "
         f"{_TONE_INSTRUCTION[payload.tone]} "
         "Racconta l'opera in modo narrativo, evocativo e dettagliato (2 brevi paragrafi fluidi, adatti sia alla lettura che all'ascolto in audioguida), "
         "restando rigorosamente fedele ai fatti della scheda ufficiale: non inventare date, aneddoti o dettagli non presenti.\n\n"

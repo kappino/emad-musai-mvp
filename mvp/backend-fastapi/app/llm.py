@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass
 
@@ -69,6 +70,7 @@ async def _call_openai_compatible(
     system_prompt: str,
     user_prompt: str,
     temperature: float,
+    json_mode: bool = False,
 ) -> tuple[str, int, int]:
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -84,6 +86,8 @@ async def _call_openai_compatible(
     }
     if "gpt-oss" in model.lower():
         payload["reasoning_effort"] = "low"
+    if json_mode:
+        payload["response_format"] = {"type": "json_object"}
     async with httpx.AsyncClient(timeout=LLM_TIMEOUT_SECONDS) as client:
         resp = await client.post(f"{base_url}/chat/completions", headers=headers, json=payload)
         resp.raise_for_status()
@@ -101,6 +105,7 @@ async def _call_gemini(
     system_prompt: str,
     user_prompt: str,
     temperature: float,
+    json_mode: bool = False,
 ) -> tuple[str, int, int]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     headers = {
@@ -136,6 +141,7 @@ async def generate_text(
     temperature: float = 0.3,
     provider_override: str | None = None,
     model_override: str | None = None,
+    json_mode: bool = False,
 ) -> LlmResult:
     """Client Multi-LLM dinamico: supporta groq | gemini | local (llama-server)."""
     provider = (provider_override or LLM_PROVIDER).lower()
@@ -168,6 +174,7 @@ async def generate_text(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             temperature=temperature,
+            json_mode=json_mode,
         )
     elif provider == "gemini":
         model = model_override or GEMINI_MODEL
@@ -195,6 +202,7 @@ async def generate_text(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             temperature=temperature,
+            json_mode=json_mode,
         )
     else:
         raise ValueError(f"Provider LLM non supportato: {provider}")
@@ -212,21 +220,30 @@ async def generate_text(
     return res
 
 
-def parse_json_draft(raw_text: str, fallback_title: str) -> tuple[str, str]:
-    """Estrae {'summary': ..., 'description': ...} dalla risposta JSON dell'LLM."""
+def extract_json_object(raw_text: str) -> dict:
+    """Estrae il primo oggetto JSON valido da una risposta testuale LLM."""
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
-        cleaned = cleaned.strip("`")
-        if cleaned.lower().startswith("json"):
-            cleaned = cleaned[4:].strip()
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s*```$", "", cleaned).strip()
+    match = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
+    if not match:
+        return {}
     try:
-        obj = json.loads(cleaned)
+        parsed = json.loads(match.group(0))
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def parse_json_draft(raw_text: str, fallback_title: str) -> tuple[str, str]:
+    """Estrae {'summary': ..., 'description': ...} dalla risposta JSON dell'LLM."""
+    obj = extract_json_object(raw_text)
+    if obj:
         summary = str(obj.get("summary", "")).strip()
         description = str(obj.get("description", "")).strip()
         if summary and description:
             return summary, description
-    except Exception:
-        pass
     # Fallback pulito se il modello non ha restituito JSON valido
     lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
     summary = lines[0][:280] if lines else f"Scheda sintetica di {fallback_title}."

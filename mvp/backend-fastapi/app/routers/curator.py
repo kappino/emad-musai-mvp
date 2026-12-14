@@ -1,4 +1,5 @@
 import logging
+import sqlite3
 import re
 import sqlite3
 from collections import defaultdict
@@ -32,15 +33,9 @@ from ..schemas import (
 from ..security import utc_now_iso
 
 logger = logging.getLogger("musai.curator")
+from ..utils import clean_room_name, ensure_https
+
 router = APIRouter(tags=["curator"])
-
-
-def _assert_same_museum(curator: AuthenticatedCurator, target_museum_id: str) -> None:
-    if target_museum_id.strip().lower() != curator.museum_id.strip().lower():
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Accesso negato: questo account curatore appartiene a un altro museo.",
-        )
 
 
 @router.post(
@@ -52,7 +47,7 @@ def create_artwork(
     payload: ArtworkUpsertRequest,
     curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
-    _assert_same_museum(curator, payload.museum_id)
+    curator.assert_museum(payload.museum_id)
     updated_at = utc_now_iso()
     try:
         with get_db() as conn:
@@ -97,7 +92,7 @@ def update_artwork(
     payload: ArtworkUpsertRequest,
     curator: AuthenticatedCurator = Depends(get_current_curator),
 ):
-    _assert_same_museum(curator, payload.museum_id)
+    curator.assert_museum(payload.museum_id)
     updated_at = utc_now_iso()
     try:
         with get_db() as conn:
@@ -106,7 +101,7 @@ def update_artwork(
             ).fetchone()
             if existing is None:
                 raise HTTPException(status_code=404, detail="Opera non trovata.")
-            _assert_same_museum(curator, existing["museum_id"])
+            curator.assert_museum(existing["museum_id"])
             cur = conn.execute(
                 """
                 UPDATE artworks SET
@@ -160,7 +155,7 @@ def update_artwork_availability(
         ).fetchone()
         if existing is None:
             raise HTTPException(status_code=404, detail="Opera non trovata.")
-        _assert_same_museum(curator, existing["museum_id"])
+        curator.assert_museum(existing["museum_id"])
         row = conn.execute(
             """
             UPDATE artworks SET status = ?, status_note = ?, updated_at = ?
@@ -179,25 +174,51 @@ def update_artwork_availability(
     return ArtworkOut(**dict(row))
 
 
-async def _fetch_wikipedia_extract(title: str) -> str:
-    """Recupera best-effort l'estratto ufficiale da Wikipedia IT per evitare allucinazioni."""
+async def _fetch_wikipedia_extract(title: str, artist: str = "") -> str:
     clean = title.strip()
     if not clean:
         return ""
-    url = f"https://it.wikipedia.org/api/rest_v1/page/summary/{quote(clean.replace(' ', '_'))}"
+    headers = {"User-Agent": "MusAI-MuseumGuide/1.0 (https://musai.kappino.me)"}
     try:
-        async with httpx.AsyncClient(
-            timeout=4.0,
-            follow_redirects=True,
-            headers={"User-Agent": "MusAI-MuseumGuide/1.0 (https://musai.kappino.me)"},
-        ) as client:
-            resp = await client.get(url)
+        async with httpx.AsyncClient(timeout=5.0, follow_redirects=True, headers=headers) as client:
+            # 1. Tentativo diretto
+            direct_url = f"https://it.wikipedia.org/api/rest_v1/page/summary/{quote(clean.replace(' ', '_'))}"
+            resp = await client.get(direct_url)
             if resp.status_code == 200:
-                extract = (resp.json().get("extract") or "").strip()
-                if extract:
-                    return extract[:1200]
-    except Exception:
-        pass
+                data = resp.json()
+                if data.get("type") != "disambiguation" and (data.get("extract") or "").strip():
+                    return data["extract"].strip()[:1200]
+
+            # 2. Fallback: ricerca per titolo (+ autore se presente)
+            query = f"{clean} {artist}".strip() if artist and "anonimo" not in artist.lower() else clean
+            search = await client.get(
+                "https://it.wikipedia.org/w/api.php",
+                params={
+                    "action": "query",
+                    "list": "search",
+                    "srsearch": query,
+                    "srlimit": 2,
+                    "format": "json",
+                },
+            )
+            if search.status_code != 200:
+                logger.warning("Wikipedia search HTTP %s per '%s'", search.status_code, query)
+                return ""
+
+            hits = search.json().get("query", {}).get("search") or []
+            for hit in hits:
+                page_title = hit.get("title", "")
+                if not page_title:
+                    continue
+                s_resp = await client.get(
+                    f"https://it.wikipedia.org/api/rest_v1/page/summary/{quote(page_title.replace(' ', '_'))}"
+                )
+                if s_resp.status_code == 200:
+                    data = s_resp.json()
+                    if data.get("type") != "disambiguation" and (data.get("extract") or "").strip():
+                        return data["extract"].strip()[:1200]
+    except Exception as exc:
+        logger.warning("Errore fetch Wikipedia per '%s': %s", clean, exc)
     return ""
 
 
@@ -207,7 +228,7 @@ async def generate_curator_draft(
     _: AuthenticatedCurator = Depends(get_current_curator),
 ):
     """Copilot Curatore: genera riassunto breve + scheda completa con grounding Wikipedia."""
-    wiki_extract = await _fetch_wikipedia_extract(payload.title)
+    wiki_extract = await _fetch_wikipedia_extract(payload.title, payload.artist)
     system_prompt = (
         "Sei un curatore museale senior. Trasforma gli appunti e le fonti fornite in una scheda museale "
         "chiara e accurata in italiano. Restituisci SOLO un oggetto JSON valido con due chiavi: "
@@ -239,6 +260,7 @@ async def generate_curator_draft(
             temperature=0.2,
             provider_override=payload.provider,
             model_override=payload.model,
+            json_mode=True,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -266,7 +288,7 @@ def list_curator_doubts(
 ):
     """Dashboard Dubbi: opere del solo museo del curatore ordinate per numero di domande."""
     if museum_id and museum_id.strip():
-        _assert_same_museum(curator, museum_id)
+        curator.assert_museum(museum_id)
     effective_museum = curator.museum_id.strip().lower()
     sql = """
         SELECT a.id, a.title, a.room, a.status,
@@ -431,7 +453,7 @@ def get_curator_report(
             ReportArtworkStat(
                 artwork_id=r["id"],
                 title=r["title"],
-                room=r["room"].replace(" (Open Data)", ""),
+                room=clean_room_name(r["room"]),
                 questions_count=r["questions_count"],
                 gaps_count=r["gaps_count"],
             )
@@ -441,7 +463,7 @@ def get_curator_report(
             ReportGapItem(
                 artwork_id=r["artwork_id"],
                 artwork_title=r["artwork_title"],
-                room=r["room"].replace(" (Open Data)", ""),
+                room=clean_room_name(r["room"]),
                 question=r["question"],
                 language=r["language"],
                 created_at=r["created_at"],
@@ -469,7 +491,7 @@ async def synthesize_artwork_doubts(
         ).fetchone()
         if art is None:
             raise HTTPException(status_code=404, detail="Opera non trovata.")
-        _assert_same_museum(curator, art["museum_id"])
+        curator.assert_museum(art["museum_id"])
         q_rows = conn.execute(
             "SELECT question, language FROM visitor_questions WHERE artwork_id = ? ORDER BY id DESC LIMIT 30",
             (artwork_id,),
@@ -610,9 +632,7 @@ async def preview_opendata_artworks(
         raw_inc = ((row.get("inception") or {}).get("value") or "").strip()
         period = raw_inc[:4] if len(raw_inc) >= 4 and raw_inc[:4].lstrip("-").isdigit() else "Età storica"
         desc = ((row.get("itemDescription") or {}).get("value") or "").strip()
-        img = ((row.get("image") or {}).get("value") or "").strip()
-        if img.startswith("http://"):
-            img = "https://" + img[len("http://"):]
+        img = ensure_https(((row.get("image") or {}).get("value") or "").strip())
 
         code = f"WD-{item_qid}"
         already = code in existing_codes or title.lower() in existing_titles
@@ -665,32 +685,36 @@ def import_opendata_artworks(
             description = (
                 f"{summary}\n\nFonte Open Data: Wikidata ({qid}) · Wikimedia Commons."
             )
-            conn.execute(
-                """
-                INSERT INTO artworks (
-                    museum_id, code, title, artist, period, floor, floor_label,
-                    room, room_order, map_x, map_y, status, status_note,
-                    summary, description, image_url, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'exhibited', '', ?, ?, ?, ?)
-                """,
-                (
-                    curator.museum_id,
-                    code,
-                    item.title,
-                    item.artist or "Autore anonimo",
-                    item.period or "Età storica",
-                    0,
-                    "Livello 0",
-                    "Da posizionare (Open Data)",
-                    99,
-                    map_x,
-                    map_y,
-                    summary[:260],
-                    description[:2000],
-                    item.image_url,
-                    now,
-                ),
-            )
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO artworks (
+                        museum_id, code, title, artist, period, floor, floor_label,
+                        room, room_order, map_x, map_y, status, status_note,
+                        summary, description, image_url, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'exhibited', '', ?, ?, ?, ?)
+                    """,
+                    (
+                        curator.museum_id,
+                        code,
+                        item.title,
+                        item.artist or "Autore anonimo",
+                        item.period or "Età storica",
+                        0,
+                        "Livello 0",
+                        "Da posizionare (Open Data)",
+                        99,
+                        map_x,
+                        map_y,
+                        summary[:260],
+                        description[:2000],
+                        item.image_url,
+                        now,
+                    ),
+                )
+            except sqlite3.IntegrityError:
+                skipped += 1
+                continue
             imported += 1
 
     return OpenDataImportResponse(imported_count=imported, skipped_count=skipped)

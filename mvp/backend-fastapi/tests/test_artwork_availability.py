@@ -456,3 +456,70 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         art_id = created.json()["id"]
         res = await self.client.get(f"/api/artworks/{art_id}/image")
         self.assertEqual(res.status_code, 404)
+
+    def test_parse_json_draft_handles_noisy_llm_output(self):
+        from app.llm import parse_json_draft
+
+        noisy = (
+            "Ecco la bozza richiesta:\n"
+            "```json\n"
+            '{"summary": "Sintesi chiara dell\'opera.", '
+            '"description": "Descrizione completa e accurata basata sulle fonti."}\n'
+            "```\n"
+            "Fammi sapere se serve altro."
+        )
+        summary, description = parse_json_draft(noisy, "Titolo Fallback")
+        self.assertEqual(summary, "Sintesi chiara dell'opera.")
+        self.assertEqual(description, "Descrizione completa e accurata basata sulle fonti.")
+
+    async def test_wikipedia_extract_falls_back_to_search(self):
+        from app.routers.curator import _fetch_wikipedia_extract
+
+        class FakeResp:
+            def __init__(self, status_code: int, payload: dict):
+                self.status_code = status_code
+                self._payload = payload
+
+            def json(self):
+                return self._payload
+
+        class FakeAsyncClient:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, exc_type, exc, tb):
+                return False
+
+            async def get(self, url: str, params: dict | None = None):
+                if "page/summary/Opera_Sconosciuta" in url:
+                    return FakeResp(404, {})
+                if "w/api.php" in url:
+                    return FakeResp(
+                        200,
+                        {
+                            "query": {
+                                "search": [
+                                    {"title": "Pagina Ambigua"},
+                                    {"title": "Opera Reale"},
+                                ]
+                            }
+                        },
+                    )
+                if "page/summary/Pagina_Ambigua" in url:
+                    return FakeResp(
+                        200,
+                        {"type": "disambiguation", "extract": "Può riferirsi a più voci."},
+                    )
+                if "page/summary/Opera_Reale" in url:
+                    return FakeResp(
+                        200,
+                        {"type": "standard", "extract": "Estratto valido dell'opera reale."},
+                    )
+                return FakeResp(404, {})
+
+        with patch("app.routers.curator.httpx.AsyncClient", FakeAsyncClient):
+            extract = await _fetch_wikipedia_extract("Opera Sconosciuta", "Autore Test")
+        self.assertEqual(extract, "Estratto valido dell'opera reale.")
