@@ -2,6 +2,7 @@ import logging
 import re
 import sqlite3
 from collections import defaultdict
+from urllib.parse import quote
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -178,28 +179,57 @@ def update_artwork_availability(
     return ArtworkOut(**dict(row))
 
 
+async def _fetch_wikipedia_extract(title: str) -> str:
+    """Recupera best-effort l'estratto ufficiale da Wikipedia IT per evitare allucinazioni."""
+    clean = title.strip()
+    if not clean:
+        return ""
+    url = f"https://it.wikipedia.org/api/rest_v1/page/summary/{quote(clean.replace(' ', '_'))}"
+    try:
+        async with httpx.AsyncClient(
+            timeout=4.0,
+            follow_redirects=True,
+            headers={"User-Agent": "MusAI-MuseumGuide/1.0 (https://musai.kappino.me)"},
+        ) as client:
+            resp = await client.get(url)
+            if resp.status_code == 200:
+                extract = (resp.json().get("extract") or "").strip()
+                if extract:
+                    return extract[:1200]
+    except Exception:
+        pass
+    return ""
+
+
 @router.post("/api/curator/artworks/ai-draft", response_model=CuratorDraftResponse)
 async def generate_curator_draft(
     payload: CuratorDraftRequest,
     _: AuthenticatedCurator = Depends(get_current_curator),
 ):
-    """Copilot Curatore: genera riassunto breve + scheda completa da appunti grezzi."""
+    """Copilot Curatore: genera riassunto breve + scheda completa con grounding Wikipedia."""
+    wiki_extract = await _fetch_wikipedia_extract(payload.title)
     system_prompt = (
-        "Sei un curatore museale senior. Trasforma gli appunti grezzi forniti in una scheda museale "
+        "Sei un curatore museale senior. Trasforma gli appunti e le fonti fornite in una scheda museale "
         "chiara e accurata in italiano. Restituisci SOLO un oggetto JSON valido con due chiavi: "
         '"summary" (1 frase incisiva max 180 caratteri) e "description" (testo divulgativo rigoroso di 80-130 parole). '
+        "Usa SOLO fatti presenti nelle note o nella fonte Wikipedia: non inventare parentele, date o dettagli non verificati. "
         "Nessun markdown o testo extra fuori dal JSON."
     )
     notes_block = (
         payload.raw_notes
         if payload.raw_notes
-        else "Nessun appunto aggiuntivo: redigi una scheda chiara basandoti solo sui metadati ufficiali sopra, senza inventare dettagli non verificabili."
+        else "Nessun appunto aggiuntivo: basati solo sui metadati ufficiali e sull'eventuale fonte Wikipedia."
+    )
+    wiki_block = (
+        f"\n\nFonte enciclopedica verificata (Wikipedia):\n{wiki_extract}"
+        if wiki_extract
+        else ""
     )
     user_prompt = (
         f"Titolo: {payload.title}\n"
         f"Autore: {payload.artist or 'Non specificato'}\n"
         f"Periodo: {payload.period or 'Non specificato'}\n"
-        f"Appunti del curatore:\n{notes_block}"
+        f"Appunti del curatore:\n{notes_block}{wiki_block}"
     )
     try:
         res = await generate_text(
