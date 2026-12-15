@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
 import 'package:musai_app/models/map_landmarks.dart';
 import 'package:musai_app/widgets/route_map_panels.dart';
+import 'package:musai_app/widgets/route_map_pin.dart';
 
 Artwork _artwork(int id, String title) => Artwork.fromJson({
   'id': id,
@@ -17,6 +18,35 @@ Artwork _artwork(int id, String title) => Artwork.fromJson({
 });
 
 void main() {
+  testWidgets('cluster pin uses injected visit state and forwards taps', (tester) async {
+    final artwork = _artwork(3, 'Toro Farnese');
+    var tapped = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Stack(
+            children: [
+              RouteArtworkClusterPin(
+                cluster: [artwork],
+                stopByArtId: const {},
+                isVisited: (_) => true,
+                selectedArtworkId: null,
+                width: 100,
+                height: 100,
+                onTap: () => tapped = true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('✓'), findsOneWidget);
+    await tester.tap(find.text('✓'));
+    expect(tapped, isTrue);
+  });
+
   group('RouteMapSearchPanel', () {
     testWidgets('forwards a selected result to the owning screen', (tester) async {
       final controller = TextEditingController();
