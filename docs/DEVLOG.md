@@ -206,3 +206,11 @@
   - Il fallback flutter_tts imposta la locale richiesta e seleziona esplicitamente una voce con locale esatto; accetta una variante regionale della stessa lingua, ma non seleziona mai una voce appartenente a un'altra lingua.
   - Aggiunti test Flutter per mapping delle locale e selezione delle voci, oltre a un test backend che verifica la corrispondenza tra lingua richiesta e voce neurale Microsoft configurata.
   - La sintesi neurale resta prioritaria quando la cache è pronta o la risposta arriva entro il budget; in caso contrario la riproduzione parte dal motore locale senza attendere il timeout di rete completo.
+
+
+- **2026-12-15 (Allineamento privacy e flussi AI cloud):**
+  - Chiarito che il backend FastAPI/SQLite è self-hosted, ma l'MVP non tratta tutti i dati in locale: l'audio registrato viene inviato a Groq Whisper per STT; prompt e contesto catalografico pertinente vengono inviati al provider LLM (Groq nella configurazione corrente); il testo narrativo viene inviato al servizio Microsoft Edge online tramite `edge-tts`.
+  - La documentazione Groq indica una retention standard degli input/output fino a 30 giorni, salvo Zero Data Retention o accordi applicabili. La configurazione effettiva dell'account e gli accordi devono essere verificati prima di dichiarare una retention diversa.
+  - `edge-tts` usa il servizio online di Microsoft Edge e non equivale a una risorsa Azure Speech dedicata con regione, SLA e configurazione contrattuale esplicita.
+  - Rimossi i claim assoluti di conformità GDPR associati al solo modello Qwen locale: la modalità LLM locale evita il trasferimento del prompt al provider LLM, ma nell'MVP STT/TTS restano esterni. La conformità richiede una valutazione completa di ruoli, basi giuridiche, informativa, DPA, trasferimenti e retention.
+  - Sviluppi futuri: valutare Azure Speech come integrazione TTS commerciale formalizzata e un motore TTS offline/on-premise (Piper o alternativa verificata). La connettività resta un prerequisito dell'MVP per le funzionalità AI/voce.
