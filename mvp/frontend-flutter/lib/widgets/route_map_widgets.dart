@@ -214,8 +214,8 @@ class RouteStopRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       stop.available
-                          ? '${stop.artwork.floorLabel} · ${stop.artwork.room}'
-                          : stop.warning,
+                          ? 'Tappa ${stop.step} · ${stop.artwork.floorLabel} · ${stop.artwork.room}'
+                          : 'Tappa ${stop.step} · ${stop.warning}',
                       style: TextStyle(
                         fontSize: 12,
                         color: stop.available
