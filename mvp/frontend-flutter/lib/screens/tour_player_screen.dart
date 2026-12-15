@@ -10,7 +10,8 @@ import '../services/voice_guide_service.dart';
 import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
-import '../widgets/status_badge.dart';
+import '../widgets/tour_player_panels.dart';
+import '../widgets/tour_player_sheets.dart';
 
 /// Restituisce domande rapide contestuali all'opera (valide per tutte le 173 opere).
 List<String> curiosityHooksFor(Artwork art) {
@@ -176,7 +177,9 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${art.title}: ${art.statusNote.isNotEmpty ? art.statusNote : art.statusLabel}. Puoi proseguire con la tappa successiva.',
+            '${art.title}: '
+            '${art.statusNote.isNotEmpty ? art.statusNote : art.statusLabel}. '
+            'Puoi proseguire con la tappa successiva.',
           ),
         ),
       );
@@ -266,141 +269,28 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   }
 
   void _openStopsDrawer() {
-    showModalBottomSheet<void>(
+    showTourStopsSheet(
       context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: true,
-      shape: MuseumTheme.sheetShape,
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.55,
-        maxChildSize: 0.85,
-        builder: (_, scrollCtrl) => Column(
-          children: [
-            const SizedBox(height: 10),
-            MuseumTheme.sheetHandle(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${widget.tourTitle} (${widget.stops.length} tappe)',
-                      style: MuseumTheme.serifTitle(size: 16.5),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: ListView.builder(
-                controller: scrollCtrl,
-                itemCount: widget.stops.length,
-                itemBuilder: (_, i) {
-                  final s = widget.stops[i];
-                  final active = i == _index;
-                  return ListTile(
-                    selected: active,
-                    leading: ArtworkPhoto(
-                      artwork: s,
-                      width: 42,
-                      height: 42,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    title: Text(
-                      '${i + 1}. ${s.title}',
-                      style: TextStyle(
-                        fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    subtitle: Text(
-                      s.isExhibited
-                          ? '${s.floorLabel} · ${s.room.split('·').first.trim()}'
-                          : '${s.statusLabel}${s.statusNote.isEmpty ? '' : ' · ${s.statusNote}'}',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: s.isExhibited
-                            ? MuseumTheme.mutedInk
-                            : const Color(0xFF92400E),
-                      ),
-                    ),
-                    trailing: active
-                        ? const Icon(Icons.graphic_eq, size: 18)
-                        : null,
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _pageCtrl.jumpToPage(i);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
+      tourTitle: widget.tourTitle,
+      stops: widget.stops,
+      activeIndex: _index,
+      onStopSelected: _pageCtrl.jumpToPage,
     );
   }
 
   void _openStyleSheet() {
-    showModalBottomSheet<void>(
+    showTourStyleSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: MuseumTheme.sheetShape,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Lingua e stile', style: MuseumTheme.serifTitle(size: 17)),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final (code, label) in [
-                    ('it', 'Italiano'),
-                    ('en', 'English'),
-                    ('es', 'Español'),
-                    ('fr', 'Français'),
-                  ])
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: _language == code,
-                      onSelected: (_) {
-                        setState(() => _language = code);
-                        setModal(() {});
-                        _ensureNarration(_index);
-                      },
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final (code, label) in [
-                    ('standard', 'Divulgativo'),
-                    ('kids', 'Bambini'),
-                    ('expert', 'Esperto'),
-                  ])
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: _tone == code,
-                      onSelected: (_) {
-                        setState(() => _tone = code);
-                        setModal(() {});
-                        _ensureNarration(_index);
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+      language: _language,
+      tone: _tone,
+      onLanguageChanged: (language) {
+        setState(() => _language = language);
+        _ensureNarration(_index);
+      },
+      onToneChanged: (tone) {
+        setState(() => _tone = tone);
+        _ensureNarration(_index);
+      },
     );
   }
 
@@ -536,477 +426,75 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                 final answers = _answersByArtId[stop.id] ?? const [];
 
                 if (!_showText) {
-                  // VISTA OPERA (stile musa.guide: pulita, ariosa, foto grande al centro)
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
-                    child: Column(
-                      children: [
-                        if (!stop.isExhibited)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [StatusBadge(status: stop.status)],
-                            ),
-                          ),
-                        Expanded(
-                          child: Center(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: ArtworkPhoto(
-                                artwork: stop,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          stop.title,
-                          textAlign: TextAlign.center,
-                          style: MuseumTheme.serifTitle(size: 19),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          '${stop.artist} · ${stop.period}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: MuseumTheme.mutedInk,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
+                  return TourPlayerArtworkView(artwork: stop);
                 }
 
-                // VISTA TESTO & CONVERSAZIONE (narrazione guidata AI + Q&A)
-                final nKey = _narrationKey(idx);
-                final narration = _narrations[nKey];
-                final isNarrating = _loadingNarrations.contains(nKey);
-                final stopNext = idx + 1 < widget.stops.length
+                final narrationKey = _narrationKey(idx);
+                final narration = _narrations[narrationKey];
+                final isNarrating = _loadingNarrations.contains(narrationKey);
+                final nextStop = idx + 1 < widget.stops.length
                     ? widget.stops[idx + 1]
                     : null;
 
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                  children: [
-                    if (!stop.isExhibited && stop.statusNote.isNotEmpty)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(11),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFEF3C7),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          stop.statusNote,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF78350F),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    if (isNarrating && narration == null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: accent,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              'La guida sta preparando il racconto della tappa...',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: MuseumTheme.mutedInk,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else if (!isNarrating && narration == null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: () => _ensureNarration(idx),
-                            style: TextButton.styleFrom(
-                              foregroundColor: accent,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            icon: const Icon(Icons.refresh_rounded, size: 15),
-                            label: const Text(
-                              'Genera racconto guidato AI',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    SpokenHighlightText(
-                      text: narration ?? stop.description,
-                      active: _speaking && idx == _index,
-                      progress: _voice.progress,
-                      accent: accent,
-                      style: const TextStyle(
-                        fontSize: 16.2,
-                        height: 1.58,
-                        color: Color(0xFF232220),
-                      ),
-                    ),
-                    if (stopNext != null) ...[
-                      const SizedBox(height: 14),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () => _goTo(idx + 1),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF6F5F1),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: MuseumTheme.border),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                stopNext.floor != stop.floor
-                                    ? Icons.stairs_rounded
-                                    : Icons.arrow_forward_rounded,
-                                size: 17,
-                                color: accent,
-                              ),
-                              const SizedBox(width: 9),
-                              Expanded(
-                                child: Text(
-                                  'Prossima tappa: ${stopNext.title} · ${stopNext.floorLabel}, ${stopNext.room.split('·').first.trim()}',
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: MuseumTheme.ink,
-                                  ),
-                                ),
-                              ),
-                              const Icon(
-                                Icons.chevron_right_rounded,
-                                size: 18,
-                                color: MuseumTheme.mutedInk,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (answers.isNotEmpty) ...[
-                      const SizedBox(height: 18),
-                      const Divider(),
-                      const SizedBox(height: 10),
-                      for (final ans in answers)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                ans.question,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: accent,
-                                ),
-                              ),
-                              const SizedBox(height: 5),
-                              SpokenHighlightText(
-                                text: ans.answer,
-                                active: _speakingAnswerId == ans.hashCode,
-                                progress: _voice.progress,
-                                accent: accent,
-                                style: const TextStyle(
-                                  fontSize: 15.5,
-                                  height: 1.55,
-                                  color: MuseumTheme.ink,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              SpeakReplyButton(
-                                speaking: _speakingAnswerId == ans.hashCode,
-                                accent: accent,
-                                onTap: () => _toggleAnswerVoice(ans),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                    if (_asking)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 15,
-                              height: 15,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                            SizedBox(width: 10),
-                            Text(
-                              'Sto rispondendo...',
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                color: MuseumTheme.mutedInk,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
+                return TourPlayerConversationView(
+                  artwork: stop,
+                  nextArtwork: nextStop,
+                  narration: narration,
+                  isNarrating: isNarrating,
+                  isSpeaking: _speaking && idx == _index,
+                  isAsking: _asking,
+                  answers: answers,
+                  speakingAnswerId: _speakingAnswerId,
+                  speechProgress: _voice.progress,
+                  accent: accent,
+                  onGenerateNarration: () => _ensureNarration(idx),
+                  onOpenNext: () => _goTo(idx + 1),
+                  onSpeakAnswer: _toggleAnswerVoice,
                 );
               },
             ),
           ),
 
-          // Docked Musa-style Bottom Controls:
-          // 1) Scrollable pill bar: [Leggi testo / Mostra opera] + curiosity hooks
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              children: [
-                ActionChip(
-                  avatar: Icon(
-                    _showText ? Icons.image_outlined : Icons.subject_rounded,
-                    size: 16,
-                    color: MuseumTheme.ink,
-                  ),
-                  label: Text(
-                    _showText ? 'Mostra opera' : 'Leggi testo',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  backgroundColor: const Color(0xFFF3F2EE),
-                  onPressed: () {
-                    setState(() => _showText = !_showText);
-                    if (_showText) _ensureNarration(_index);
-                  },
-                ),
-                const SizedBox(width: 6),
-                for (final h in hooks) ...[
-                  ActionChip(
-                    label: Text(h, style: const TextStyle(fontSize: 12)),
-                    backgroundColor: Colors.white,
-                    onPressed: _asking ? null : () => _ask(art, h),
-                  ),
-                  const SizedBox(width: 6),
-                ],
-              ],
-            ),
+          // Quick actions are a separate presentation component.
+          TourPlayerQuickActions(
+            showText: _showText,
+            hooks: hooks,
+            isAsking: _asking,
+            onToggleText: () {
+              setState(() => _showText = !_showText);
+              if (_showText) _ensureNarration(_index);
+            },
+            onAsk: (question) => _ask(art, question),
           ),
 
-          // 2) "Chiedi qualsiasi cosa..." pill input + bottom action row
-          SafeArea(
-            top: false,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFECEAE4))),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: _inputCtrl,
-                    style: const TextStyle(fontSize: 14),
-                    decoration: InputDecoration(
-                      hintText: _listening
-                          ? 'Registrazione attiva... tocca ■ per trascrivere'
-                          : 'Chiedi qualsiasi cosa su quest\'opera...',
-                      hintStyle: TextStyle(
-                        color: _listening ? accent : const Color(0xFF9C9992),
-                        fontSize: 13.5,
-                      ),
-                      filled: true,
-                      fillColor: const Color(0xFFF6F5F2),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: _listening
-                            ? BorderSide(color: accent, width: 1.2)
-                            : BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        borderSide: BorderSide(color: accent, width: 1.2),
-                      ),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 11,
-                      ),
-                      suffixIcon: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: _listening
-                                ? 'Ferma dettatura'
-                                : 'Detta domanda a voce',
-                            icon: Container(
-                              width: 30,
-                              height: 30,
-                              decoration: BoxDecoration(
-                                color: _listening
-                                    ? accent
-                                    : const Color(0xFFEBE9E3),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Center(
-                                child: MicGlyphIcon(
-                                  listening: _listening,
-                                  size: 16,
-                                  color: _listening
-                                      ? Colors.white
-                                      : MuseumTheme.ink,
-                                ),
-                              ),
-                            ),
-                            onPressed: _asking ? null : _toggleDictation,
-                          ),
-                          IconButton(
-                            tooltip: 'Invia domanda',
-                            icon: Icon(
-                              Icons.arrow_upward_rounded,
-                              size: 20,
-                              color: _inputCtrl.text.trim().length >= 3
-                                  ? MuseumTheme.ink
-                                  : const Color(0xFFB5B2AA),
-                            ),
-                            onPressed: _inputCtrl.text.trim().length >= 3
-                                ? () => _ask(art)
-                                : null,
-                          ),
-                        ],
-                      ),
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _ask(art),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      // Tappe list pill
-                      OutlinedButton.icon(
-                        onPressed: _openStopsDrawer,
-                        style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(22),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 9,
-                          ),
-                        ),
-                        icon: const Icon(Icons.alt_route_rounded, size: 17),
-                        label: Text(
-                          '${_index + 1}/${widget.stops.length}',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Map jump pill
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          plan.focusOnMap(art);
-                          Navigator.of(context).pop();
-                        },
-                        style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(22),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 9,
-                          ),
-                        ),
-                        icon: const Icon(Icons.map_outlined, size: 17),
-                        label: const Text(
-                          'Mappa',
-                          style: TextStyle(fontSize: 12.5),
-                        ),
-                      ),
-                      const Spacer(),
-                      // Iconic Musa-style "Prossima" pill with circular next-artwork thumbnail!
-                      FilledButton(
-                        onPressed: isLast
-                            ? () {
-                                if (_current.isExhibited &&
-                                    !plan.isVisited(_current.id)) {
-                                  plan.toggleVisited(_current.id);
-                                }
-                                Navigator.of(context).pop();
-                              }
-                            : () => _goTo(_index + 1),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: MuseumTheme.ink,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          padding: const EdgeInsets.fromLTRB(16, 7, 8, 7),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              isLast ? 'Fine ✓' : 'Prossima',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (nextArt != null) ...[
-                              const SizedBox(width: 8),
-                              ClipOval(
-                                child: ArtworkPhoto(
-                                  artwork: nextArt,
-                                  width: 26,
-                                  height: 26,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+          TourPlayerComposer(
+            controller: _inputCtrl,
+            accent: accent,
+            isListening: _listening,
+            isAsking: _asking,
+            currentStep: _index + 1,
+            totalSteps: widget.stops.length,
+            nextArtwork: nextArt,
+            isLastStep: isLast,
+            onToggleDictation: _toggleDictation,
+            onSend: () => _ask(art),
+            onInputChanged: () => setState(() {}),
+            onSubmit: (_) => _ask(art),
+            onOpenStops: _openStopsDrawer,
+            onOpenMap: () {
+              plan.focusOnMap(art);
+              Navigator.of(context).pop();
+            },
+            onAdvance: () {
+              if (isLast) {
+                if (_current.isExhibited && !plan.isVisited(_current.id)) {
+                  plan.toggleVisited(_current.id);
+                }
+                Navigator.of(context).pop();
+              } else {
+                _goTo(_index + 1);
+              }
+            },
           ),
         ],
       ),
