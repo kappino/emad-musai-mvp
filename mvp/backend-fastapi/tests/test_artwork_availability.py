@@ -297,8 +297,8 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         from app.llm import LlmResult
 
         mann = await self.catalog("mann")
-        floor0 = next(a for a in mann.values() if a["floor"] == 0)
-        floor1 = next(a for a in mann.values() if a["floor"] == 1)
+        floor0 = next(a for a in mann.values() if a["code"] == "MANN-6001")
+        floor1 = next(a for a in mann.values() if a["code"] == "MANN-10020")
         fake_res = LlmResult(
             text="Racconto evocativo. Bene, la prossima tappa è al Livello 1.",
             provider="groq",
@@ -325,6 +325,8 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
             sys_prompt = mock_gen.call_args.kwargs["system_prompt"]
             self.assertIn(floor1["title"], sys_prompt)
             self.assertIn("scalone", sys_prompt)
+            self.assertIn("FONTE PRIMARIA — VIDEO UFFICIALE E.LIS.A.", sys_prompt)
+            self.assertIn("Hesperides apples", sys_prompt)
 
     async def test_curator_isolation_blocks_cross_museum_access(self):
         mann_art = next(iter((await self.catalog("mann")).values()))
