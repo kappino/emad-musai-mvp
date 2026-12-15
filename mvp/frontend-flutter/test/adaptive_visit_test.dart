@@ -98,6 +98,21 @@ void main() {
     expect(result.unavailableWarnings, isEmpty);
   });
 
+  test('short official tour chooses a contiguous window around a requested stop', () {
+    final catalog = [
+      for (var id = 1; id <= 8; id++) artwork(id, 'Tappa $id'),
+    ];
+
+    final result = TourPlanner.buildOrderedTour(
+      allArtworks: catalog,
+      orderedArtworkIds: [1, 2, 3, 4, 5, 6, 7, 8],
+      minutesBudget: 30,
+      mustIncludeIds: {7},
+    );
+
+    expect(result.stops.map((item) => item.id).toList(), [4, 5, 6, 7, 8]);
+  });
+
   test('prefers the same room and skips unmapped and ineligible artworks', () {
     final missing = artwork(1, 'Ercole', status: 'on_loan');
     final sameRoom = artwork(2, 'Scultura nella stessa sala', x: 0.7);
