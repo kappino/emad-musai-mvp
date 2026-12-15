@@ -10,7 +10,6 @@ import '../services/voice_guide_service.dart';
 import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
-import '../widgets/status_badge.dart';
 import '../widgets/tour_player_panels.dart';
 
 /// Restituisce domande rapide contestuali all'opera (valide per tutte le 173 opere).
