@@ -24,7 +24,7 @@ from ..schemas import (
 from ..security import utc_now_iso
 
 logger = logging.getLogger("musai.curator.artworks")
-router = APIRouter(tags=["curator"])
+router = APIRouter()
 
 @router.post(
     "/api/curator/artworks",
