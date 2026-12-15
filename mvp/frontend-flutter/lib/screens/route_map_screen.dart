@@ -290,13 +290,27 @@ class _RouteMapScreenState extends State<RouteMapScreen>
       }
     }
 
-    final focusArtworks =
-        all.where((a) => plan.focusIds.contains(a.id)).toList()..sort((a, b) {
-          final f = isUffizi
+    final List<Artwork> focusArtworks;
+    if (plan.isOfficialGuide) {
+      // La mappa deve mostrare gli stessi step del player: non riordinare
+      // una sequenza editoriale per piano o numero di sala.
+      focusArtworks = TourPlanner.resolveInSourceOrder(
+        orderedIds: plan.focusOrder,
+        catalog: all,
+      );
+    } else {
+      focusArtworks = all
+          .where((artwork) => plan.focusIds.contains(artwork.id))
+          .toList()
+        ..sort((a, b) {
+          final floorOrder = isUffizi
               ? b.floor.compareTo(a.floor)
               : a.floor.compareTo(b.floor);
-          return f != 0 ? f : a.roomOrder.compareTo(b.roomOrder);
+          return floorOrder != 0
+              ? floorOrder
+              : a.roomOrder.compareTo(b.roomOrder);
         });
+    }
 
     final stops = <RouteStop>[];
     var step = 0;
@@ -318,11 +332,12 @@ class _RouteMapScreenState extends State<RouteMapScreen>
     }
 
     final availableStops = stops.where((s) => s.available).toList();
-    final needsAttention =
-        focusArtworks
-            .where((art) => !art.isExhibited && !plan.isVisited(art.id))
-            .toList()
-          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final needsAttention = plan.isOfficialGuide
+        ? <Artwork>[]
+        : (focusArtworks
+              .where((art) => !art.isExhibited && !plan.isVisited(art.id))
+              .toList()
+            ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt)));
     final excludedIds = {...plan.focusIds, ...plan.visitedIds};
     Artwork? missingArtwork;
     Artwork? replacement;
@@ -1271,7 +1286,9 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                               ),
                             ),
                             Text(
-                              '~$estMinutes min',
+                              plan.isOfficialGuide
+                                  ? 'tempo audio / spostamenti da verificare'
+                                  : '~$estMinutes min',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
