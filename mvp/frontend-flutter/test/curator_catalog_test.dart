@@ -6,16 +6,16 @@ Artwork _artwork({
   int id = 1,
   String title = 'Opera',
   String artist = 'Autore',
-  String code = 'MANN-001',
+  String? code,
   String room = 'Sala 1',
-  String description = 'D' * 150,
+  String description = List.filled(150, 'D').join(),
   String status = 'exhibited',
   double mapX = 0.6,
   double mapY = 0.7,
 }) => Artwork(
   id: id,
   museumId: 'mann',
-  code: code,
+  code: code ?? 'MANN-$id',
   title: title,
   artist: artist,
   period: '',
@@ -42,7 +42,12 @@ void main() {
       room: 'Sala proposta (Open Data)',
       description: 'Descrizione verificata e sufficientemente lunga.',
     ),
-    _artwork(id: 3, title: 'Toro Farnese', status: 'on_loan'),
+    _artwork(
+      id: 3,
+      title: 'Toro Farnese',
+      status: 'on_loan',
+      description: 'Descrizione breve',
+    ),
     _artwork(
       id: 4,
       title: 'Affresco',
@@ -68,7 +73,7 @@ void main() {
         filter: CuratorCatalog.enrich,
       );
 
-      expect(result.map((artwork) => artwork.id), [2, 3, 4]);
+      expect(result.map((artwork) => artwork.id), [2, 3]);
     });
 
     test('unavailable includes every non-exhibited status', () {
@@ -127,7 +132,7 @@ void main() {
     );
     expect(
       CuratorCatalog.count(artworks: artworks, filter: CuratorCatalog.enrich),
-      3,
+      2,
     );
     expect(
       CuratorCatalog.count(
