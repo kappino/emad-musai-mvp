@@ -460,6 +460,21 @@ async def narrate_tour_stop(
             if payload.next_artwork_id is not None
             else None
         )
+        official_stop = (
+            conn.execute(
+                """
+                SELECT s.video_title, s.transcript
+                FROM official_tour_stops AS s
+                JOIN official_tours AS t ON t.id = s.tour_id
+                WHERE t.museum_id = ? AND s.artwork_id = ?
+                ORDER BY s.sequence ASC
+                LIMIT 1
+                """,
+                (art["museum_id"], artwork_id),
+            ).fetchone()
+            if art["museum_id"] == "mann"
+            else None
+        )
 
     museum_name = (
         "Galleria degli Uffizi di Firenze"
@@ -503,6 +518,18 @@ async def narrate_tour_stop(
             "invitando il visitatore a fare eventuali domande finali sull'opera o sul museo."
         )
 
+    official_source_block = ""
+    if official_stop is not None:
+        official_source_block = (
+            f"FONTE PRIMARIA — VIDEO UFFICIALE E.LIS.A.: {official_stop['video_title']}\\n"
+            f"{official_stop['transcript']}\\n\\n"
+            "Usa la trascrizione come base fattuale principale. Puoi sintetizzarla e "
+            "riformularla per renderla naturale all'ascolto, ma non aggiungere opere, "
+            "date, aneddoti o dettagli che non siano supportati dalla trascrizione "
+            "o dalla scheda catalografica. Se un passaggio della trascrizione è "
+            "ambiguo, omettilo invece di completarlo con supposizioni.\\n\\n"
+        )
+
     system_prompt = (
         f"Sei MusAI, guida museale dal vivo di {museum_name}. "
         f"Scrivi ESCLUSIVAMENTE in {LANG_LABEL[payload.language]}. "
@@ -510,6 +537,7 @@ async def narrate_tour_stop(
         "Racconta l'opera in modo narrativo, evocativo e dettagliato (2 brevi paragrafi fluidi, adatti sia alla lettura che all'ascolto in audioguida), "
         "restando rigorosamente fedele ai fatti della scheda ufficiale: non inventare date, aneddoti o dettagli non presenti.\n\n"
         f"CONTESTO: {step_ctx}\n"
+        f"{official_source_block}"
         f"SCHEDA OPERA CORRENTE:\n"
         f"- Titolo: {art['title']} ({art['code']})\n"
         f"- Autore/Ambito: {art['artist']}\n"
