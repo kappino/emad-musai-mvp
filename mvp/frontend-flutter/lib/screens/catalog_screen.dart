@@ -7,7 +7,9 @@ import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
 import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
+import '../utils/catalog_filter.dart';
 import '../widgets/catalog_cards.dart';
+import '../widgets/catalog_controls.dart';
 import '../widgets/custom_voice_tour_sheet.dart';
 import '../widgets/tour_summary_sheet.dart';
 import 'artwork_detail_screen.dart';
@@ -82,17 +84,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
   List<Artwork> get _highlights =>
       _allArtworks.where((a) => !a.room.contains('(Open Data)')).toList();
 
-  List<Artwork> get _filtered {
-    final q = _query.trim().toLowerCase();
-    return _allArtworks.where((a) {
-      if (_floorFilter != null && a.floor != _floorFilter) return false;
-      if (q.isEmpty) return true;
-      return a.title.toLowerCase().contains(q) ||
-          a.artist.toLowerCase().contains(q) ||
-          a.room.toLowerCase().contains(q) ||
-          a.code.toLowerCase().contains(q);
-    }).toList();
-  }
+  List<Artwork> get _filtered => CatalogFilter.apply(
+    artworks: _allArtworks,
+    museumId: _loadedMuseumId,
+    floor: _floorFilter,
+    query: _query,
+  );
 
   Future<void> _openDetail(Artwork art) async {
     await Navigator.push(
@@ -129,7 +126,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
     if (config == null || !mounted) return;
 
-    plan.setFocusIds(config.stops.take(20).map((a) => a.id));
+    plan.setFocusIds(
+      config.stops.map((a) => a.id),
+      preserveSourceOrder: true,
+    );
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -217,9 +217,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
     if (config == null || !mounted) return;
 
+    final isCompleteOfficialGuide =
+        hasCompleteGuideDuration && config.stops.length == 43;
     context.read<VisitPlanProvider>().setFocusIds(
       config.stops.map((a) => a.id),
-      officialGuide: _loadedMuseumId == 'mann',
+      officialGuide: isCompleteOfficialGuide,
+      preserveSourceOrder: true,
     );
     Navigator.push(
       context,
@@ -492,37 +495,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
           slivers: [
             // Search Bar (sempre accessibile per trovare subito qualsiasi opera)
             SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 12),
-                child: TextField(
-                  controller: _searchCtrl,
-                  onChanged: (v) => setState(() => _query = v),
-                  style: const TextStyle(fontSize: 14),
-                  decoration: InputDecoration(
-                    hintText:
-                        'Cerca tra ${_allArtworks.length} opere, sale o artisti',
-                    hintStyle: const TextStyle(color: Color(0xFF8C8C87)),
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      size: 20,
-                      color: Color(0xFF6E6E6A),
-                    ),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 11,
-                    ),
-                    suffixIcon: _query.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.close, size: 18),
-                            onPressed: () {
-                              _searchCtrl.clear();
-                              setState(() => _query = '');
-                            },
-                          )
-                        : null,
-                  ),
-                ),
+              child: CatalogSearchField(
+                controller: _searchCtrl,
+                query: _query,
+                hintText:
+                    'Cerca tra ${_allArtworks.length} opere, sale o artisti',
+                horizontalPadding: hPad,
+                onChanged: (value) => setState(() => _query = value),
               ),
             ),
 
@@ -849,51 +828,34 @@ class _CatalogScreenState extends State<CatalogScreen> {
             // --- VISTA COLLEZIONE / RICERCA (solo quando richiesta) ---
             else ...[
               SliverToBoxAdapter(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 12),
-                  child: Row(
-                    children: [
-                      FilterTab(
-                        label: 'Tutte (${_allArtworks.length})',
-                        selected: _floorFilter == null,
-                        onTap: () => setState(() => _floorFilter = null),
+                child: CatalogFloorFilterStrip(
+                  horizontalPadding: hPad,
+                  selectedFloor: _floorFilter,
+                  options: [
+                    (floor: null, label: 'Tutte (${_allArtworks.length})'),
+                    if (!isUffizi)
+                      (
+                        floor: -1,
+                        label:
+                            'Livello -1 (${_allArtworks.where((a) => a.floor == -1).length})',
                       ),
-                      if (!isUffizi) ...[
-                        const SizedBox(width: 8),
-                        FilterTab(
-                          label:
-                              'Livello -1 (${_allArtworks.where((a) => a.floor == -1).length})',
-                          selected: _floorFilter == -1,
-                          onTap: () => setState(() => _floorFilter = -1),
-                        ),
-                        const SizedBox(width: 8),
-                        FilterTab(
-                          label: 'Livello 0 ($lvl0Count)',
-                          selected: _floorFilter == 0,
-                          onTap: () => setState(() => _floorFilter = 0),
-                        ),
-                      ],
-                      const SizedBox(width: 8),
-                      FilterTab(
-                        label: isUffizi
-                            ? '2° Piano ($lvl2Count)'
-                            : 'Livello 1 ($lvl1Count)',
-                        selected: _floorFilter == (isUffizi ? 2 : 1),
-                        onTap: () =>
-                            setState(() => _floorFilter = isUffizi ? 2 : 1),
-                      ),
-                      const SizedBox(width: 8),
-                      FilterTab(
-                        label: isUffizi
-                            ? '1° Piano ($lvl1Count)'
-                            : 'Livello 2 ($lvl2Count)',
-                        selected: _floorFilter == (isUffizi ? 1 : 2),
-                        onTap: () =>
-                            setState(() => _floorFilter = isUffizi ? 1 : 2),
-                      ),
-                    ],
-                  ),
+                    if (!isUffizi)
+                      (floor: 0, label: 'Livello 0 ($lvl0Count)'),
+                    (
+                      floor: isUffizi ? 2 : 1,
+                      label: isUffizi
+                          ? '2° Piano ($lvl2Count)'
+                          : 'Livello 1 ($lvl1Count)',
+                    ),
+                    (
+                      floor: isUffizi ? 1 : 2,
+                      label: isUffizi
+                          ? '1° Piano ($lvl1Count)'
+                          : 'Livello 2 ($lvl2Count)',
+                    ),
+                  ],
+                  onSelected: (floor) =>
+                      setState(() => _floorFilter = floor),
                 ),
               ),
               if (visible.isEmpty)
