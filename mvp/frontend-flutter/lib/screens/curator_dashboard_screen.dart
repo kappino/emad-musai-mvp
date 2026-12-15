@@ -33,7 +33,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
   String? _error;
   String _loadedMuseumId = 'mann';
   String _catalogQuery = '';
-  String _catalogFilter = 'all'; // all | enrich | unavailable
+  String _catalogFilter = 'all'; // all | enrich | unavailable | unmapped
   final TextEditingController _catalogSearchCtrl = TextEditingController();
 
   @override
@@ -502,15 +502,11 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     final q = _catalogQuery.trim().toLowerCase();
     final enrichCount = _artworks.where(_needsEnrichment).length;
     final unavailCount = _artworks.where((a) => !a.isExhibited).length;
-    final unmappedCount = _artworks
-        .where((a) => a.mapX == 0.5 && a.mapY == 0.5)
-        .length;
+    final unmappedCount = _artworks.where((a) => a.needsPlacement).length;
     final filtered = _artworks.where((a) {
       if (_catalogFilter == 'enrich' && !_needsEnrichment(a)) return false;
       if (_catalogFilter == 'unavailable' && a.isExhibited) return false;
-      if (_catalogFilter == 'unmapped' && !(a.mapX == 0.5 && a.mapY == 0.5)) {
-        return false;
-      }
+      if (_catalogFilter == 'unmapped' && !a.needsPlacement) return false;
       if (q.isEmpty) return true;
       return a.title.toLowerCase().contains(q) ||
           a.room.toLowerCase().contains(q) ||
@@ -618,7 +614,9 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        '${art.floorLabel} · ${art.room.replaceAll(' (Open Data)', '')}',
+                                        art.hasVerifiedRoom
+                                            ? '${art.floorLabel} · ${art.room.replaceAll(' (Open Data)', '')}'
+                                            : '${art.floorLabel} · ${art.room.isEmpty || art.room.startsWith('Da posizionare') ? 'Sala da assegnare' : 'Da verificare: ${art.room.replaceAll(' (Open Data)', '')}'}',
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: Color(0xFF78716C),
