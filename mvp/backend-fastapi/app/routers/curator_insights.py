@@ -20,7 +20,7 @@ from ..security import utc_now_iso
 from ..utils import clean_room_name
 
 logger = logging.getLogger("musai.curator.insights")
-router = APIRouter(tags=["curator"])
+router = APIRouter()
 
 @router.get("/api/curator/doubts", response_model=list[ArtworkDoubtSummaryOut])
 def list_curator_doubts(
