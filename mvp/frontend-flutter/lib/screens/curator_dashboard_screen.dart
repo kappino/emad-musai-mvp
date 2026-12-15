@@ -11,6 +11,7 @@ import '../widgets/curator_opendata_sheet.dart';
 import '../widgets/curator_report_sheet.dart';
 import '../widgets/simple_markdown_text.dart';
 import '../widgets/status_badge.dart';
+import '../utils/curator_catalog.dart';
 import 'admin_settings_screen.dart';
 import 'curator_artwork_editor_screen.dart';
 import 'curator_map_editor_screen.dart';
@@ -495,24 +496,24 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     );
   }
 
-  bool _needsEnrichment(Artwork a) =>
-      a.room.contains('(Open Data)') || a.description.trim().length < 140;
-
   Widget _buildCatalogTab() {
-    final q = _catalogQuery.trim().toLowerCase();
-    final enrichCount = _artworks.where(_needsEnrichment).length;
-    final unavailCount = _artworks.where((a) => !a.isExhibited).length;
-    final unmappedCount = _artworks.where((a) => a.needsPlacement).length;
-    final filtered = _artworks.where((a) {
-      if (_catalogFilter == 'enrich' && !_needsEnrichment(a)) return false;
-      if (_catalogFilter == 'unavailable' && a.isExhibited) return false;
-      if (_catalogFilter == 'unmapped' && !a.needsPlacement) return false;
-      if (q.isEmpty) return true;
-      return a.title.toLowerCase().contains(q) ||
-          a.room.toLowerCase().contains(q) ||
-          a.code.toLowerCase().contains(q) ||
-          a.artist.toLowerCase().contains(q);
-    }).toList();
+    final enrichCount = CuratorCatalog.count(
+      artworks: _artworks,
+      filter: CuratorCatalog.enrich,
+    );
+    final unavailCount = CuratorCatalog.count(
+      artworks: _artworks,
+      filter: CuratorCatalog.unavailable,
+    );
+    final unmappedCount = CuratorCatalog.count(
+      artworks: _artworks,
+      filter: CuratorCatalog.unmapped,
+    );
+    final filtered = CuratorCatalog.filter(
+      artworks: _artworks,
+      filter: _catalogFilter,
+      query: _catalogQuery,
+    );
 
     return RefreshIndicator(
       onRefresh: _load,
@@ -988,4 +989,3 @@ class _KpiCard extends StatelessWidget {
     );
   }
 }
-
