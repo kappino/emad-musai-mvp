@@ -173,3 +173,11 @@
   - Backend: `python -m unittest discover -s tests -v`: **28 test superati** in **10.662 s**.
   - Rafforzati i test Flutter dell'invariante guida ufficiale: blocco della sostituzione senza mutare `focusOrder`, guardia `officialGuide` limitata al MANN, risoluzione della sorgente con piani/sale mescolati e sotto-percorso contiguo che mantiene sequenza e metadati delle tappe.
   - I test e il DEVLOG costituiscono lo Step 0; la pipeline della PR verifica di nuovo analyzer, suite Flutter e suite backend.
+
+- **2026-12-15 (Catalog filtering and controls extraction — Step 2):**
+  - Centralizzati in `CatalogFilter` i predicati già usati dal catalogo: museo attivo, piano e ricerca testuale su titolo, artista, sala e codice; ordine della sorgente preservato.
+  - Estratti `CatalogSearchField` e `CatalogFloorFilterStrip` come widget stateless; stato query/piano e callback restano in `CatalogScreen`.
+  - Aggiunti test unitari per isolamento museo, filtro piano, ricerca normalizzata e criteri combinati, più widget test per input/clear e selezione piano.
+  - Audit del codice esistente: il catalogo non aveva un filtro per stato (lo stato è mostrato dal badge). Non è stato aggiunto un nuovo filtro per preservare il comportamento osservabile.
+  - Restano nel parent `_load`, `_openDetail`, `_startCircularTour`, `_startStackedTours` e `_openCustomVoiceTour`; nessuna modifica a planner o flag `officialGuide`.
+  - Corretto il test della ricerca per codice: la fixture assegna ora un codice inventario distinto a ogni opera, evitando corrispondenze multiple non intenzionali. Nessuna modifica alla logica di filtraggio.
