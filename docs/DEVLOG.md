@@ -166,3 +166,10 @@
     - **`groq/openai/gpt-oss-20b`**: `p50 = 869,6 ms`, `p95 = 1543,6 ms` — **`31/31` (100%)**, 0 allucinazioni.
     - **`groq/openai/gpt-oss-120b`**: `p50 = 1076,8 ms`, `p95 = 1533,9 ms` — **`31/31` (100%)**, 0 allucinazioni.
     - **`local/qwen3.6-35b-a3b` (RTX 5070 Ti)**: `p50 = 3348,0 ms`, `p95 = 4512,9 ms` — **`31/31` (100%)**, 0 allucinazioni, costo API **€0**, 100% GDPR on-premise (~3,8×–5,7× più lento di Groq ma identica accuratezza fattuale).
+
+- **2026-12-15 (Refactoring safety baseline — Step 0):**
+  - Baseline misurata sulla pipeline GitHub Actions di `main`, commit `0abf5300888b445926903ea91b2f5b8d7f7ceaec` (run `49615277436`, conclusa con successo).
+  - Flutter: `flutter analyze --no-fatal-infos` superato; `flutter test`: **33 test superati**.
+  - Backend: `python -m unittest discover -s tests -v`: **28 test superati** in **10.662 s**.
+  - Rafforzati i test Flutter dell'invariante guida ufficiale: blocco della sostituzione senza mutare `focusOrder`, guardia `officialGuide` limitata al MANN, risoluzione della sorgente con piani/sale mescolati e sotto-percorso contiguo che mantiene sequenza e metadati delle tappe.
+  - I test e il DEVLOG costituiscono lo Step 0; la pipeline della PR verifica di nuovo analyzer, suite Flutter e suite backend.

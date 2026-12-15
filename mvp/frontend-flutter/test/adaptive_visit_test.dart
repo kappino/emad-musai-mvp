@@ -78,6 +78,11 @@ void main() {
     expect(plan.focusOrder, [10, 20]);
     expect(plan.isOfficialGuide, isTrue);
     expect(plan.replaceUnavailableStop(10, 20), isFalse);
+    expect(
+      plan.focusOrder,
+      [10, 20],
+      reason: 'Una guida ufficiale non deve cambiare sequenza dopo una sostituzione rifiutata.',
+    );
 
     plan.toggleFocus(30);
     expect(plan.isOfficialGuide, isFalse);
@@ -85,11 +90,11 @@ void main() {
     plan.dispose();
   });
 
-  test('official tour ID sequence is preserved and duplicates are removed', () {
+  test('official tour ID sequence wins over mixed floor and room catalog order', () {
     final catalog = [
-      artwork(30, 'Tappa 3'),
-      artwork(10, 'Tappa 1'),
-      artwork(20, 'Tappa 2'),
+      artwork(30, 'Tappa 3', floor: 2, room: 'Sala C'),
+      artwork(10, 'Tappa 1', floor: 0, room: 'Sala A'),
+      artwork(20, 'Tappa 2', floor: 1, room: 'Sala B'),
     ];
 
     final ordered = TourPlanner.resolveInSourceOrder(
@@ -98,6 +103,22 @@ void main() {
     );
 
     expect(ordered.map((item) => item.id).toList(), [10, 30, 20]);
+    expect(ordered.map((item) => item.floor).toList(), [0, 2, 1]);
+    expect(ordered.map((item) => item.room).toList(), [
+      'Sala A',
+      'Sala C',
+      'Sala B',
+    ]);
+  });
+
+  test('official guide flag can only be set for MANN', () {
+    final uffiziPlan = VisitPlanProvider(initialMuseumId: 'uffizi');
+
+    uffiziPlan.setFocusIds([10, 20], officialGuide: true);
+
+    expect(uffiziPlan.isOfficialGuide, isFalse);
+    expect(uffiziPlan.focusOrder, [10, 20]);
+    uffiziPlan.dispose();
   });
 
   test('official ordered tour never uses catalog order or coordinates', () {
@@ -134,9 +155,16 @@ void main() {
     expect(result.unavailableWarnings.map((item) => item.id).toList(), [20]);
   });
 
-  test('short official tour chooses a contiguous window around a requested stop', () {
+  test('short official tour remains a contiguous source-ordered window', () {
     final catalog = [
-      for (var id = 1; id <= 8; id++) artwork(id, 'Tappa $id'),
+      artwork(8, 'Tappa 8', floor: 0, room: 'Sala A'),
+      artwork(2, 'Tappa 2', floor: 1, room: 'Sala B'),
+      artwork(6, 'Tappa 6', floor: 2, room: 'Sala C'),
+      artwork(1, 'Tappa 1', floor: 2, room: 'Sala C'),
+      artwork(4, 'Tappa 4', floor: 2, room: 'Sala C'),
+      artwork(3, 'Tappa 3', floor: 0, room: 'Sala A'),
+      artwork(7, 'Tappa 7', floor: 1, room: 'Sala B'),
+      artwork(5, 'Tappa 5', floor: 0, room: 'Sala A'),
     ];
 
     final result = TourPlanner.buildOrderedTour(
@@ -147,6 +175,11 @@ void main() {
     );
 
     expect(result.stops.map((item) => item.id).toList(), [4, 5, 6, 7, 8]);
+    expect(result.stops.map((item) => item.floor).toList(), [2, 0, 2, 1, 0]);
+    expect(
+      result.stops.map((item) => item.room).toList(),
+      ['Sala C', 'Sala A', 'Sala C', 'Sala B', 'Sala A'],
+    );
   });
 
   test('prefers the same room and skips unmapped and ineligible artworks', () {
