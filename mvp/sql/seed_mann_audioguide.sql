@@ -1,5 +1,5 @@
--- 0. Imposta come "Da posizionare (Open Data)" tutte le opere Open Data senza posizione verificata sulla mappa LIS
-UPDATE artworks SET room = 'Da posizionare (Open Data)' WHERE museum_id = 'mann' AND room LIKE '%(Open Data)%';
+-- Le sale Open Data restano visibili come proposte non verificate.
+-- Non cancellare le informazioni di sala già presenti nel catalogo importato.
 
 -- Seed calibrato sulla mappa ufficiale E.LIS.A. MANN (mappa-is-rid.pdf) + mann_lis_transcripts.json
 -- 1. Ricalibrazione piano/sala/coordinate e arricchimento [Audioguida MANN] per le 14 opere gia in catalogo
