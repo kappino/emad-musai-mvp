@@ -166,3 +166,10 @@
     - **`groq/openai/gpt-oss-20b`**: `p50 = 869,6 ms`, `p95 = 1543,6 ms` — **`31/31` (100%)**, 0 allucinazioni.
     - **`groq/openai/gpt-oss-120b`**: `p50 = 1076,8 ms`, `p95 = 1533,9 ms` — **`31/31` (100%)**, 0 allucinazioni.
     - **`local/qwen3.6-35b-a3b` (RTX 5070 Ti)**: `p50 = 3348,0 ms`, `p95 = 4512,9 ms` — **`31/31` (100%)**, 0 allucinazioni, costo API **€0**, 100% GDPR on-premise (~3,8×–5,7× più lento di Groq ma identica accuratezza fattuale).
+
+- **2026-12-15 (Hardening sostituzione tappe ufficiali — Step 8):**
+  - Corretto il rendering dell'avviso mappa: per la guida ufficiale il suggerimento alternativo resta facoltativo, ma la callback di sostituzione non viene passata e il pulsante non compare.
+  - Aggiunto un widget test che verifica la permanenza della tappa in restauro, la visibilità del suggerimento e l'assenza dell'azione di sostituzione nella guida ufficiale.
+  - Il test della guida ufficiale verifica la nota specifica che chiarisce la natura facoltativa del suggerimento, invece del testo duplicato del layout.
+  - Corrette le asserzioni dei due widget test: il percorso adattivo non ufficiale verifica la presenza del suggerimento/azione; la guida ufficiale verifica la nota facoltativa e l'assenza del pulsante di sostituzione.
+  - Separati esplicitamente i controlli del caso adattivo non ufficiale (suggerimento/azione presente) e della guida ufficiale (nota facoltativa, pulsante assente).

@@ -340,6 +340,32 @@ async def ask_artwork_guide(
             raise HTTPException(status_code=404, detail="Opera non trovata.")
         art = dict(row)
         tour_block = _tour_block(conn, art, payload.tour) if payload.tour is not None else ""
+        official_stop = (
+            conn.execute(
+                """
+                SELECT s.video_title, s.transcript
+                FROM official_tour_stops AS s
+                JOIN official_tours AS t ON t.id = s.tour_id
+                WHERE t.museum_id = ? AND s.artwork_id = ?
+                ORDER BY s.sequence ASC
+                LIMIT 1
+                """,
+                (art["museum_id"], artwork_id),
+            ).fetchone()
+            if art["museum_id"] == "mann"
+            else None
+        )
+    official_source_block = ""
+    if official_stop is not None:
+        official_source_block = (
+            "\n\nFONTE PRIMARIA — VIDEO UFFICIALE E.LIS.A.: "
+            f"{official_stop['video_title']}\n"
+            f"{official_stop['transcript']}\n\n"
+            "Usa la trascrizione come riferimento fattuale primario per questa opera. "
+            "Puoi sintetizzarla e riformularla nella lingua richiesta, ma non aggiungere "
+            "fatti, date o aneddoti non supportati dalla trascrizione o dalla scheda "
+            "ufficiale. Se le fonti non contengono la risposta, dichiaralo con chiarezza."
+        )
     status_desc = {
         "exhibited": f"Esposta attualmente in {art['floor_label']}, {art['room']}.",
         "on_loan": f"NON esposta: in prestito temporaneo. {art['status_note']}",
@@ -363,6 +389,7 @@ async def ask_artwork_guide(
         f"- Stato e posizione: {status_desc}\n"
         f"- Riassunto: {art['summary']}\n"
         f"- Descrizione: {art['description']}"
+        f"{official_source_block}"
         f"{tour_block}\n\n"
         "La risposta potrà essere letta ad alta voce: usa 2-4 frasi chiare e naturali, "
         "senza elenchi puntati lunghi né formule di entusiasmo generiche. "

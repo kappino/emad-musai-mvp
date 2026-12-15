@@ -465,7 +465,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                   UnavailableStopCard(
                     artwork: missing,
                     replacement: suggested,
-                    onReplace: suggested == null
+                    onReplace: suggested == null || plan.isOfficialGuide
                         ? null
                         : () {
                             if (plan.replaceUnavailableStop(

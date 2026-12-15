@@ -240,4 +240,49 @@ void main() {
       plan.dispose();
     },
   );
+  testWidgets(
+    'official MANN guide keeps unavailable stops and hides replacement action',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final unavailable = artwork(
+        10,
+        'Ercole Farnese',
+        status: 'restoration',
+      );
+      final alternative = artwork(20, 'Alternativa nella stessa sala');
+      final repository = TestMuseumRepository([unavailable, alternative]);
+      final plan = VisitPlanProvider()
+        ..setFocusIds([unavailable.id], officialGuide: true);
+      await plan.refreshCatalog(repository);
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<MuseumRepository>.value(value: repository),
+            ChangeNotifierProvider<VisitPlanProvider>.value(value: plan),
+          ],
+          child: const MaterialApp(home: RouteMapScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ercole Farnese · In restauro'), findsOneWidget);
+      expect(
+        find.text(
+          'Suggerimento facoltativo: questa opera non sostituisce la tappa ufficiale.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Sostituisci tappa'), findsNothing);
+      expect(
+        plan.replaceUnavailableStop(unavailable.id, alternative.id),
+        isFalse,
+      );
+      expect(plan.focusOrder, [unavailable.id]);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      plan.dispose();
+    },
+  );
+
 }

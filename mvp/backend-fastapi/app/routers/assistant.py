@@ -23,6 +23,37 @@ _MUSEUM_META = {
 }
 
 
+
+def _select_relevant_official_transcripts(rows, message: str, limit: int = 4) -> list:
+    """Seleziona le trascrizioni E.LIS.A. pertinenti alle opere candidate."""
+    tokens = {
+        token
+        for token in re.findall(r"[a-zàèéìòù0-9]{3,}", message.lower())
+        if token not in {
+            "dove", "quale", "quali", "sono", "trova", "trovare", "sala",
+            "piano", "opera", "opere", "museo", "posso", "vedere", "vorrei",
+            "parlami", "dimmi", "raccontami", "della", "delle", "degli",
+            "che", "con", "per", "una", "uno",
+        }
+    }
+    scored = []
+    for row in rows:
+        source_text = (
+            f"{row['artwork_title']} {row['video_title']} {row['transcript']}"
+        ).lower()
+        hits = sum(1 for token in tokens if token in source_text)
+        scored.append((hits, int(row["sequence"]), row))
+
+    relevant = [item for item in scored if item[0] > 0]
+    if relevant:
+        relevant.sort(key=lambda item: (-item[0], item[1]))
+        selected = relevant[:limit]
+    else:
+        scored.sort(key=lambda item: item[1])
+        selected = scored[:min(3, limit)]
+    return [item[2] for item in selected]
+
+
 def _select_relevant_artworks(all_rows: list, message: str, limit: int = 36) -> list:
     """Seleziona sempre i capolavori principali + le opere Open Data più pertinenti alla domanda."""
     q_tokens = {
@@ -58,7 +89,7 @@ async def museum_assistant_chat(
     with get_db() as conn:
         all_artworks = conn.execute(
             """
-            SELECT id, code, title, artist, period, floor, room_order, floor_label, room, status, status_note
+            SELECT id, code, title, artist, period, floor, room_order, floor_label, room, status, status_note, summary
             FROM artworks
             WHERE museum_id = ?
             ORDER BY CASE WHEN room LIKE '%Open Data%' THEN 1 ELSE 0 END, floor ASC, room_order ASC
@@ -70,7 +101,27 @@ async def museum_assistant_chat(
             (mid,),
         ).fetchall()
 
-    artworks = _select_relevant_artworks(all_artworks, payload.message, limit=36)
+        artworks = _select_relevant_artworks(all_artworks, payload.message, limit=36)
+        official_transcripts = []
+        artwork_ids = list(dict.fromkeys(int(a["id"]) for a in artworks))
+        if mid == "mann" and artwork_ids:
+            placeholders = ",".join("?" for _ in artwork_ids)
+            transcript_rows = conn.execute(
+                f"""
+                SELECT s.sequence, s.video_title, s.transcript,
+                       a.title AS artwork_title
+                FROM official_tour_stops AS s
+                JOIN official_tours AS t ON t.id = s.tour_id
+                JOIN artworks AS a ON a.id = s.artwork_id
+                WHERE t.museum_id = ? AND s.artwork_id IN ({placeholders})
+                ORDER BY s.sequence ASC
+                """,
+                (mid, *artwork_ids),
+            ).fetchall()
+            official_transcripts = _select_relevant_official_transcripts(
+                transcript_rows,
+                payload.message,
+            )
     catalog_lines = []
     for a in artworks:
         st = (
@@ -79,7 +130,7 @@ async def museum_assistant_chat(
             else f"NON ESPOSTA ({a['status']}: {a['status_note']})"
         )
         catalog_lines.append(
-            f"- [ID {a['id']}] {a['title']} ({a['artist']}) | {a['floor_label']}, {clean_room_name(a['room'])} | {st}"
+            f"- [ID {a['id']}] {a['title']} ({a['artist']}) | {a['floor_label']}, {clean_room_name(a['room'])} | {st} | Scheda: {a['summary'][:220]}"
         )
 
     tours_lines = [
@@ -88,6 +139,19 @@ async def museum_assistant_chat(
     ]
 
     museum_desc = _MUSEUM_META.get(mid, _MUSEUM_META["mann"])
+    official_source_block = ""
+    if official_transcripts:
+        transcript_sections = [
+            f"- Tappa {row['sequence']} · {row['artwork_title']} — {row['video_title']}\n{row['transcript']}"
+            for row in official_transcripts
+        ]
+        official_source_block = (
+            "\n\nFONTE PRIMARIA — TRASCRIZIONI VIDEO UFFICIALI E.LIS.A.:\n"
+            + "\n\n".join(transcript_sections)
+            + "\n\nPer le opere MANN usa queste trascrizioni come fonte storico-artistica primaria; "
+              "riformulale nella lingua richiesta senza inventare dettagli. Per stato e collocazione "
+              "fa fede la scheda catalografica riportata sopra."
+        )
     system_prompt = (
         f"Sei l'assistente ufficiale in-app di {museum_desc} ({len(all_artworks)} opere in catalogo). "
         f"Rispondi in {LANG_LABEL.get(payload.language, 'italiano')} in modo chiaro, pratico e sintetico (max 110 parole). "
@@ -95,6 +159,7 @@ async def museum_assistant_chat(
         "o scegliere un percorso in base al tempo disponibile. Usa SOLO i dati reali qui sotto senza inventare sale o orari.\n\n"
         "OPERE PERTINENTI E PRINCIPALI IN CATALOGO:\n"
         + "\n".join(catalog_lines)
+        + official_source_block
         + "\n\nPERCORSI TEMATICI DISPONIBILI:\n"
         + ("\n".join(tours_lines) if tours_lines else "- Percorsi circolari a tempo (30 min, 1 ora, 2 ore, Tutto)")
     )
