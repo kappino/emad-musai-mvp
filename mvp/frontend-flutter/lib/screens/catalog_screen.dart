@@ -199,6 +199,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
     context.read<VisitPlanProvider>().setFocusIds(
       config.stops.map((a) => a.id),
+      officialGuide: _loadedMuseumId == 'mann',
     );
     Navigator.push(
       context,
