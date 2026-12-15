@@ -3,12 +3,13 @@
 [![Live Demo](https://img.shields.io/badge/Live-musai.kappino.me-9B2B23?style=flat-square)](https://musai.kappino.me)
 [![Backend](https://img.shields.io/badge/FastAPI-Python%203.12-009688?style=flat-square)](mvp/backend-fastapi)
 [![Client](https://img.shields.io/badge/Flutter-Android%20%2B%20Web%20PWA-02569B?style=flat-square)](mvp/frontend-flutter)
-[![Tests](https://img.shields.io/badge/Tests-15%20Backend%20%7C%202%20Flutter-2E7D32?style=flat-square)](#test-automatici)
+[![Tests](https://img.shields.io/badge/Tests-30%20Backend%20%7C%2051%20Flutter-2E7D32?style=flat-square)](#test-automatici)
 
 Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA e APK Android), sviluppata come MVP per il corso **Enterprise Mobile Application Development (EMAD)** — Università degli Studi di Salerno (a.a. 2026–2027).
 
-**Autore:** Crescenzo Esposito · **Pilota operativo:** MANN Napoli (**123 opere**) & Galleria degli Uffizi (**50 opere**)  
+**Autore indicato nei materiali disponibili:** Crescenzo Esposito · **Pilota operativo:** MANN Napoli (**123 opere**) & Galleria degli Uffizi (**50 opere**)  
 **Istanza live (Proxmox self-hosted):** [`https://musai.kappino.me`](https://musai.kappino.me) (`/` Landing · `/kiosk` Totem QR · `/app/` Web PWA · `/api/*` REST API)
+**Pacchetto finale:** [`CrescenzoEsposito_MVP.zip`](deliverables/CrescenzoEsposito_MVP.zip) e PDF Lean Canvas / Pitch Deck in `deliverables/`; il workflow di consegna li rigenera e verifica dopo gli aggiornamenti su `main`.
 
 ---
 
@@ -55,7 +56,8 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 │   └── pitch_deck.html                         # Sorgente HTML/CSS del Pitch Deck (10 slide 16:9)
 ├── deliverables/
 │   ├── CrescenzoEsposito_LeanCanvas.pdf
-│   └── CrescenzoEsposito_PitchDeck.pdf
+│   ├── CrescenzoEsposito_PitchDeck.pdf
+│   └── CrescenzoEsposito_MVP.zip                 # Pacchetto finale verificato
 ├── mvp/
 │   ├── landing/                                # Landing page (/) e Totem Reception QR (/kiosk)
 │   ├── sql/
@@ -69,9 +71,10 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 │   │   ├── app/
 │   │   │   ├── main.py, config.py, database.py, deps.py, llm.py, schemas.py, security.py
 │   │   │   └── routers/                        # API per capability; curator.py compone i moduli curator_*
-│   │   ├── tests/                              # Suite unittest (9 test automatici)
+│   │   ├── tests/                              # Suite unittest (30 test automatici)
 │   │   ├── Dockerfile & docker-compose.yml     # Container non-root + proxy allowlist
 │   │   └── .env.example
+│   ├── web-pwa/                               # Build Flutter Web servita su /app/
 │   └── frontend-flutter/                       # Client Flutter (Android APK + Web PWA)
 │       ├── lib/
 │       │   ├── config/, models/, providers/, repositories/, services/, theme/
@@ -83,7 +86,7 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 │   ├── run_backend_proxmox_vs_supabase.py      # Benchmark HTTPS: Proxmox vs Supabase eu-central-1
 │   ├── run_llm_adhoc_benchmark.py              # Smoke test ad-hoc: Groq Cloud vs Qwen3.6 locale
 │   └── results_*.json                          # Dati reali misurati
-└── screenshots/                                # 8 screenshot reali (visitatore, AI, mappa, curatore, kiosk)
+└── screenshots/                                # 13 screenshot reali (visitatore, AI, mappa, curatore, kiosk)
 ```
 
 ---
@@ -118,7 +121,7 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 ```bash
 cd mvp/backend-fastapi
 cp .env.example .env
-# Imposta almeno GROQ_API_KEY e CURATOR_DEMO_PASSWORD (in produzione anche PUBLIC_BASE_URL)
+# Imposta GROQ_API_KEY; cambia le password SOLO-DEMO e configura PUBLIC_BASE_URL per il deploy
 ```
 
 **Locale (sviluppo):**
@@ -130,7 +133,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 
 **Docker (es. Proxmox LXC + Cloudflare Tunnel):**
 ```bash
-# Se mvp/web-pwa/ è omesso dall'archivio di consegna, rigeneralo prima del build Docker:
+# Rigenera la Web PWA dopo ogni modifica a lib/ (il workflow di consegna aggiorna anche mvp/web-pwa):
 (cd mvp/frontend-flutter && flutter build web --release --base-href /app/ --dart-define=BACKEND=fastapi --dart-define=API_BASE_URL=)
 rm -rf mvp/web-pwa && cp -r mvp/frontend-flutter/build/web mvp/web-pwa
 
@@ -152,7 +155,9 @@ flutter build apk --release --dart-define=API_BASE_URL=https://musai.kappino.me
 flutter build web --release --base-href /app/ --dart-define=API_BASE_URL=
 ```
 
-*Nota:* gli script SQL per la variante BaaS PostgreSQL/Supabase usata nei benchmark comparativi restano disponibili in [`mvp/sql/supabase_setup.sql`](mvp/sql/supabase_setup.sql) e [`mvp/sql/seed_mann_postgres.sql`](mvp/sql/seed_mann_postgres.sql).
+**Backend runtime del pilota:** FastAPI + SQLite (WAL). Il client Flutter istanzia direttamente `FastApiMuseumRepository` in `mvp/frontend-flutter/lib/main.dart`; non usa un client Supabase.
+
+*Nota:* Supabase/PostgreSQL è una variante alternativa documentata e misurata nel benchmark, non il database dell'istanza attiva. Gli script SQL della variante restano disponibili in [`mvp/sql/supabase_setup.sql`](mvp/sql/supabase_setup.sql) e [`mvp/sql/seed_mann_postgres.sql`](mvp/sql/seed_mann_postgres.sql).
 
 ---
 
@@ -197,10 +202,10 @@ Script: [`benchmarks/run_llm_adhoc_benchmark.py`](benchmarks/run_llm_adhoc_bench
 ## Test Automatici
 
 ```bash
-# Backend FastAPI (15 test: seed 173 opere, SSRF proxy, isolamento curatori 403, lacune [LACUNA]/report, tour vocale, contesto tour/history, ETag 304, N+1, allowlist, 502, QR, narrate)
+# Backend FastAPI (30 test: seed guida MANN 43 tappe, trascrizioni E.LIS.A., SSRF proxy, isolamento 403, grounding AI, tour vocali, ETag 304, allowlist e gestione errori)
 cd mvp/backend-fastapi && .venv/bin/python -m unittest discover -s tests -v
 
-# Frontend Flutter (analyzer + 2 test percorso adattivo)
+# Frontend Flutter (analyzer + 51 test unit/widget: catalogo, dashboard, guida ufficiale, percorsi, mappa e player)
 cd mvp/frontend-flutter && flutter analyze --no-fatal-infos && flutter test
 ```
 
