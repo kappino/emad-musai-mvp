@@ -98,6 +98,23 @@ void main() {
     expect(result.unavailableWarnings, isEmpty);
   });
 
+  test('official ordered tour retains unavailable stops in canonical order', () {
+    final catalog = [
+      artwork(30, 'Tappa 3'),
+      artwork(10, 'Tappa 1'),
+      artwork(20, 'Tappa 2', status: 'on_loan'),
+    ];
+
+    final result = TourPlanner.buildOrderedTour(
+      allArtworks: catalog,
+      orderedArtworkIds: [10, 20, 30],
+      minutesBudget: null,
+    );
+
+    expect(result.stops.map((item) => item.id).toList(), [10, 20, 30]);
+    expect(result.unavailableWarnings.map((item) => item.id).toList(), [20]);
+  });
+
   test('short official tour chooses a contiguous window around a requested stop', () {
     final catalog = [
       for (var id = 1; id <= 8; id++) artwork(id, 'Tappa $id'),
