@@ -49,6 +49,7 @@ class OllamaProviderTest(unittest.IsolatedAsyncioTestCase):
                 system_prompt="Sei un assistente.",
                 user_prompt="Definisci un museo.",
                 provider_override="local",
+                json_mode=True,
             )
 
         request = FakeAsyncClient.last_request
@@ -57,27 +58,11 @@ class OllamaProviderTest(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(request["json"]["think"])
         self.assertFalse(request["json"]["stream"])
         self.assertEqual(request["json"]["options"]["num_predict"], 256)
+        self.assertEqual(request["json"]["format"], "json")
         self.assertEqual(FakeAsyncClient.last_timeout, 60)
         self.assertEqual(result.text, "Risposta di prova.")
         self.assertEqual(result.prompt_tokens, 12)
         self.assertEqual(result.completion_tokens, 8)
-
-    async def test_local_provider_requests_json_format_when_needed(self):
-        with (
-            patch("app.llm.httpx.AsyncClient", FakeAsyncClient),
-            patch("app.llm.LOCAL_LLM_BASE_URL", "http://ollama.internal:11435"),
-            patch("app.llm.LOCAL_LLM_MODEL", "qwen3.5:4b-q4_K_M"),
-            patch("app.llm._record_metric"),
-        ):
-            await llm.generate_text(
-                task_type="test",
-                system_prompt="Rispondi in JSON.",
-                user_prompt="Crea un oggetto JSON.",
-                provider_override="local",
-                json_mode=True,
-            )
-
-        self.assertEqual(FakeAsyncClient.last_request["json"]["format"], "json")
 
 
 if __name__ == "__main__":
