@@ -60,26 +60,29 @@ class RouteMapSearchPanel extends StatelessWidget {
             child: Column(
               children: [
                 for (final artwork in results)
-                  ListTile(
-                    dense: true,
-                    leading: ArtworkPhoto(
-                      artwork: artwork,
-                      width: 34,
-                      height: 34,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    title: Text(
-                      artwork.title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                  Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      dense: true,
+                      leading: ArtworkPhoto(
+                        artwork: artwork,
+                        width: 34,
+                        height: 34,
+                        borderRadius: BorderRadius.circular(6),
                       ),
+                      title: Text(
+                        artwork.title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${artwork.floorLabel} · ${artwork.room}',
+                        style: const TextStyle(fontSize: 11.5),
+                      ),
+                      onTap: () => onArtworkSelected(artwork),
                     ),
-                    subtitle: Text(
-                      '${artwork.floorLabel} · ${artwork.room}',
-                      style: const TextStyle(fontSize: 11.5),
-                    ),
-                    onTap: () => onArtworkSelected(artwork),
                   ),
               ],
             ),
