@@ -171,4 +171,71 @@ class TourPlanner {
       estimatedMinutes: estMinutes,
     );
   }
+
+  /// Risolve una sequenza di ID senza riordinarla.
+  /// L'ordine della sorgente (ad esempio l'audioguida ufficiale) è autorevole.
+  static List<Artwork> resolveInSourceOrder({
+    required List<int> orderedIds,
+    required Iterable<Artwork> catalog,
+  }) {
+    final byId = <int, Artwork>{for (final artwork in catalog) artwork.id: artwork};
+    final seen = <int>{};
+    return [
+      for (final id in orderedIds)
+        if (seen.add(id) && byId.containsKey(id)) byId[id]!,
+    ];
+  }
+
+  /// Costruisce un sotto-percorso contiguo della guida ufficiale.
+  /// I preferiti possono essere inclusi, ma il risultato resta sempre
+  /// ordinato secondo orderedArtworkIds.
+  static CircularTourResult buildOrderedTour({
+    required List<Artwork> allArtworks,
+    required List<int> orderedArtworkIds,
+    required int? minutesBudget,
+    Set<int> mustIncludeIds = const {},
+  }) {
+    final byId = <int, Artwork>{for (final artwork in allArtworks) artwork.id: artwork};
+    final targetCount = switch (minutesBudget) {
+      null => orderedArtworkIds.length,
+      <= 30 => 5,
+      <= 60 => 10,
+      <= 120 => 20,
+      _ => math.min(orderedArtworkIds.length, (minutesBudget / 6).round()),
+    };
+
+    final selectedIds = orderedArtworkIds.take(targetCount).toSet();
+    selectedIds.addAll(mustIncludeIds.where(orderedArtworkIds.contains));
+
+    final selectedInSourceOrder = orderedArtworkIds
+        .where(selectedIds.contains)
+        .toList(growable: false);
+    final stops = resolveInSourceOrder(
+      orderedIds: selectedInSourceOrder.where((id) {
+        final artwork = byId[id];
+        return artwork != null && artwork.isExhibited && artwork.hasMappedLocation;
+      }).toList(),
+      catalog: allArtworks,
+    );
+    final unavailable = <Artwork>[
+      for (final id in selectedInSourceOrder)
+        if (byId[id] case final artwork?
+            when !artwork.isExhibited || !artwork.hasMappedLocation)
+          artwork,
+    ];
+
+    final estimated = minutesBudget ??
+        math.max(180, (stops.length * 4));
+    final title = minutesBudget == null
+        ? 'Audioguida ufficiale MANN · completa'
+        : 'Audioguida ufficiale MANN · $minutesBudget min';
+
+    return CircularTourResult(
+      title: title,
+      stops: stops,
+      unavailableWarnings: unavailable,
+      estimatedMinutes: estimated,
+    );
+  }
+
 }
