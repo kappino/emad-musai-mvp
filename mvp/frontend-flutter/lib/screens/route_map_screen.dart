@@ -1150,5 +1150,12 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                           builder: (_) =>
                               ArtworkDetailScreen(artwork: stop.artwork),
                         ),
-   
+                      ),
+                    ),
+                ],
+              ],
+            ),
+    );
+  }
+
 }
