@@ -148,11 +148,31 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
     // La sequenza dei percorsi curati è editoriale: non va convertita in Set
     // né riordinata per ID/coordinata. La deduplica conserva il primo incontro.
-    final orderedIds = <int>[];
-    final seenIds = <int>{};
-    for (final tour in selectedTours) {
-      for (final artworkId in tour.artworkIds) {
-        if (seenIds.add(artworkId)) orderedIds.add(artworkId);
+    final selectedIds = <int>{
+      for (final tour in selectedTours) ...tour.artworkIds,
+    };
+    var orderedIds = <int>[];
+    if (_loadedMuseumId == 'mann') {
+      final officialTour = _tours.where(
+        (tour) => tour.title == 'Benvenuto al MANN · Giro Completo',
+      ).firstOrNull;
+      if (officialTour == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sequenza ufficiale MANN non disponibile: impossibile avviare il percorso.'),
+          ),
+        );
+        return;
+      }
+      orderedIds = officialTour.artworkIds
+          .where(selectedIds.contains)
+          .toList(growable: false);
+    } else {
+      final seenIds = <int>{};
+      for (final tour in selectedTours) {
+        for (final artworkId in tour.artworkIds) {
+          if (seenIds.add(artworkId)) orderedIds.add(artworkId);
+        }
       }
     }
     if (orderedIds.isEmpty) return;
@@ -167,7 +187,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ? selectedTours.first.title
         : selectedTours.map((t) => t.title.split('·').first.trim()).join(' + ');
 
-    final isUffizi = selectedTours.first.museumId == 'uffizi';
+    final isUffizi = _loadedMuseumId == 'uffizi';
     final accent = isUffizi ? MuseumTheme.uffiziAccent : MuseumTheme.mannAccent;
     final config = await showTourSummarySheet(
       context,
@@ -566,7 +586,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     child: Builder(
                       builder: (context) {
                         final posters = <TourPosterData>[];
-                        if (highlights.isNotEmpty) {
+                        final isUffizi = _loadedMuseumId == 'uffizi';
+                        if (isUffizi && highlights.isNotEmpty) {
                           posters.add(
                             TourPosterData(
                               title: 'Percorso 1 ora',
@@ -596,7 +617,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             ),
                           );
                         }
-                        if (highlights.length > 1) {
+                        if (isUffizi && highlights.length > 1) {
                           posters.add(
                             TourPosterData(
                               title: 'Visita Completa',
