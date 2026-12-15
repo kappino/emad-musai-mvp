@@ -49,12 +49,47 @@ def _row_to_tour(row) -> TourOut:
 
 @router.get("", response_model=list[TourOut])
 def list_tours(museum_id: str = Query("mann")):
+    target_museum = museum_id.strip().lower()
     with get_db() as conn:
         rows = conn.execute(
             "SELECT * FROM curated_tours WHERE museum_id = ? ORDER BY id ASC",
-            (museum_id.strip().lower(),),
+            (target_museum,),
         ).fetchall()
-    return [_row_to_tour(r) for r in rows]
+        official = conn.execute(
+            """
+            SELECT id FROM official_tours
+            WHERE museum_id = ?
+            ORDER BY id ASC
+            LIMIT 1
+            """,
+            (target_museum,),
+        ).fetchone()
+        official_ids = []
+        if official is not None:
+            official_ids = [
+                int(stop["artwork_id"])
+                for stop in conn.execute(
+                    """
+                    SELECT artwork_id
+                    FROM official_tour_stops
+                    WHERE tour_id = ?
+                    ORDER BY sequence ASC
+                    """,
+                    (official["id"],),
+                ).fetchall()
+            ]
+
+    tours = []
+    for row in rows:
+        tour = _row_to_tour(row)
+        if (
+            target_museum == "mann"
+            and tour.title == "Benvenuto al MANN · Giro Completo"
+            and official_ids
+        ):
+            tour = tour.model_copy(update={"artwork_ids": official_ids})
+        tours.append(tour)
+    return tours
 
 
 @router.post("", response_model=TourOut, status_code=status.HTTP_201_CREATED)
@@ -188,29 +223,32 @@ async def build_custom_tour_plan(
         if museum_id == "mann":
             guide = conn.execute(
                 """
-                SELECT artwork_ids_json
-                FROM curated_tours
+                SELECT id, stop_count
+                FROM official_tours
                 WHERE museum_id = ?
-                  AND title = ?
                 ORDER BY id ASC
                 LIMIT 1
                 """,
-                (museum_id, "Benvenuto al MANN · Giro Completo"),
+                (museum_id,),
             ).fetchone()
             if guide is None:
                 raise HTTPException(
                     status_code=503,
                     detail="La sequenza ufficiale dell'audioguida MANN non è inizializzata.",
                 )
-            try:
-                official_ids = [
-                    int(item)
-                    for item in json.loads(guide["artwork_ids_json"] or "[]")
-                    if type(item) is int
-                ]
-            except (TypeError, ValueError, json.JSONDecodeError):
-                official_ids = []
-            if len(official_ids) != 43 or len(set(official_ids)) != 43:
+            official_ids = [
+                int(row["artwork_id"])
+                for row in conn.execute(
+                    """
+                    SELECT artwork_id
+                    FROM official_tour_stops
+                    WHERE tour_id = ?
+                    ORDER BY sequence ASC
+                    """,
+                    (guide["id"],),
+                ).fetchall()
+            ]
+            if len(official_ids) != guide["stop_count"] or len(set(official_ids)) != guide["stop_count"]:
                 raise HTTPException(
                     status_code=503,
                     detail="La sequenza ufficiale MANN è incompleta o non valida.",
