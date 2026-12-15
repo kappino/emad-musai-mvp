@@ -1,5 +1,7 @@
 # Research & Startup DevLog — Task 4: AI Museum Guide (MANN Pilot)
 
+> **Stato verificato al 15/12/2026:** il deployment di test usa FastAPI + SQLite e provider `local` via Ollama (`qwen3.5:4b-q4_K_M`) su endpoint privato raggiungibile dal backend. La modalità locale riguarda l'inferenza LLM soltanto: STT usa Groq Whisper e TTS usa il servizio Microsoft Edge online tramite `edge-tts`. Groq e Gemini restano provider cloud configurabili. Ultima CI completa disponibile su `main` prima di questa revisione: **33 test backend e 57 test Flutter**, run [#49655657701](https://github.com/kappino/emad-musai-mvp/actions/runs/49655657701). I conteggi nelle voci storiche descrivono le esecuzioni del rispettivo momento e non la suite attuale. Groq dichiara che le richieste di inferenza non sono conservate di default; i log temporanei di affidabilità/abuso possono includere input/output ed essere conservati fino a 30 giorni, salvo ZDR o accordi differenti.
+
 > Diario vivo di ricerca, product discovery, decisioni architetturali (ADR) e benchmark comparativi (**FastAPI self-hosted vs Supabase** e **Groq vs Gemini vs Local LLM**). Pensato sia come documentazione di progetto sia come base per un futuro articolo tecnico/blog.
 
 ---
@@ -101,7 +103,7 @@
   - Avviato con `--fit on -c 4096 --reasoning off` (file `results_local_qwen.json`, 6 prompt MANN fissi):
     - `local/qwen3.6-35b-a3b`: `p50 = 3715.3 ms`, `p95 = 4942.4 ms`, `mean = 3719.6 ms`, `errors = 0`.
     - **Qualità:** 0 allucinazioni su tutti e 6 i prompt; miglior rifiuto fuori-dominio (`P6` in `1948 ms`) e tono `kids` naturale (*"Ciao piccolo esploratore! 🐕"*).
-    - **Trade-off Cloud vs Locale:** Groq è ~4,2×–6× più veloce (`616–876 ms` vs `3715 ms`), ma il modello locale ha costo marginale `€ 0`, 100% sovranità dei dati (GDPR PA/musei) e zero dipendenza da API terze.
+    - **Trade-off Cloud vs Locale:** Groq è ~4,2×–6× più veloce (`616–876 ms` vs `3715 ms`), ma il modello locale ha costo marginale `€ 0`, elabora localmente il solo prompt LLM nel setup di benchmark; questo non copre STT/TTS né dimostra conformità GDPR dell'applicazione.
   - Creato anche `mvp/sql/seed_mann_postgres.sql` (con `on conflict (code) do nothing`) pronto per Supabase SQL Editor.
 - **2026-12-09 (Benchmark #3 — Dual-Backend: FastAPI Self-Hosted vs Supabase BaaS):**
   - Scoperta operativa reale su Supabase: con le nuove chiavi `sb_publishable_` PostgREST non vuole `Authorization: Bearer <key>` (solo header `apikey`), e le policy RLS da sole non bastano senza `GRANT` espliciti su tabelle e sequenze ai ruoli `anon`/`authenticated` (aggiunti a `mvp/sql/supabase_setup.sql`).
@@ -128,7 +130,7 @@
       - `groq/openai/gpt-oss-20b`: `p50 = 615.8 ms` (più veloce, lieve sbavatura fuori dominio `STIBM` su P6).
       - `groq/openai/gpt-oss-120b`: `p50 = 857.6 ms` (0 allucinazioni, massimo rigore).
       - `groq/qwen/qwen3.8-27b`: `p50 = 875.7 ms` (miglior italiano narrativo/kids).
-      - `local/qwen3.6-35b-a3b` (RTX 5070 Ti): `p50 = 3715.3 ms` (0 allucinazioni, costo API €0, 100% GDPR/offline).
+      - `local/qwen3.6-35b-a3b` (RTX 5070 Ti): `p50 = 3715.3 ms` (0 allucinazioni osservate, costo API €0 per la sola inferenza LLM; non equivale a una pipeline AI/voce offline o a una certificazione GDPR).
 - **2026-12-12 (Estensione Multi-Museo Uffizi Firenze + Identità Visiva MANN/Uffizi + Bolla Assistente Globale):**
   - Estratte le planimetrie ufficiali **Galleria degli Uffizi (Ottobre 2026)** (`uffizi_level_2.png` e `uffizi_level_1.png`, 1713×1132) dal PDF ufficiale e calibrate tutte le 10 opere flagship sulle sale reali (`A4`, `A11–A12`, `A35`, `A38`, `D23`, `E4`, `E5`).
   - Applicato sistema visivo editoriale dinamico ([museum_theme.dart](../mvp/frontend-flutter/lib/theme/museum_theme.dart)) studiato sui siti ufficiali: **Rosso Pompeiano `#9B2B23`** per MANN (`museoarcheologiconapoli.it`) ↔ **Oro Mediceo `#8F6D2E`** per Uffizi (`uffizi.it`, Compasso d'Oro Carmi e Ubertis), con titoli serif (`Georgia`) e flusso Home guidato.
@@ -140,7 +142,7 @@
     1. *Onboarding universale Open Data (Wikidata SPARQL / MiC ICCD):* catalogo base pronto in 3 secondi per qualsiasi museo (dimostrato live su MANN 123 opere e Uffizi 50 opere) senza attendere contratti B2B.
     2. *Planimetria ufficiale interattiva + Percorsi circolari a tempo (`30m`/`1h`/`2h`/`Tutto`) + Percorsi stackabili* combinabili dal visitatore.
     3. *Stato opere live (`Esposta`/`In prestito`/`In restauro`)* integrato sia sulla mappa sia nelle risposte dell'assistente AI.
-    4. *Architettura Dual-Backend (`FastAPI` vs `Supabase`) + Multi-LLM con opzione On-Premise (`Qwen3.6-35B-A3B` locale, €0 API, 100% GDPR PA).*
+    4. *Architettura Dual-Backend (`FastAPI` vs `Supabase`) + Multi-LLM con opzione On-Premise (`Qwen3.6-35B-A3B` locale, €0 API per la sola inferenza LLM; STT/TTS e compliance da valutare separatamente).*
 - **2026-12-12 (UI editoriale, Landing QR, Percorso Adattivo `ETag 304`, Deploy Proxmox `musai.kappino.me` e Pannello Sistema):**
   - Ridisegnata l'interfaccia in stile editoriale museale (poster fotografici in Home, player audioguida artwork-first con toggle *Leggi testo / Mostra opera*, rimossi elementi AI-slop).
   - Creata landing page su `/` (`mvp/landing/index.html`) con focus su **Open Data First** e **doppio utente** + generazione SVG self-hosted dei QR Code (`/api/qr.svg?museum=mann|uffizi`) verso la PWA montata su `/app/`.
@@ -165,7 +167,7 @@
     - **`groq/qwen/qwen3.8-27b`**: `p50 = 589,4 ms`, `p95 = 1160,1 ms` — `30/31` automatico (`31/31` verifica umana: rifiuto onesto con *"Non dispongo"*), **0 allucinazioni**, il più veloce su Groq.
     - **`groq/openai/gpt-oss-20b`**: `p50 = 869,6 ms`, `p95 = 1543,6 ms` — **`31/31` (100%)**, 0 allucinazioni.
     - **`groq/openai/gpt-oss-120b`**: `p50 = 1076,8 ms`, `p95 = 1533,9 ms` — **`31/31` (100%)**, 0 allucinazioni.
-    - **`local/qwen3.6-35b-a3b` (RTX 5070 Ti)**: `p50 = 3348,0 ms`, `p95 = 4512,9 ms` — **`31/31` (100%)**, 0 allucinazioni, costo API **€0**, 100% GDPR on-premise (~3,8×–5,7× più lento di Groq ma identica accuratezza fattuale).
+    - **`local/qwen3.6-35b-a3b` (RTX 5070 Ti)**: `p50 = 3348,0 ms`, `p95 = 4512,9 ms` — **`31/31` (100%)**, 0 allucinazioni, costo API **€0** per la sola inferenza LLM locale, senza certificare la conformità GDPR dell'intera applicazione (~3,8×–5,7× più lento di Groq ma identica accuratezza fattuale).
 
 - **2026-12-15 (Refactoring safety baseline — Step 0):**
   - Baseline misurata sulla pipeline GitHub Actions di `main`, commit `0abf5300888b445926903ea91b2f5b8d7f7ceaec` (run `49615277436`, conclusa con successo).
@@ -206,3 +208,10 @@
   - Il fallback flutter_tts imposta la locale richiesta e seleziona esplicitamente una voce con locale esatto; accetta una variante regionale della stessa lingua, ma non seleziona mai una voce appartenente a un'altra lingua.
   - Aggiunti test Flutter per mapping delle locale e selezione delle voci, oltre a un test backend che verifica la corrispondenza tra lingua richiesta e voce neurale Microsoft configurata.
   - La sintesi neurale resta prioritaria quando la cache è pronta o la risposta arriva entro il budget; in caso contrario la riproduzione parte dal motore locale senza attendere il timeout di rete completo.
+
+
+- **2026-12-15 (Provider Ollama nativo e stato deployment):**
+  - Il provider `local` usa l'API nativa `POST /api/chat` di Ollama, con `think: false`, `stream: false`, supporto JSON e limiti di generazione configurabili.
+  - Modello del deployment di test: `qwen3.5:4b-q4_K_M`; il benchmark `Qwen3.6-35B-A3B` descritto nelle sezioni precedenti è un esperimento distinto e non identifica il modello attualmente configurato.
+  - Il backend FastAPI raggiunge Ollama tramite endpoint privato; non va usato `127.0.0.1` se Ollama è in un container/host differente.
+  - STT e TTS restano cloud anche quando il provider LLM è `local`; non si dichiara una modalità AI/voce interamente offline.
