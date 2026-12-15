@@ -1287,7 +1287,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                             ),
                             Text(
                               plan.isOfficialGuide
-                                  ? 'tempo audio / spostamenti da verificare'
+                                  ? 'durata da verificare'
                                   : '~$estMinutes min',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
