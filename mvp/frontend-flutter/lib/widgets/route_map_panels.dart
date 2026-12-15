@@ -35,11 +35,21 @@ class RouteMapSearchPanel extends StatelessWidget {
           decoration: InputDecoration(
             hintText: 'Trova opera o sala (es. Caracalla, Sala 11, 78)',
             hintStyle: const TextStyle(color: Color(0xFF8C8C87)),
-            prefixIcon: const Icon(Icons.search, size: 20, color: Color(0xFF6E6E6A)),
+            prefixIcon: const Icon(
+              Icons.search,
+              size: 20,
+              color: Color(0xFF6E6E6A),
+            ),
             isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 11,
+            ),
             suffixIcon: query.isNotEmpty
-                ? IconButton(icon: const Icon(Icons.close, size: 18), onPressed: onClear)
+                ? IconButton(
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: onClear,
+                  )
                 : null,
           ),
         ),
@@ -60,7 +70,10 @@ class RouteMapSearchPanel extends StatelessWidget {
                     ),
                     title: Text(
                       artwork.title,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
                     ),
                     subtitle: Text(
                       '${artwork.floorLabel} · ${artwork.room}',
@@ -107,14 +120,38 @@ class RouteMapControls extends StatelessWidget {
           showSelectedIcon: false,
           segments: isUffizi
               ? const [
-                  ButtonSegment(value: 2, label: Text('2° Piano · Rinascimento', style: TextStyle(fontSize: 12))),
-                  ButtonSegment(value: 1, label: Text('1° Piano · Caravaggio', style: TextStyle(fontSize: 12))),
+                  ButtonSegment(
+                    value: 2,
+                    label: Text(
+                      '2° Piano · Rinascimento',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: 1,
+                    label: Text(
+                      '1° Piano · Caravaggio',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
                 ]
               : const [
-                  ButtonSegment(value: -1, label: Text('Liv. -1 · Egitto', style: TextStyle(fontSize: 12))),
-                  ButtonSegment(value: 0, label: Text('Livello 0', style: TextStyle(fontSize: 12))),
-                  ButtonSegment(value: 1, label: Text('Liv. 1 · Mosaici', style: TextStyle(fontSize: 12))),
-                  ButtonSegment(value: 2, label: Text('Livello 2', style: TextStyle(fontSize: 12))),
+                  ButtonSegment(
+                    value: -1,
+                    label: Text('Liv. -1 · Egitto', style: TextStyle(fontSize: 12)),
+                  ),
+                  ButtonSegment(
+                    value: 0,
+                    label: Text('Livello 0', style: TextStyle(fontSize: 12)),
+                  ),
+                  ButtonSegment(
+                    value: 1,
+                    label: Text('Liv. 1 · Mosaici', style: TextStyle(fontSize: 12)),
+                  ),
+                  ButtonSegment(
+                    value: 2,
+                    label: Text('Livello 2', style: TextStyle(fontSize: 12)),
+                  ),
                 ],
           selected: {isUffizi && activeFloor == 0 ? 2 : activeFloor},
           onSelectionChanged: (selection) => onFloorChanged(selection.first),
@@ -127,7 +164,10 @@ class RouteMapControls extends StatelessWidget {
             children: [
               const Icon(Icons.my_location, size: 16, color: Color(0xFF1F5C4E)),
               const SizedBox(width: 8),
-              const Text('Partenza:', style: TextStyle(fontSize: 12.5, color: Color(0xFF6E6E6A))),
+              const Text(
+                'Partenza:',
+                style: TextStyle(fontSize: 12.5, color: Color(0xFF6E6E6A)),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: DropdownButtonHideUnderline(
@@ -135,14 +175,24 @@ class RouteMapControls extends StatelessWidget {
                     isDense: true,
                     isExpanded: true,
                     value: currentStart.id,
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF141414)),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF141414),
+                    ),
                     items: [
                       for (final landmark in landmarks)
-                        DropdownMenuItem(value: landmark.id, child: Text(landmark.label)),
+                        DropdownMenuItem(
+                          value: landmark.id,
+                          child: Text(landmark.label),
+                        ),
                     ],
                     onChanged: (value) {
                       if (value == null) return;
-                      onStartChanged(landmarks.firstWhere((landmark) => landmark.id == value));
+                      final landmark = landmarks.firstWhere(
+                        (landmark) => landmark.id == value,
+                      );
+                      onStartChanged(landmark);
                     },
                   ),
                 ),
@@ -180,9 +230,16 @@ class FloorArtworkStrip extends StatelessWidget {
           children: [
             Text(
               'Opere su questo piano (${artworks.length})',
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF141414)),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF141414),
+              ),
             ),
-            const Text('Tocca per localizzare', style: TextStyle(fontSize: 11.5, color: Color(0xFF6E6E6A))),
+            const Text(
+              'Tocca per localizzare',
+              style: TextStyle(fontSize: 11.5, color: Color(0xFF6E6E6A)),
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -206,13 +263,20 @@ class FloorArtworkStrip extends StatelessWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF8C2D19) : const Color(0xFFE4E4E0),
+                      color: isSelected
+                          ? const Color(0xFF8C2D19)
+                          : const Color(0xFFE4E4E0),
                       width: isSelected ? 1.8 : 1,
                     ),
                   ),
                   child: Row(
                     children: [
-                      ArtworkPhoto(artwork: artwork, width: 54, height: 66, borderRadius: BorderRadius.circular(7)),
+                      ArtworkPhoto(
+                        artwork: artwork,
+                        width: 54,
+                        height: 66,
+                        borderRadius: BorderRadius.circular(7),
+                      ),
                       const SizedBox(width: 9),
                       Expanded(
                         child: Column(
@@ -223,14 +287,22 @@ class FloorArtworkStrip extends StatelessWidget {
                               artwork.title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12.2, height: 1.18, fontWeight: FontWeight.w700, color: Color(0xFF141414)),
+                              style: const TextStyle(
+                                fontSize: 12.2,
+                                height: 1.18,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF141414),
+                              ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               artwork.room.split('·').first.trim(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 10.8, color: Color(0xFF6E6E6A)),
+                              style: const TextStyle(
+                                fontSize: 10.8,
+                                color: Color(0xFF6E6E6A),
+                              ),
                             ),
                           ],
                         ),
