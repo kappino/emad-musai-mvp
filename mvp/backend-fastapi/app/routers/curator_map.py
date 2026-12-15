@@ -18,7 +18,7 @@ from ..schemas import (
 from ..security import utc_now_iso
 from ..utils import clean_room_name
 
-router = APIRouter(tags=["curator"])
+router = APIRouter()
 
 # --- Spatial CMS: Nodi e Archi della planimetria curatore ---
 
