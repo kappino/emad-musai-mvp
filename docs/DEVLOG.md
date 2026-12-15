@@ -193,3 +193,10 @@
   - La lista RouteStopRow è costruita in modo differito dallo Sliver: il widget test ora scorre fino a ciascuna riga prima di leggerla, verificando l'ordine e la tappa indisponibile nel viewport.
   - Reso univoco il finder dello scroll principale nel widget test, escludendo le liste orizzontali interne alla planimetria.
   - Il test scorre fino all'antenato RouteStopRow, non al testo del titolo: alcune opere possono comparire anche nella striscia del piano, quindi il finder testuale non era univoco.
+
+- **2026-12-15 (Hardening sostituzione tappe ufficiali — Step 8):**
+  - Corretto il rendering dell'avviso mappa: per la guida ufficiale il suggerimento alternativo resta facoltativo, ma la callback di sostituzione non viene passata e il pulsante non compare.
+  - Aggiunto un widget test che verifica la permanenza della tappa in restauro, la visibilità del suggerimento e l'assenza dell'azione di sostituzione nella guida ufficiale.
+  - Il test della guida ufficiale verifica la nota specifica che chiarisce la natura facoltativa del suggerimento, invece del testo duplicato del layout.
+  - Corrette le asserzioni dei due widget test: il percorso adattivo non ufficiale verifica la presenza del suggerimento/azione; la guida ufficiale verifica la nota facoltativa e l'assenza del pulsante di sostituzione.
+  - Separati esplicitamente i controlli del caso adattivo non ufficiale (suggerimento/azione presente) e della guida ufficiale (nota facoltativa, pulsante assente).

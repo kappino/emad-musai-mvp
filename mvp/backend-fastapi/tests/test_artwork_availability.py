@@ -367,6 +367,60 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(items[0]["recent_questions"]), 10)
         self.assertEqual(items[0]["recent_questions"][0]["question"], "Domanda numero 12?")
 
+    async def test_ask_uses_elisa_transcript_as_primary_source_for_mann(self):
+        from app.llm import LlmResult
+
+        mann = await self.catalog("mann")
+        hercules = next(a for a in mann.values() if a["code"] == "MANN-6001")
+        fake_res = LlmResult(
+            text="Ercole compì le dodici fatiche.",
+            provider="groq",
+            model="openai/gpt-oss-20b",
+            latency_ms=41,
+        )
+        with patch(
+            "app.routers.artworks.generate_text",
+            return_value=fake_res,
+        ) as mock_gen:
+            response = await self.client.post(
+                f"/api/artworks/{hercules['id']}/ask",
+                json={"question": "Quali sono le fatiche di Ercole?"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        system_prompt = mock_gen.call_args.kwargs["system_prompt"]
+        self.assertIn("SCHEDA UFFICIALE", system_prompt)
+        self.assertIn("FONTE PRIMARIA — VIDEO UFFICIALE E.LIS.A.", system_prompt)
+        self.assertIn("Hesperides apples", system_prompt)
+
+    async def test_global_assistant_uses_catalog_summary_and_relevant_elisa_transcript(self):
+        from app.llm import LlmResult
+
+        fake_res = LlmResult(
+            text="L'Ercole Farnese è una scultura monumentale.",
+            provider="groq",
+            model="openai/gpt-oss-20b",
+            latency_ms=44,
+        )
+        with patch(
+            "app.routers.assistant.generate_text",
+            return_value=fake_res,
+        ) as mock_gen:
+            response = await self.client.post(
+                "/api/assistant/chat",
+                json={
+                    "museum_id": "mann",
+                    "message": "Vorrei conoscere l'Ercole Farnese",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        system_prompt = mock_gen.call_args.kwargs["system_prompt"]
+        self.assertIn("Scheda: Statua colossale", system_prompt)
+        self.assertIn("FONTE PRIMARIA — TRASCRIZIONI VIDEO UFFICIALI E.LIS.A.", system_prompt)
+        self.assertIn("FARNESE HERCULES", system_prompt)
+        self.assertIn("Hesperides apples", system_prompt)
+
     async def test_narrate_tour_stop_includes_next_stop_and_floor_change(self):
         from app.llm import LlmResult
 
