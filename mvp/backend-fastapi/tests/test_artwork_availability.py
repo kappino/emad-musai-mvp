@@ -87,7 +87,7 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
             ).fetchone()
             rows = conn.execute(
                 """
-                SELECT sequence, video_title, duration_seconds, transcript,
+                SELECT sequence, artwork_id, video_title, duration_seconds, transcript,
                        map_marker_page, map_marker_number
                 FROM official_tour_stops
                 WHERE tour_id = ?
@@ -115,16 +115,7 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             official["artwork_ids"],
-            [
-                row["artwork_id"]
-                for row in database.get_db().__enter__().execute(
-                    """
-                    SELECT artwork_id FROM official_tour_stops
-                    WHERE tour_id = ? ORDER BY sequence ASC
-                    """,
-                    ("mann-elis-audio-guide-en",),
-                ).fetchall()
-            ],
+            [int(row["artwork_id"]) for row in rows],
         )
 
     async def catalog(self, museum_id):
