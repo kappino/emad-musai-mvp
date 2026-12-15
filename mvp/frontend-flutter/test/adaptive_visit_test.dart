@@ -49,6 +49,38 @@ class TestMuseumRepository implements MuseumRepository {
 }
 
 void main() {
+  test('official tour ID sequence is preserved and duplicates are removed', () {
+    final catalog = [
+      artwork(30, 'Tappa 3'),
+      artwork(10, 'Tappa 1'),
+      artwork(20, 'Tappa 2'),
+    ];
+
+    final ordered = TourPlanner.resolveInSourceOrder(
+      orderedIds: [10, 30, 20, 30, 999],
+      catalog: catalog,
+    );
+
+    expect(ordered.map((item) => item.id).toList(), [10, 30, 20]);
+  });
+
+  test('official ordered tour never uses catalog order or coordinates', () {
+    final catalog = [
+      artwork(30, 'Tappa 3', floor: 2, x: 0.1),
+      artwork(10, 'Tappa 1', floor: 0, x: 0.9),
+      artwork(20, 'Tappa 2', floor: 1, x: 0.2),
+    ];
+
+    final result = TourPlanner.buildOrderedTour(
+      allArtworks: catalog,
+      orderedArtworkIds: [10, 20, 30],
+      minutesBudget: null,
+    );
+
+    expect(result.stops.map((item) => item.id).toList(), [10, 20, 30]);
+    expect(result.unavailableWarnings, isEmpty);
+  });
+
   test('prefers the same room and skips unmapped and ineligible artworks', () {
     final missing = artwork(1, 'Ercole', status: 'on_loan');
     final sameRoom = artwork(2, 'Scultura nella stessa sala', x: 0.7);
