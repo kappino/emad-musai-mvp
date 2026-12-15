@@ -316,10 +316,12 @@ class _RouteMapScreenState extends State<RouteMapScreen>
     var step = 0;
     for (final art in focusArtworks) {
       final canVisit = art.isExhibited && art.hasMappedLocation;
-      if (canVisit) step++;
+      // Il numero identifica la posizione editoriale, anche se la tappa
+      // è temporaneamente indisponibile.
+      step++;
       stops.add(
         RouteStop(
-          step: canVisit ? step : 0,
+          step: step,
           artwork: art,
           available: canVisit,
           warning: art.isExhibited
@@ -332,12 +334,10 @@ class _RouteMapScreenState extends State<RouteMapScreen>
     }
 
     final availableStops = stops.where((s) => s.available).toList();
-    final needsAttention = plan.isOfficialGuide
-        ? <Artwork>[]
-        : (focusArtworks
-              .where((art) => !art.isExhibited && !plan.isVisited(art.id))
-              .toList()
-            ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt)));
+    final needsAttention = focusArtworks
+        .where((art) => !art.isExhibited && !plan.isVisited(art.id))
+        .toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final excludedIds = {...plan.focusIds, ...plan.visitedIds};
     Artwork? missingArtwork;
     Artwork? replacement;
