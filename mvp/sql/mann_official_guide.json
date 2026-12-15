@@ -1,0 +1,573 @@
+{
+  "schema_version": 1,
+  "id": "mann-elis-audio-guide-en",
+  "museum_id": "mann",
+  "title": "International sign MANN video-trail - English subtitles",
+  "source": {
+    "publisher": "MANN",
+    "type": "youtube_playlist",
+    "url": "https://www.youtube.com/playlist?list=PLCz4SfDnBKv8QIUi4s0NeSMD7dsiXfUa_",
+    "transcript_file": "mann_lis_transcripts.json",
+    "map_reference": "mappa-is-rid.pdf",
+    "language": "en",
+    "access_note": "The individual YouTube video IDs were not included in the supplied playlist extract; source_video_url is intentionally null."
+  },
+  "stop_count": 43,
+  "listed_video_durations_count": 42,
+  "listed_video_duration_seconds": 7588,
+  "listed_video_duration": "126:28",
+  "listed_video_duration_note": "Lower bound for media playback only: stop 42 has no duration in the supplied playlist extract; in-gallery walking time is not included.",
+  "stops": [
+    {
+      "sequence": 1,
+      "title": "HISTORY OF THE MUSEUM",
+      "artwork_code": "MANN-AG-01",
+      "transcript_key": "01_01 HISTORY OF THE MUSEUM.m4a",
+      "duration_seconds": 236,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 1
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 2,
+      "title": "STATUE FERDINAND IV BOURBON",
+      "artwork_code": "MANN-AG-02",
+      "transcript_key": "02_02. STATUE FERDINAND IV BOURBON.m4a",
+      "duration_seconds": 162,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 2
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 3,
+      "title": "TYRANNICIDES",
+      "artwork_code": "MANN-6009",
+      "transcript_key": "03_03. TYRANNICIDES.m4a",
+      "duration_seconds": 199,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 4,
+      "title": "ARTEMIS OF EPHESUS",
+      "artwork_code": "MANN-6278",
+      "transcript_key": "04_04. ARTEMIS OF EPHESUS.m4a",
+      "duration_seconds": 116,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 4
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 5,
+      "title": "FARNESE HERCULES",
+      "artwork_code": "MANN-6001",
+      "transcript_key": "05_05. FARNESE HERCULES.m4a",
+      "duration_seconds": 169,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 5
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 6,
+      "title": "FARNESE BULL",
+      "artwork_code": "MANN-6002",
+      "transcript_key": "06_06. FARNESE BULL.m4a",
+      "duration_seconds": 197,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 6
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 7,
+      "title": "VENUS CALLIPYGE",
+      "artwork_code": "MANN-6020",
+      "transcript_key": "07_07. VENUS CALLIPYGE.m4a",
+      "duration_seconds": 73,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 7
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 8,
+      "title": "FARNESE BOWL",
+      "artwork_code": "MANN-27611",
+      "transcript_key": "08_08. FARNESE BOWL.m4a",
+      "duration_seconds": 170,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 8
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 9,
+      "title": "ROMAN CAMPANIA",
+      "artwork_code": "MANN-AG-03",
+      "transcript_key": "09_09. ROMAN CAMPANIA.m4a",
+      "duration_seconds": 185,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 10,
+      "title": "CAPITOLIUM OF CUMAE",
+      "artwork_code": "MANN-AG-04",
+      "transcript_key": "10_10. CAPITOLIUM OF CUMAE.m4a",
+      "duration_seconds": 242,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 11,
+      "title": "DORYPHOROS",
+      "artwork_code": "MANN-6011",
+      "transcript_key": "11_11. DORYPHOROS.m4a",
+      "duration_seconds": 195,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 9
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 12,
+      "title": "APHRODITE SOSANDRA FROM THE BATHS OF BAIAE",
+      "artwork_code": "WD-Q3606270",
+      "transcript_key": "12_12. APHRODITE SOSANDRA FROM THE BATHS OF BAIAE.m4a",
+      "duration_seconds": 190,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 13,
+      "title": "GOLD OIL LAMP",
+      "artwork_code": "MANN-AG-05",
+      "transcript_key": "13_13. GOLD OIL LAMP.m4a",
+      "duration_seconds": 140,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 14,
+      "title": "THE AUGUSTEUM FROM HERCULANEUM",
+      "artwork_code": "MANN-AG-06",
+      "transcript_key": "14_14. THE AUGUSTEUM FROM HERCULANEUM.m4a",
+      "duration_seconds": 276,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 15,
+      "title": "APHRODITE FROM CAPUA",
+      "artwork_code": "MANN-AG-07",
+      "transcript_key": "15_15. APHRODITE FROM CAPUA.m4a",
+      "duration_seconds": 181,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 16,
+      "title": "MOSAICS",
+      "artwork_code": "MANN-AG-08",
+      "transcript_key": "16_16. MOSAICS.m4a",
+      "duration_seconds": 267,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 17,
+      "title": "MOSAICS OF DISCORIDES",
+      "artwork_code": "MANN-AG-09",
+      "transcript_key": "17_17. MOSAICS OF DISCORIDES.m4a",
+      "duration_seconds": 200,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 10
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 18,
+      "title": "MEMENTO MORI MOSAIC",
+      "artwork_code": "MANN-109982",
+      "transcript_key": "18_18. MEMENTO MORI MOSAIC.m4a",
+      "duration_seconds": 166,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 11
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 19,
+      "title": "MOSAIC OF ALEXANDER",
+      "artwork_code": "MANN-10020",
+      "transcript_key": "19_19. MOSAIC OF ALEXANDER.m4a",
+      "duration_seconds": 144,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 13
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 20,
+      "title": "MARINE LIFE",
+      "artwork_code": "MANN-AG-10",
+      "transcript_key": "20_20. MARINE LIFE.m4a",
+      "duration_seconds": 122,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 12
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 21,
+      "title": "SECRET CABINET",
+      "artwork_code": "MANN-AG-11",
+      "transcript_key": "21_21. SECRET CABINET.m4a",
+      "duration_seconds": 293,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 14
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 22,
+      "title": "DAILY LIFE OBJECTS FROM THE VESUVIAN AREA",
+      "artwork_code": "MANN-AG-12",
+      "transcript_key": "22_22. DAILY LIFE OBJECTS FROM THE VESUVIAN AREA.m4a",
+      "duration_seconds": 191,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 23,
+      "title": "SILVERWARE FROM THE HOUSE OF MENANDER",
+      "artwork_code": "MANN-AG-13",
+      "transcript_key": "23_23. SILVERWARE FROM THE HOUDE OF MENANDER.m4a",
+      "duration_seconds": 169,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 15
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 24,
+      "title": "BLUE VASE",
+      "artwork_code": "MANN-AG-14",
+      "transcript_key": "24_24. BLU VASE.m4a",
+      "duration_seconds": 128,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 16
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 25,
+      "title": "POMPEII SCALE MODEL",
+      "artwork_code": "MANN-AG-15",
+      "transcript_key": "25_25. POMPEII SCALE MODEL.m4a",
+      "duration_seconds": 175,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 26,
+      "title": "TEMPLE OF ISIS",
+      "artwork_code": "MANN-AG-16",
+      "transcript_key": "26_26. TEMPLE OF ISIS.m4a",
+      "duration_seconds": 258,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 27,
+      "title": "FRESCOES",
+      "artwork_code": "MANN-AG-17",
+      "transcript_key": "27_27. FRESCOES.m4a",
+      "duration_seconds": 392,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 28,
+      "title": "MEGALOGRAPHY FRESCO FROM BOSCOREALE",
+      "artwork_code": "MANN-AG-18",
+      "transcript_key": "28_28. MEGALOGRAPHY FRESCO FROM BOSCOREALE.m4a",
+      "duration_seconds": 114,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 17
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 29,
+      "title": "PERSEUS AND ANDROMEDA",
+      "artwork_code": "MANN-8996",
+      "transcript_key": "29_29. PERSEUS AND ANDROMEDA.m4a",
+      "duration_seconds": 185,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 18
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 30,
+      "title": "GIRL, ALSO KNOWN AS SAPPHO",
+      "artwork_code": "MANN-9084",
+      "transcript_key": "30_30. GIRL, ALSO KNOW AS SAPPHO.m4a",
+      "duration_seconds": 139,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 19
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 31,
+      "title": "VILLA DEI PAPIRI",
+      "artwork_code": "MANN-AG-19",
+      "transcript_key": "31_31. VILLA DEI PAPIRI.m4a",
+      "duration_seconds": 256,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 32,
+      "title": "RESTING HERMES",
+      "artwork_code": "MANN-5625",
+      "transcript_key": "32_32. RESTING HERMES.m4a",
+      "duration_seconds": 118,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 20
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 33,
+      "title": "DRUNKEN SATYR",
+      "artwork_code": "MANN-5628",
+      "transcript_key": "33_33. DRUNKEN SATYR.m4a",
+      "duration_seconds": 114,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 21
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 34,
+      "title": "MAGNA GRECIA",
+      "artwork_code": "MANN-AG-20",
+      "transcript_key": "34_34. MAGNA GRECIA.m4a",
+      "duration_seconds": 188,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 35,
+      "title": "THE BANQUET",
+      "artwork_code": "MANN-AG-21",
+      "transcript_key": "35_35. THE BANQUET.m4a",
+      "duration_seconds": 124,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 36,
+      "title": "APULIAN KRATER WITH MASKS",
+      "artwork_code": "MANN-AG-22",
+      "transcript_key": "36_36. APULIAN KRATER WITH MASKS.m4a",
+      "duration_seconds": 183,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 23
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 37,
+      "title": "NECKLACE",
+      "artwork_code": "MANN-AG-23",
+      "transcript_key": "37_37. NECKLACE.m4a",
+      "duration_seconds": 103,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 24
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 38,
+      "title": "DANCERS RUVO",
+      "artwork_code": "MANN-AG-24",
+      "transcript_key": "38_38. DANCERS RUVO.m4a",
+      "duration_seconds": 161,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 2,
+        "number": 22
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 39,
+      "title": "EGYPTIAN COLLECTION",
+      "artwork_code": "MANN-AG-25",
+      "transcript_key": "39_39. EGYPTIAN COLLECTION.m4a",
+      "duration_seconds": 288,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 40,
+      "title": "FARNESE NAOPHORUS",
+      "artwork_code": "MANN-AG-26",
+      "transcript_key": "40_40. FARNESE NAOPHORUS.m4a",
+      "duration_seconds": 144,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 25
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 41,
+      "title": "MONUMENT OF AMENEMONE",
+      "artwork_code": "MANN-AG-27",
+      "transcript_key": "41_41. MONUMENT OF AMENEMONE.m4a",
+      "duration_seconds": 112,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": null,
+      "map_mapping": "no individual numbered marker in attached map"
+    },
+    {
+      "sequence": 42,
+      "title": "MUMMIFICATION CANOPIC JARS USHABITI BOX",
+      "artwork_code": "MANN-AG-28",
+      "transcript_key": "42_42. MUMMIFICATION CANOPIC JARS USHABITI BOX.m4a",
+      "duration_seconds": null,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 26
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    },
+    {
+      "sequence": 43,
+      "title": "MAGICAL STATUE",
+      "artwork_code": "MANN-AG-29",
+      "transcript_key": "43_43. MAGICAL STATUE.m4a",
+      "duration_seconds": 123,
+      "duration_source": "YouTube playlist listing supplied by user",
+      "source_video_url": null,
+      "map_marker": {
+        "page": 1,
+        "number": 27
+      },
+      "map_mapping": "explicit numbered marker in attached E.LIS.A. map"
+    }
+  ]
+}
