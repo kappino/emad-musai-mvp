@@ -142,7 +142,7 @@
     1. *Onboarding universale Open Data (Wikidata SPARQL / MiC ICCD):* catalogo base pronto in 3 secondi per qualsiasi museo (dimostrato live su MANN 123 opere e Uffizi 50 opere) senza attendere contratti B2B.
     2. *Planimetria ufficiale interattiva + Percorsi circolari a tempo (`30m`/`1h`/`2h`/`Tutto`) + Percorsi stackabili* combinabili dal visitatore.
     3. *Stato opere live (`Esposta`/`In prestito`/`In restauro`)* integrato sia sulla mappa sia nelle risposte dell'assistente AI.
-    4. *Architettura Dual-Backend (`FastAPI` vs `Supabase`) + Multi-LLM con opzione On-Premise (`Qwen3.6-35B-A3B` locale, €0 API per la sola inferenza LLM; STT/TTS e compliance da valutare separatamente).*
+    4. *Architettura Dual-Backend (`FastAPI` vs `Supabase`) + Multi-LLM con opzione di inferenza LLM locale (`Qwen3.6-35B-A3B`, €0 API per la sola inferenza; STT/TTS e compliance da valutare separatamente).*
 - **2026-12-12 (UI editoriale, Landing QR, Percorso Adattivo `ETag 304`, Deploy Proxmox `musai.kappino.me` e Pannello Sistema):**
   - Ridisegnata l'interfaccia in stile editoriale museale (poster fotografici in Home, player audioguida artwork-first con toggle *Leggi testo / Mostra opera*, rimossi elementi AI-slop).
   - Creata landing page su `/` (`mvp/landing/index.html`) con focus su **Open Data First** e **doppio utente** + generazione SVG self-hosted dei QR Code (`/api/qr.svg?museum=mann|uffizi`) verso la PWA montata su `/app/`.
