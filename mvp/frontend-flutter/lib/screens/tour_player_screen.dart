@@ -177,7 +177,9 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${art.title}: ${art.statusNote.isNotEmpty ? art.statusNote : art.statusLabel}. Puoi proseguire con la tappa successiva.',
+            '${art.title}: '
+            '${art.statusNote.isNotEmpty ? art.statusNote : art.statusLabel}. '
+            'Puoi proseguire con la tappa successiva.',
           ),
         ),
       );
