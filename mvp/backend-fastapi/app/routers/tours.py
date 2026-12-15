@@ -289,6 +289,7 @@ async def build_custom_tour_plan(
     scored.sort(reverse=True)
     candidates = [r for _, _, r in scored[:25]]
     by_id = {r["id"]: r for r in rows}
+    candidate_ids = {int(r["id"]) for r in candidates}
 
     catalog_lines = "\n".join(
         f"- id={r['id']} | {r['title']} ({r['artist']}, {r['period']}) | {r['floor_label']}, {clean_room_name(r['room'])} | {r['summary'][:110]}"
@@ -341,9 +342,16 @@ async def build_custom_tour_plan(
     raw_ids = parsed.get("artwork_ids") if isinstance(parsed.get("artwork_ids"), list) else []
     valid_ids = [
         item for item in dict.fromkeys(raw_ids)
-        if type(item) is int and item in by_id
+        if type(item) is int and item in candidate_ids and item in by_id
     ]
     if not valid_ids:
+        if official_ids is not None:
+            # Il MANN non deve degradare silenziosamente a un tour arbitrario:
+            # se l'LLM non produce una selezione valida, chiediamo di riprovare.
+            raise HTTPException(
+                status_code=502,
+                detail="Non è stato possibile comporre un percorso valido dalla guida ufficiale MANN. Riprova con una richiesta più specifica.",
+            )
         valid_ids = [int(row["id"]) for row in candidates[:5]]
 
     if official_ids is not None:
