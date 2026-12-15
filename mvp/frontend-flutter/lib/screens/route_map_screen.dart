@@ -1314,7 +1314,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              '${stops.length - availableStops.length} tappe escluse dalla guida.',
+                              '${stops.length - availableStops.length} tappe ufficiali non visitabili: restano nella sequenza e sono segnalate.',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFF92400E),
@@ -1333,10 +1333,13 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                     context,
                                     MaterialPageRoute(
                                       builder: (_) => TourPlayerScreen(
-                                        tourTitle: 'Percorso Focus',
-                                        stops: availableStops
-                                            .map((s) => s.artwork)
-                                            .toList(),
+                                        tourTitle: plan.isOfficialGuide
+                                            ? 'Audioguida ufficiale MANN'
+                                            : 'Percorso Focus',
+                                        // Passa anche le tappe indisponibili:
+                                        // il player le segnala e consente di
+                                        // proseguire senza alterare l'ordine.
+                                        stops: stops.map((s) => s.artwork).toList(),
                                       ),
                                     ),
                                   ),
