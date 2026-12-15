@@ -335,7 +335,11 @@ class _RouteMapScreenState extends State<RouteMapScreen>
 
     final availableStops = stops.where((s) => s.available).toList();
     final needsAttention = focusArtworks
-        .where((art) => !art.isExhibited && !plan.isVisited(art.id))
+        .where(
+          (art) =>
+              (!art.isExhibited || !art.hasMappedLocation) &&
+              !plan.isVisited(art.id),
+        )
         .toList()
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final excludedIds = {...plan.focusIds, ...plan.visitedIds};
