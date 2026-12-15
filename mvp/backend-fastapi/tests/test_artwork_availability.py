@@ -532,6 +532,24 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         # l'API deve normalizzare l'ordine alla playlist ufficiale.
         self.assertEqual(body["artwork_ids"], [official_ids[0], official_ids[2]])
 
+    async def test_mann_custom_plan_fails_closed_when_llm_returns_no_valid_stops(self):
+        from app.llm import LlmResult
+
+        fake_res = LlmResult(
+            text='{"title":"Percorso vuoto","tone":"standard","artwork_ids":[]}',
+            provider="groq",
+            model="openai/gpt-oss-20b",
+            latency_ms=20,
+        )
+        with patch("app.routers.tours.generate_text", return_value=fake_res):
+            response = await self.client.post(
+                "/api/tours/custom-plan",
+                json={"museum_id": "mann", "request_text": "Vorrei un percorso breve"},
+            )
+
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("guida ufficiale MANN", response.json()["detail"])
+
     async def test_image_proxy_blocks_ssrf_hostname_bypass(self):
         seed = next(iter((await self.catalog("mann")).values()))
         created = await self.client.post(
