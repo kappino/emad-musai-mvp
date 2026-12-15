@@ -10,7 +10,8 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/artwork_photo.dart';
+import '../widgets/route_map_panels.dart';
+import '../widgets/route_map_pin.dart';
 import '../widgets/route_map_sheets.dart';
 import '../widgets/route_map_widgets.dart';
 import 'artwork_detail_screen.dart';
@@ -483,195 +484,47 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                   ),
                   const SizedBox(height: 12),
                 ],
-                // Quick room/artwork finder
-                TextField(
+                RouteMapSearchPanel(
                   controller: _findCtrl,
-                  onChanged: (v) => setState(() => _findQuery = v),
-                  style: const TextStyle(fontSize: 13.5),
-                  decoration: InputDecoration(
-                    hintText: 'Trova opera o sala (es. Caracalla, Sala 11, 78)',
-                    hintStyle: const TextStyle(color: Color(0xFF8C8C87)),
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      size: 20,
-                      color: Color(0xFF6E6E6A),
-                    ),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 11,
-                    ),
-                    suffixIcon: _findQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.close, size: 18),
-                            onPressed: () {
-                              _findCtrl.clear();
-                              setState(() => _findQuery = '');
-                            },
-                          )
-                        : null,
-                  ),
-                ),
-
-                if (searchMatches.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Container(
-                    decoration: MuseumTheme.card(radius: 10),
-                    child: Column(
-                      children: [
-                        for (final m in searchMatches)
-                          ListTile(
-                            dense: true,
-                            leading: ArtworkPhoto(
-                              artwork: m,
-                              width: 34,
-                              height: 34,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            title: Text(
-                              m.title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${m.floorLabel} · ${m.room}',
-                              style: const TextStyle(fontSize: 11.5),
-                            ),
-                            onTap: () {
-                              _findCtrl.clear();
-                              setState(() {
-                                _findQuery = '';
-                                _activeFloor = m.floor;
-                                _selectedArtworkId = m.id;
-                                _showAllPins = true;
-                              });
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (mounted) _centerOnArtwork(m);
-                              });
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-
-                const SizedBox(height: 10),
-
-                // Level selector (MANN 0/1/2 vs Uffizi 2°/1° Piano)
-                SegmentedButton<int>(
-                  showSelectedIcon: false,
-                  segments: isUffizi
-                      ? const [
-                          ButtonSegment(
-                            value: 2,
-                            label: Text(
-                              '2° Piano · Rinascimento',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                          ButtonSegment(
-                            value: 1,
-                            label: Text(
-                              '1° Piano · Caravaggio',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                        ]
-                      : const [
-                          ButtonSegment(
-                            value: -1,
-                            label: Text(
-                              'Liv. -1 · Egitto',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                          ButtonSegment(
-                            value: 0,
-                            label: Text(
-                              'Livello 0',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                          ButtonSegment(
-                            value: 1,
-                            label: Text(
-                              'Liv. 1 · Mosaici',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                          ButtonSegment(
-                            value: 2,
-                            label: Text(
-                              'Livello 2',
-                              style: TextStyle(fontSize: 12),
-                            ),
-                          ),
-                        ],
-                  selected: {isUffizi && _activeFloor == 0 ? 2 : _activeFloor},
-                  onSelectionChanged: (s) {
-                    _zoomCtrl.value = Matrix4.identity();
-                    setState(() => _activeFloor = s.first);
+                  query: _findQuery,
+                  results: searchMatches,
+                  onQueryChanged: (value) => setState(() => _findQuery = value),
+                  onClear: () {
+                    _findCtrl.clear();
+                    setState(() => _findQuery = '');
+                  },
+                  onArtworkSelected: (artwork) {
+                    _findCtrl.clear();
+                    setState(() {
+                      _findQuery = '';
+                      _activeFloor = artwork.floor;
+                      _selectedArtworkId = artwork.id;
+                      _showAllPins = true;
+                    });
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _centerOnArtwork(artwork);
+                    });
                   },
                 ),
 
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
 
-                // "Sono qui" dropdown
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 3,
-                  ),
-                  decoration: MuseumTheme.card(radius: 10),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.my_location,
-                        size: 16,
-                        color: Color(0xFF1F5C4E),
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Partenza:',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: Color(0xFF6E6E6A),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            isDense: true,
-                            isExpanded: true,
-                            value: currentStart.id,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF141414),
-                            ),
-                            items: [
-                              for (final lm in landmarks)
-                                DropdownMenuItem(
-                                  value: lm.id,
-                                  child: Text(lm.label),
-                                ),
-                            ],
-                            onChanged: (v) {
-                              if (v == null) return;
-                              final lm = landmarks.firstWhere((e) => e.id == v);
-                              setState(() {
-                                _startId = v;
-                                _activeFloor = lm.floor;
-                              });
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: 10),
+                RouteMapControls(
+                  isUffizi: isUffizi,
+                  activeFloor: _activeFloor,
+                  landmarks: landmarks,
+                  currentStart: currentStart,
+                  onFloorChanged: (floor) {
+                    _zoomCtrl.value = Matrix4.identity();
+                    setState(() => _activeFloor = floor);
+                  },
+                  onStartChanged: (landmark) {
+                    setState(() {
+                      _startId = landmark.id;
+                      _activeFloor = landmark.floor;
+                    });
+                  },
                 ),
 
                 const SizedBox(height: 10),
@@ -856,12 +709,13 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                                       in _clusterArtworks(
                                                         floorArtworks,
                                                       ))
-                                                    _buildClusterPin(
+                                                    RouteArtworkClusterPin(
                                                       cluster: cluster,
                                                       stopByArtId: stopByArtId,
                                                       plan: plan,
-                                                      w: contentW,
-                                                      h: contentH,
+                                                      selectedArtworkId: _selectedArtworkId,
+                                                      width: contentW,
+                                                      height: contentH,
                                                       onTap: () =>
                                                           _openClusterSheet(
                                                             cluster,
@@ -1135,106 +989,15 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                   },
                 ),
 
-                // Barra orizzontale esplorabile di tutte le opere sul piano attivo
-                if (allOnFloor.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Opere su questo piano (${allOnFloor.length})',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF141414),
-                        ),
-                      ),
-                      const Text(
-                        'Tocca per localizzare',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF6E6E6A),
-                        ),
-                      ),
-                    ],
+                FloorArtworkStrip(
+                  artworks: allOnFloor,
+                  selectedArtworkId: _selectedArtworkId,
+                  onArtworkSelected: (artwork) => _openArtworkSheet(
+                    artwork,
+                    plan,
+                    step: stopByArtId[artwork.id]?.step,
                   ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 82,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: allOnFloor.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, idx) {
-                        final item = allOnFloor[idx];
-                        final isSel = _selectedArtworkId == item.id;
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(10),
-                          onTap: () => _openArtworkSheet(
-                            item,
-                            plan,
-                            step: stopByArtId[item.id]?.step,
-                          ),
-                          child: Container(
-                            width: 205,
-                            padding: const EdgeInsets.all(7),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: isSel
-                                    ? const Color(0xFF8C2D19)
-                                    : const Color(0xFFE4E4E0),
-                                width: isSel ? 1.8 : 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                ArtworkPhoto(
-                                  artwork: item,
-                                  width: 54,
-                                  height: 66,
-                                  borderRadius: BorderRadius.circular(7),
-                                ),
-                                const SizedBox(width: 9),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        item.title,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 12.2,
-                                          height: 1.18,
-                                          fontWeight: FontWeight.w700,
-                                          color: Color(0xFF141414),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        item.room.split('·').first.trim(),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          fontSize: 10.8,
-                                          color: Color(0xFF6E6E6A),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+                ),
 
                 const SizedBox(height: 14),
 
@@ -1387,120 +1150,5 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                           builder: (_) =>
                               ArtworkDetailScreen(artwork: stop.artwork),
                         ),
-                      ),
-                    ),
-                ],
-              ],
-            ),
-    );
-  }
-
-  Widget _buildClusterPin({
-    required List<Artwork> cluster,
-    required Map<int, RouteStop> stopByArtId,
-    required VisitPlanProvider plan,
-    required double w,
-    required double h,
-    required VoidCallback onTap,
-  }) {
-    final anchor = cluster.first;
-    final focusStop = cluster
-        .map((a) => stopByArtId[a.id])
-        .whereType<RouteStop>()
-        .firstOrNull;
-    final anyWarning = cluster.any((a) => !a.isExhibited);
-    final allVisited =
-        cluster.isNotEmpty && cluster.every((a) => plan.isVisited(a.id));
-    final highlighted = cluster.any((a) => a.id == _selectedArtworkId);
-    final isMulti = cluster.length > 1;
-
-    final visualSize = (focusStop != null || highlighted)
-        ? 18.0
-        : (isMulti ? 16.0 : 12.0);
-    final hitSize = highlighted ? 34.0 : 28.0;
-
-    final bgColor = allVisited
-        ? const Color(0xFF1F5C4E)
-        : anyWarning
-        ? const Color(0xFFD97706)
-        : focusStop != null
-        ? const Color(0xFF8C2D19)
-        : isMulti
-        ? const Color(0xFF292524)
-        : const Color(0xFF141414);
-
-    final label = allVisited
-        ? '✓'
-        : anyWarning
-        ? '!'
-        : focusStop != null
-        ? '${focusStop.step}'
-        : isMulti
-        ? '${cluster.length}'
-        : '';
-
-    return Positioned(
-      left: anchor.mapX * w - hitSize / 2,
-      top: anchor.mapY * h - hitSize / 2,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          width: hitSize,
-          height: hitSize,
-          child: Center(
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                if (highlighted)
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFACC15).withValues(alpha: 0.34),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0xFFFACC15),
-                        width: 1.8,
-                      ),
-                    ),
-                  ),
-                Container(
-                  width: visualSize,
-                  height: visualSize,
-                  decoration: BoxDecoration(
-                    color: bgColor,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: highlighted
-                          ? const Color(0xFFFACC15)
-                          : Colors.white,
-                      width: highlighted ? 2.2 : 1.3,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.24),
-                        blurRadius: 3,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 9.0,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+   
 }
-
