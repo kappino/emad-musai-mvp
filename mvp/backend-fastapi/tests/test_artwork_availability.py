@@ -412,12 +412,19 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
     async def test_custom_voice_tour_plan_filters_invalid_ids(self):
         from app.llm import LlmResult
 
-        mann = await self.catalog("mann")
-        exhibited_ids = [a["id"] for a in mann.values() if a["status"] == "exhibited"][:3]
+        tours_response = await self.client.get(
+            "/api/tours", params={"museum_id": "mann"}
+        )
+        self.assertEqual(tours_response.status_code, 200)
+        official_tour = next(
+            tour for tour in tours_response.json()
+            if tour["title"] == "Benvenuto al MANN · Giro Completo"
+        )
+        official_ids = official_tour["artwork_ids"]
         uffizi_id = next(iter((await self.catalog("uffizi")).keys()))
         fake_json = (
             '{"title":"Miti del MANN in famiglia","tone":"kids","estimated_minutes":40,'
-            f'"rationale":"Percorso sui miti per bambini.","artwork_ids":[{exhibited_ids[2]}, {uffizi_id}, 999999, {exhibited_ids[0]}]}}'
+            f'"rationale":"Percorso sui miti per bambini.","artwork_ids":[{official_ids[2]}, {uffizi_id}, 999999, {official_ids[0]}]}}'
         )
         fake_res = LlmResult(
             text=fake_json,
@@ -439,7 +446,9 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(body["estimated_minutes"], 40)
         self.assertNotIn(uffizi_id, body["artwork_ids"])
         self.assertNotIn(999999, body["artwork_ids"])
-        self.assertEqual(set(body["artwork_ids"]), {exhibited_ids[0], exhibited_ids[2]})
+        # L'LLM restituisce la seconda tappa prima della prima:
+        # l'API deve normalizzare l'ordine alla playlist ufficiale.
+        self.assertEqual(body["artwork_ids"], [official_ids[0], official_ids[2]])
 
     async def test_image_proxy_blocks_ssrf_hostname_bypass(self):
         seed = next(iter((await self.catalog("mann")).values()))
