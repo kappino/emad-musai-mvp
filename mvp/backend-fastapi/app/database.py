@@ -72,8 +72,28 @@ def init_db() -> None:
         conn.commit()
         # Popola percorsi tematici ufficiali MANN (audioguida) e Uffizi se assenti
         ag_seed = SQL_DIR / "seed_mann_audioguide.sql"
-        if ag_seed.exists():
-            conn.executescript(ag_seed.read_text(encoding="utf-8"))
+        ag_seed_version = "mann_audioguide_v1"
+        seed_applied = conn.execute(
+            "SELECT 1 FROM seed_migrations WHERE name = ?",
+            (ag_seed_version,),
+        ).fetchone()
+        if ag_seed.exists() and seed_applied is None:
+            # I seed editoriali contengono UPDATE su opere preesistenti. Se il
+            # catalogo audioguida è già presente, registriamo il seed come
+            # applicato senza sovrascrivere eventuali correzioni del curatore.
+            seeded_guide_artworks = conn.execute(
+                """
+                SELECT COUNT(*)
+                FROM artworks
+                WHERE museum_id = 'mann' AND code LIKE 'MANN-AG-%'
+                """
+            ).fetchone()[0]
+            if seeded_guide_artworks < 29:
+                conn.executescript(ag_seed.read_text(encoding="utf-8"))
+            conn.execute(
+                "INSERT INTO seed_migrations (name, applied_at) VALUES (?, ?)",
+                (ag_seed_version, utc_now_iso()),
+            )
             conn.commit()
         # Sostituisci i vecchi tour legacy MANN (o tour seed incompleti) con i 5 percorsi ufficiali audioguida
         conn.execute(
