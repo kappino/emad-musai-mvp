@@ -79,6 +79,29 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertAlmostEqual(row["map_x"], 0.123)
         self.assertAlmostEqual(row["map_y"], 0.456)
 
+    async def test_opendata_room_migration_restores_provisional_room_labels(self):
+        with database.get_db() as conn:
+            conn.execute(
+                """
+                UPDATE artworks
+                SET room = 'Da posizionare (Open Data)'
+                WHERE museum_id = 'mann' AND code = 'MANN-149425'
+                """
+            )
+            conn.execute(
+                "DELETE FROM seed_migrations WHERE name = ?",
+                ("mann_opendata_rooms_v1",),
+            )
+
+        database.init_db()
+
+        with database.get_db() as conn:
+            row = conn.execute(
+                "SELECT room FROM artworks WHERE museum_id = 'mann' AND code = 'MANN-149425'"
+            ).fetchone()
+
+        self.assertEqual(row["room"], "Sala 2 · Collezione Farnese (Open Data)")
+
     async def test_official_transcripts_are_not_duplicated_in_artwork_descriptions(self):
         with database.get_db() as conn:
             duplicated = conn.execute(
