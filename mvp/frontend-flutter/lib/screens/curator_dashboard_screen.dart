@@ -9,6 +9,8 @@ import '../theme/museum_theme.dart';
 import '../widgets/curator_opendata_sheet.dart';
 import '../widgets/curator_report_sheet.dart';
 import '../widgets/curator_dashboard_panels.dart';
+import '../widgets/curator_dashboard_activity_panels.dart';
+import '../widgets/curator_dashboard_overview.dart';
 import '../widgets/simple_markdown_text.dart';
 import '../utils/curator_catalog.dart';
 import 'admin_settings_screen.dart';
@@ -399,78 +401,29 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
           ? Center(child: Text(_error!))
           : Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                  child: Column(
-                    children: [
-                      if (plan.activeMuseumId != curatorMuseumId)
-                        Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0xFFFDE68A)),
-                          ),
-                          child: Text(
-                            'Account attivo per ${auth.museumLabel}. Per gestire l\'altro museo effettua il logout e accedi con le relative credenziali.',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF78350F),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      CuratorDashboardKpiStrip(
-                        exhibitedCount: exhibitedCount,
-                        totalArtworks: _artworks.length,
-                        totalQuestions: totalQuestions,
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<int>(
-                          showSelectedIcon: false,
-                          segments: [
-                            const ButtonSegment(
-                              value: 0,
-                              label: Text(
-                                'Opere',
-                                style: TextStyle(fontSize: 12.5),
-                              ),
-                            ),
-                            ButtonSegment(
-                              value: 1,
-                              label: Text(
-                                'Percorsi (${_tours.length})',
-                                style: const TextStyle(fontSize: 12.5),
-                              ),
-                            ),
-                            const ButtonSegment(
-                              value: 2,
-                              label: Text(
-                                'Dubbi',
-                                style: TextStyle(fontSize: 12.5),
-                              ),
-                            ),
-                          ],
-                          selected: {_tab},
-                          onSelectionChanged: (s) =>
-                              setState(() => _tab = s.first),
-                        ),
-                      ),
-                    ],
-                  ),
+                CuratorDashboardOverview(
+                  showMuseumMismatch: plan.activeMuseumId != curatorMuseumId,
+                  museumLabel: auth.museumLabel,
+                  exhibitedCount: exhibitedCount,
+                  totalArtworks: _artworks.length,
+                  totalQuestions: totalQuestions,
+                  tourCount: _tours.length,
+                  selectedTab: _tab,
+                  onTabSelected: (tab) => setState(() => _tab = tab),
                 ),
                 Expanded(
                   child: switch (_tab) {
                     0 => _buildCatalogTab(),
-                    1 => _buildToursTab(),
-                    _ => _buildDoubtsTab(),
+                    1 => CuratorToursPanel(
+                      tours: _tours,
+                      onRefresh: _load,
+                      onDelete: _deleteTour,
+                    ),
+                    _ => CuratorDoubtsPanel(
+                      doubts: _doubts,
+                      onRefresh: _load,
+                      onSummarize: _showAiDoubtsSynthesis,
+                    ),
                   },
                 ),
               ],
@@ -543,240 +496,5 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
     );
   }
 
-  Widget _buildToursTab() {
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: _tours.isEmpty
-          ? const Center(
-              child: Text('Nessun percorso creato. Tocca "Crea percorso".'),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 96),
-              itemCount: _tours.length,
-              itemBuilder: (context, i) {
-                final t = _tours[i];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: Padding(
-                    padding: const EdgeInsets.all(13),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7,
-                                      vertical: 2.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF3F2EE),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      t.category,
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF52524E),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '${t.artworkIds.length} opere · ~${t.estimatedMinutes} min',
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      color: Color(0xFF6E6E6A),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                t.title,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF141414),
-                                ),
-                              ),
-                              if (t.description.isNotEmpty) ...[
-                                const SizedBox(height: 3),
-                                Text(
-                                  t.description,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    color: Color(0xFF6E6E6A),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Elimina percorso',
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            size: 20,
-                            color: Color(0xFF8C8C87),
-                          ),
-                          onPressed: () => _deleteTour(t),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-    );
-  }
 
-  String _doubtsMetaLine(ArtworkDoubts d) {
-    final baseRoom = d.room.replaceAll(' (Open Data)', '');
-    if (d.recentQuestions.isEmpty) return baseRoom;
-    final langs = <String, int>{};
-    var kidsCount = 0;
-    for (final q in d.recentQuestions) {
-      final code = q.language.toUpperCase();
-      langs[code] = (langs[code] ?? 0) + 1;
-      if (q.tone == 'kids') kidsCount++;
-    }
-    final langPart = langs.entries
-        .map((e) => '${e.key} ${e.value}')
-        .join(' · ');
-    final kidsPart = kidsCount > 0 ? ' · Bambini $kidsCount' : '';
-    return '$baseRoom\n$langPart$kidsPart';
-  }
-
-  Widget _buildDoubtsTab() {
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 2, 16, 32),
-        itemCount: _doubts.length,
-        itemBuilder: (context, i) {
-          final d = _doubts[i];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ExpansionTile(
-              shape: const Border(),
-              title: Text(
-                d.artworkTitle,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                ),
-              ),
-              subtitle: Text(
-                _doubtsMetaLine(d),
-                style: const TextStyle(fontSize: 12, color: Color(0xFF78716C)),
-              ),
-              trailing: Wrap(
-                spacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (d.gapsCount > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFFDE68A)),
-                      ),
-                      child: Text(
-                        '${d.gapsCount} ${d.gapsCount == 1 ? 'lacuna' : 'lacune'}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF92400E),
-                        ),
-                      ),
-                    ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF9A3424).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Text(
-                      '${d.questionsCount} domande',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF9A3424),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              children: [
-                if (d.recentQuestions.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(14),
-                    child: Text('Nessuna domanda registrata finora.'),
-                  )
-                else ...[
-                  for (final q in d.recentQuestions)
-                    ListTile(
-                      dense: true,
-                      leading: CircleAvatar(
-                        radius: 14,
-                        backgroundColor: const Color(0xFFF3ECE0),
-                        child: Text(
-                          q.language.toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1C1917),
-                          ),
-                        ),
-                      ),
-                      title: Text(
-                        q.question,
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                      subtitle: Text(
-                        q.isGap
-                            ? 'Tono: ${q.tone} · Lacuna scheda (da integrare)'
-                            : 'Tono: ${q.tone}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: q.isGap ? const Color(0xFFB45309) : null,
-                          fontWeight: q.isGap ? FontWeight.w700 : null,
-                        ),
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.tonalIcon(
-                        onPressed: () => _showAiDoubtsSynthesis(d),
-                        icon: const Icon(Icons.summarize_outlined, size: 18),
-                        label: const Text(
-                          'Sintetizza dubbi e suggerisci aggiornamenti',
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
 }
-
