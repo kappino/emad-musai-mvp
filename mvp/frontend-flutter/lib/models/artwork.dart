@@ -41,10 +41,22 @@ class Artwork {
 
   bool get isExhibited => status == 'exhibited';
 
+  /// Coordinate diverse dal sentinel centrale usato per le opere non mappate.
   bool get hasMappedLocation => mapX != 0.5 || mapY != 0.5;
 
+  /// Una sala Open Data è una proposta da verificare, non una collocazione certa.
+  bool get hasVerifiedRoom {
+    final value = room.trim().toLowerCase();
+    return value.isNotEmpty &&
+        !value.contains('(open data)') &&
+        !value.startsWith('da posizionare') &&
+        !value.startsWith('sala da verificare');
+  }
+
+  bool get needsPlacement => !hasVerifiedRoom || !hasMappedLocation;
+
   bool get canSuggestAsReplacement =>
-      isExhibited && hasMappedLocation && !room.contains('(Open Data)');
+      isExhibited && hasMappedLocation && hasVerifiedRoom;
 
   String get statusLabel => switch (status) {
     'exhibited' => 'Esposta',
