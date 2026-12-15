@@ -79,6 +79,18 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertAlmostEqual(row["map_x"], 0.123)
         self.assertAlmostEqual(row["map_y"], 0.456)
 
+    async def test_official_transcripts_are_not_duplicated_in_artwork_descriptions(self):
+        with database.get_db() as conn:
+            duplicated = conn.execute(
+                """
+                SELECT COUNT(*)
+                FROM artworks
+                WHERE museum_id = 'mann'
+                  AND description LIKE '%[Audioguida MANN]%'
+                """
+            ).fetchone()[0]
+        self.assertEqual(duplicated, 0)
+
     async def test_official_mann_guide_imports_43_ordered_stops_and_transcripts(self):
         with database.get_db() as conn:
             guide = conn.execute(
