@@ -23,8 +23,10 @@ GROQ_BASE_URL = os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1").rst
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
 
-LOCAL_LLM_BASE_URL = os.getenv("LOCAL_LLM_BASE_URL", "http://127.0.0.1:8081/v1").rstrip("/")
-LOCAL_LLM_MODEL = os.getenv("LOCAL_LLM_MODEL", "qwen3.6-35b-a3b").strip()
+LOCAL_LLM_BASE_URL = os.getenv("LOCAL_LLM_BASE_URL", "http://127.0.0.1:11435").rstrip("/")
+LOCAL_LLM_TIMEOUT_SECONDS = float(os.getenv("LOCAL_LLM_TIMEOUT_SECONDS", "60"))
+LOCAL_LLM_NUM_PREDICT = int(os.getenv("LOCAL_LLM_NUM_PREDICT", "512"))
+LOCAL_LLM_MODEL = os.getenv("LOCAL_LLM_MODEL", "qwen3.5:4b-q4_K_M").strip()
 
 CURATOR_DEMO_EMAIL = os.getenv("CURATOR_DEMO_EMAIL", "curatore@mann.it").strip().lower()
 CURATOR_DEMO_PASSWORD = os.getenv("CURATOR_DEMO_PASSWORD", "mann2026")

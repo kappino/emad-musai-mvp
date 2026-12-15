@@ -11,7 +11,7 @@ logger = logging.getLogger("musai.llm")
 ALLOWED_MODELS: dict[str, set[str]] = {
     "groq": {"openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"},
     "gemini": {"gemini-2.5-flash", "gemini-2.5-pro"},
-    "local": {"qwen3.6-35b-a3b"},
+    "local": {"qwen3.5:4b-q4_K_M", "qwen3.6-35b-a3b"},
 }
 
 from .config import (
@@ -24,6 +24,8 @@ from .config import (
     LLM_TIMEOUT_SECONDS,
     LOCAL_LLM_BASE_URL,
     LOCAL_LLM_MODEL,
+    LOCAL_LLM_TIMEOUT_SECONDS,
+    LOCAL_LLM_NUM_PREDICT,
 )
 from .database import get_db
 from .security import utc_now_iso
@@ -98,6 +100,52 @@ async def _call_openai_compatible(
     return text, int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
 
 
+async def _call_ollama_native(
+    *,
+    base_url: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    temperature: float,
+    json_mode: bool = False,
+) -> tuple[str, int, int]:
+    """Invia una chat all'API nativa Ollama, disabilitando esplicitamente il thinking."""
+    payload: dict = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "stream": False,
+        "think": False,
+        "options": {
+            "temperature": temperature,
+            "num_predict": LOCAL_LLM_NUM_PREDICT,
+        },
+    }
+    if json_mode:
+        payload["format"] = "json"
+
+    async with httpx.AsyncClient(timeout=LOCAL_LLM_TIMEOUT_SECONDS) as client:
+        resp = await client.post(
+            f"{base_url}/api/chat",
+            headers={"Content-Type": "application/json"},
+            json=payload,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+
+    message = data.get("message") or {}
+    text = (message.get("content") or "").strip()
+    if not text:
+        raise RuntimeError("Ollama ha restituito una risposta senza contenuto testuale.")
+    return (
+        text,
+        int(data.get("prompt_eval_count", 0)),
+        int(data.get("eval_count", 0)),
+    )
+
+
 async def _call_gemini(
     *,
     api_key: str,
@@ -143,7 +191,7 @@ async def generate_text(
     model_override: str | None = None,
     json_mode: bool = False,
 ) -> LlmResult:
-    """Client Multi-LLM dinamico: supporta groq | gemini | local (llama-server)."""
+    """Client Multi-LLM dinamico: supporta Groq, Gemini e Ollama locale."""
     provider = (provider_override or LLM_PROVIDER).lower()
     if provider not in ALLOWED_MODELS:
         raise ValueError(f"Provider LLM non supportato: {provider}")
@@ -195,9 +243,8 @@ async def generate_text(
         )
     elif provider == "local":
         model = model_override or LOCAL_LLM_MODEL
-        text, p_tok, c_tok = await _call_openai_compatible(
+        text, p_tok, c_tok = await _call_ollama_native(
             base_url=LOCAL_LLM_BASE_URL,
-            api_key="local-no-key",
             model=model,
             system_prompt=system_prompt,
             user_prompt=user_prompt,

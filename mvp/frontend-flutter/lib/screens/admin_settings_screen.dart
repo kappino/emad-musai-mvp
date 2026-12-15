@@ -78,8 +78,14 @@ const _modelPresets = [
     model: 'qwen/qwen3.8-27b',
   ),
   _ModelPreset(
-    label: 'Locale · qwen3.6-35b-a3b',
-    subtitle: 'On-premise GPU (€0 API · 100% GDPR)',
+    label: 'Ollama · qwen3.5:4b-q4_K_M',
+    subtitle: 'Qwen locale su GPU GTX 1070 tramite server Ollama',
+    provider: 'local',
+    model: 'qwen3.5:4b-q4_K_M',
+  ),
+  _ModelPreset(
+    label: 'Locale · qwen3.6-35b-a3b (legacy)',
+    subtitle: 'Modello locale precedente, se ancora installato sul server',
     provider: 'local',
     model: 'qwen3.6-35b-a3b',
   ),
