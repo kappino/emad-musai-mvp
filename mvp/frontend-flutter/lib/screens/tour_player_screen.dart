@@ -11,6 +11,7 @@ import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import '../widgets/artwork_photo.dart';
 import '../widgets/tour_player_panels.dart';
+import '../widgets/tour_player_sheets.dart';
 
 /// Restituisce domande rapide contestuali all'opera (valide per tutte le 173 opere).
 List<String> curiosityHooksFor(Artwork art) {
@@ -266,141 +267,28 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   }
 
   void _openStopsDrawer() {
-    showModalBottomSheet<void>(
+    showTourStopsSheet(
       context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: true,
-      shape: MuseumTheme.sheetShape,
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.55,
-        maxChildSize: 0.85,
-        builder: (_, scrollCtrl) => Column(
-          children: [
-            const SizedBox(height: 10),
-            MuseumTheme.sheetHandle(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${widget.tourTitle} (${widget.stops.length} tappe)',
-                      style: MuseumTheme.serifTitle(size: 16.5),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: ListView.builder(
-                controller: scrollCtrl,
-                itemCount: widget.stops.length,
-                itemBuilder: (_, i) {
-                  final s = widget.stops[i];
-                  final active = i == _index;
-                  return ListTile(
-                    selected: active,
-                    leading: ArtworkPhoto(
-                      artwork: s,
-                      width: 42,
-                      height: 42,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    title: Text(
-                      '${i + 1}. ${s.title}',
-                      style: TextStyle(
-                        fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    subtitle: Text(
-                      s.isExhibited
-                          ? '${s.floorLabel} · ${s.room.split('·').first.trim()}'
-                          : '${s.statusLabel}${s.statusNote.isEmpty ? '' : ' · ${s.statusNote}'}',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: s.isExhibited
-                            ? MuseumTheme.mutedInk
-                            : const Color(0xFF92400E),
-                      ),
-                    ),
-                    trailing: active
-                        ? const Icon(Icons.graphic_eq, size: 18)
-                        : null,
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _pageCtrl.jumpToPage(i);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
+      tourTitle: widget.tourTitle,
+      stops: widget.stops,
+      activeIndex: _index,
+      onStopSelected: _pageCtrl.jumpToPage,
     );
   }
 
   void _openStyleSheet() {
-    showModalBottomSheet<void>(
+    showTourStyleSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: MuseumTheme.sheetShape,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Lingua e stile', style: MuseumTheme.serifTitle(size: 17)),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final (code, label) in [
-                    ('it', 'Italiano'),
-                    ('en', 'English'),
-                    ('es', 'Español'),
-                    ('fr', 'Français'),
-                  ])
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: _language == code,
-                      onSelected: (_) {
-                        setState(() => _language = code);
-                        setModal(() {});
-                        _ensureNarration(_index);
-                      },
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final (code, label) in [
-                    ('standard', 'Divulgativo'),
-                    ('kids', 'Bambini'),
-                    ('expert', 'Esperto'),
-                  ])
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: _tone == code,
-                      onSelected: (_) {
-                        setState(() => _tone = code);
-                        setModal(() {});
-                        _ensureNarration(_index);
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+      language: _language,
+      tone: _tone,
+      onLanguageChanged: (language) {
+        setState(() => _language = language);
+        _ensureNarration(_index);
+      },
+      onToneChanged: (tone) {
+        setState(() => _tone = tone);
+        _ensureNarration(_index);
+      },
     );
   }
 
