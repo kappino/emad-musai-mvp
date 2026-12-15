@@ -16,6 +16,7 @@ Artwork artwork(
   String status = 'exhibited',
   String updatedAt = '2026-12-09T10:00:00Z',
   double x = 0.6,
+  double y = 0.7,
 }) => Artwork.fromJson({
   'id': id,
   'title': title,
@@ -23,7 +24,7 @@ Artwork artwork(
   'floor': floor,
   'room': room,
   'map_x': x,
-  'map_y': 0.7,
+  'map_y': y,
   'status': status,
   'updated_at': updatedAt,
 });
@@ -49,6 +50,24 @@ class TestMuseumRepository implements MuseumRepository {
 }
 
 void main() {
+  test('placement status distinguishes verified rooms from Open Data proposals', () {
+    final verified = artwork(1, 'Opera verificata');
+    final provisional = artwork(
+      2,
+      'Opera Open Data',
+      room: 'Sala 2 · Collezione Farnese (Open Data)',
+    );
+    final noRoom = artwork(3, 'Senza sala', room: 'Da posizionare (Open Data)');
+    final noPin = artwork(4, 'Senza pin', room: 'Sala 12', x: 0.5, y: 0.5);
+
+    expect(verified.hasVerifiedRoom, isTrue);
+    expect(verified.needsPlacement, isFalse);
+    expect(provisional.hasVerifiedRoom, isFalse);
+    expect(provisional.needsPlacement, isTrue);
+    expect(noRoom.needsPlacement, isTrue);
+    expect(noPin.needsPlacement, isTrue);
+  });
+
   test('visit plan keeps official guide sequence and locks substitutions', () async {
     final plan = VisitPlanProvider();
     final unavailable = artwork(10, 'Opera ufficiale', status: 'on_loan');
