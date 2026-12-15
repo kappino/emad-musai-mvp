@@ -229,6 +229,24 @@ def init_db() -> None:
                 (ag_seed_version, utc_now_iso()),
             )
             conn.commit()
+
+        # Ripristina le sale candidate Open Data precedentemente sovrascritte
+        # dal seed audioguida. Il suffisso "(Open Data)" resta per distinguerle
+        # dalle collocazioni verificate da un curatore.
+        room_migration = "mann_opendata_rooms_v1"
+        room_migration_applied = conn.execute(
+            "SELECT 1 FROM seed_migrations WHERE name = ?",
+            (room_migration,),
+        ).fetchone()
+        room_migration_file = SQL_DIR / "migration_restore_mann_opendata_rooms.sql"
+        if room_migration_applied is None and room_migration_file.is_file():
+            conn.executescript(room_migration_file.read_text(encoding="utf-8"))
+            conn.execute(
+                "INSERT INTO seed_migrations (name, applied_at) VALUES (?, ?)",
+                (room_migration, utc_now_iso()),
+            )
+            conn.commit()
+
         _seed_official_guide(conn)
         # Sostituisci i vecchi tour legacy MANN (o tour seed incompleti) con i 5 percorsi ufficiali audioguida
         conn.execute(
