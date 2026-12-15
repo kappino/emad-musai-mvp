@@ -83,9 +83,11 @@ class _CustomVoiceTourSheetState extends State<CustomVoiceTourSheet> {
         requestText: text,
       );
       if (!mounted) return;
+      // Un piano personalizzato MANN è vincolato alla sequenza E.LIS.A.,
+      // ma non è la guida ufficiale completa: resta un piano modificabile.
       context.read<VisitPlanProvider>().setFocusIds(
         plan.artworkIds,
-        officialGuide: widget.museumId == 'mann',
+        officialGuide: false,
       );
       Navigator.of(context).pop<CustomTourPlan>(plan);
     } catch (e) {
