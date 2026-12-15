@@ -22,14 +22,14 @@ class CuratorDashboardKpiStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _KpiCard(value: '\${exhibitedCount}/\${totalArtworks}', label: 'Esposte'),
+        _KpiCard(value: '${exhibitedCount}/${totalArtworks}', label: 'Esposte'),
         const SizedBox(width: 8),
         _KpiCard(
-          value: '\${totalArtworks - exhibitedCount}',
+          value: '${totalArtworks - exhibitedCount}',
           label: 'Prestito / Rest.',
         ),
         const SizedBox(width: 8),
-        _KpiCard(value: '\${totalQuestions}', label: 'Domande'),
+        _KpiCard(value: '${totalQuestions}', label: 'Domande'),
       ],
     );
   }
@@ -106,10 +106,10 @@ class CuratorCatalogFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filters = [
-      ('all', 'Tutte (\${totalCount})'),
-      ('enrich', 'Da arricchire (\${enrichmentCount})'),
-      ('unavailable', 'Non in sala (\${unavailableCount})'),
-      ('unmapped', 'Da posizionare (\${unmappedCount})'),
+      ('all', 'Tutte (${totalCount})'),
+      ('enrich', 'Da arricchire (${enrichmentCount})'),
+      ('unavailable', 'Non in sala (${unavailableCount})'),
+      ('unmapped', 'Da posizionare (${unmappedCount})'),
     ];
 
     return Padding(
@@ -181,13 +181,13 @@ class CuratorArtworkCatalogCard extends StatelessWidget {
 
   String _roomLabel(Artwork artwork) {
     final room = artwork.room.replaceAll(' (Open Data)', '');
-    if (artwork.hasVerifiedRoom) return '\${artwork.floorLabel} · $room';
+    if (artwork.hasVerifiedRoom) return '${artwork.floorLabel} · $room';
 
     final label = artwork.room.isEmpty ||
             artwork.room.startsWith('Da posizionare')
         ? 'Sala da assegnare'
         : 'Da verificare: $room';
-    return '\${artwork.floorLabel} · $label';
+    return '${artwork.floorLabel} · $label';
   }
 
   @override
