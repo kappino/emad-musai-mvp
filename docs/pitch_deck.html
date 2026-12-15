@@ -400,6 +400,7 @@
           </ul>
         </div>
       </div>
+      <p style="font-size:8pt; color:#57534e; margin-top:2.5mm; line-height:1.3;"><strong>Flussi dati &amp; privacy:</strong> audio registrato → Groq Whisper STT; prompt e contesto catalografico → provider LLM configurato (Groq/Gemini cloud oppure Ollama per la sola inferenza locale); testo da pronunciare → servizio Microsoft Edge online tramite <code>edge-tts</code>. Groq dichiara che le richieste di inferenza non sono conservate di default; i log temporanei di affidabilità/abuso possono includere input/output ed essere conservati fino a 30 giorni, salvo ZDR o accordi differenti. La localizzazione del backend o del solo LLM non garantisce da sé la conformità GDPR.</p>
     </div>
     <div class="footer">
       <span>Dati riproducibili in benchmarks/ (results_proxmox_vs_supabase.json · results_llm_adhoc.json)</span>
@@ -550,7 +551,7 @@
         </div>
         <div class="card">
           <h3>Struttura Costi &amp; Margini</h3>
-          <p>Front-end Flutter + back-end FastAPI/SQLite (Supabase/PostgreSQL come variante del benchmark) + LLM API Groq: costo marginale medio <strong>&lt;€0,005 per visita</strong> (o <strong>€0</strong> con LLM locale), garantendo un <strong>margine lordo &gt;90%</strong> sul canone SaaS.</p>
+          <p>La stima <strong>&lt;€0,005 per visita</strong> riguarda il solo consumo LLM Groq nei benchmark. Non include STT/TTS cloud, hosting, storage, assistenza o manutenzione; l'inferenza locale evita il costo API LLM ma non i costi hardware/energia. I margini SaaS restano da validare sul pilota.</p>
         </div>
       </div>
     </div>
