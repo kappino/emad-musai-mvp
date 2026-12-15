@@ -90,7 +90,8 @@ class VisitPlanProvider extends ChangeNotifier {
     final replacement = _allArtworks
         .where((art) => art.id == replacementId)
         .firstOrNull;
-    if (previous == null ||
+    if (_isOfficialGuide ||
+        previous == null ||
         previous.isExhibited ||
         !isInFocus(previousId) ||
         isVisited(previousId) ||
@@ -182,7 +183,7 @@ class VisitPlanProvider extends ChangeNotifier {
         _focusOrder.add(id);
       }
     }
-    _isOfficialGuide = officialGuide;
+    _isOfficialGuide = officialGuide && _activeMuseumId == 'mann';
     notifyListeners();
   }
 
