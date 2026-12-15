@@ -186,14 +186,34 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final title = selectedTours.length == 1
         ? selectedTours.first.title
         : selectedTours.map((t) => t.title.split('·').first.trim()).join(' + ');
-
     final isUffizi = _loadedMuseumId == 'uffizi';
+    final isOfficialMaster = !isUffizi &&
+        selectedTours.any(
+          (tour) => tour.title == 'Benvenuto al MANN · Giro Completo',
+        );
+    if (result.unavailableWarnings.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${result.unavailableWarnings.length} tappe ufficiali non sono visitabili o non hanno una posizione verificata; non sono state sostituite.',
+          ),
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
+    final hasCompleteGuideDuration = isOfficialMaster &&
+        orderedIds.length == 43 &&
+        result.stops.length == 43;
     final accent = isUffizi ? MuseumTheme.uffiziAccent : MuseumTheme.mannAccent;
     final config = await showTourSummarySheet(
       context,
       title: title,
       stops: result.stops,
       accent: accent,
+      durationNote: hasCompleteGuideDuration ? '≥126:28 di video' : null,
+      durationDetail: hasCompleteGuideDuration
+          ? '42 durate note; la durata del video 42 non è indicata. È solo tempo di riproduzione, senza soste e spostamenti.'
+          : null,
     );
     if (config == null || !mounted) return;
 
@@ -255,7 +275,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      '${tour.category} · ${tour.artworkIds.length} opere · ~${tour.estimatedMinutes} min',
+                      tour.title == 'Benvenuto al MANN · Giro Completo'
+                          ? '${tour.category} · ${tour.artworkIds.length} tappe · ≥126 min di video (spostamenti esclusi)'
+                          : '${tour.category} · ${tour.artworkIds.length} opere · ~${tour.estimatedMinutes} min',
                       style: const TextStyle(fontSize: 12),
                     ),
                     onChanged: (_) {
@@ -610,8 +632,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           posters.add(
                             TourPosterData(
                               title: t.title,
-                              meta:
-                                  '${t.artworkIds.length} tappe · ~${t.estimatedMinutes} min',
+                              meta: t.title == 'Benvenuto al MANN · Giro Completo'
+                                  ? '${t.artworkIds.length} tappe · ≥126 min di video'
+                                  : '${t.artworkIds.length} tappe · ~${t.estimatedMinutes} min',
                               badge: t.category.toUpperCase(),
                               cover: cover,
                               onTap: () => _startStackedTours({t.id}),
