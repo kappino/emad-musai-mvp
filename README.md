@@ -166,7 +166,7 @@ flutter build web --release --base-href /app/ --dart-define=API_BASE_URL=
 - **Segreti lato server:** chiavi LLM (`GROQ_API_KEY`, `GEMINI_API_KEY`) mai esposte al client; chiave Gemini inviata in header `x-goog-api-key` (non in query string) e risposte `502` sanitizzate.
 - **Controllo modelli & anti-abuso:** allowlist modelli strettamente scoped per singolo provider; override `provider`/`model` riservato ai curatori autenticati; rate limit per IP configurabile via `AI_RATE_LIMIT_PER_MIN` (default `120 req/min` per supportare demo su Wi-Fi condiviso) e `10 req/min` su login.
 - **Isolamento multi-tenant curatori:** ogni curatore (`curatore@mann.it`, `curatore@uffizi.it`) è vincolato al proprio `museum_id`; qualsiasi lettura dubbi o modifica verso un altro museo riceve `403 Forbidden`.
-- **Nota privacy / voce (MVP vs produzione):** l'LLM locale garantisce sovranità GDPR on-premise per il testo; nell'MVP la voce utilizza Groq Whisper (STT) e `edge-tts` (TTS non ufficiale adatto alla demo), sostituibili in produzione on-premise con Whisper/Piper locali o servizi con SLA.
+- **Nota privacy / voce (MVP):** il backend è self-hosted, ma l'elaborazione AI non è interamente locale. L'audio registrato viene inoltrato a Groq Whisper (STT), prompt e contesto catalografico a Groq LLM, mentre il testo da pronunciare viene inviato al servizio Microsoft Edge online tramite `edge-tts` (non è una risorsa Azure Speech dedicata). Groq indica una retention standard fino a 30 giorni per input/output, salvo ZDR o accordi applicabili. La scelta del modello Qwen locale riguarda solo l'inferenza LLM e non rende locali STT/TTS. Prima di un uso B2B/PA vanno verificati ruoli privacy, base giuridica, informativa, DPA, trasferimenti internazionali, retention e condizioni dei provider; nessuna conformità GDPR è garantita dal solo deployment self-hosted.
 - **Proxy & Host Header:** Uvicorn accetta header inoltrati solo da loopback e reti private RFC1918 (`127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16`); `/api/qr.svg` utilizza `PUBLIC_BASE_URL` per prevenire Host Header Injection.
 - **Database & Auth:** password hashate con Argon2, token sessione hashati SHA-256 con scadenza, `/api/metrics/summary` protetto da autenticazione curatore. In `supabase_setup.sql`, RLS con tabella allowlist `public.curator_emails` e policy `curator_emails_self_read`.
 
@@ -195,7 +195,7 @@ Script: [`benchmarks/run_llm_adhoc_benchmark.py`](benchmarks/run_llm_adhoc_bench
 | **Groq · `qwen/qwen3.8-27b`** | **589,4 ms** | 703,6 ms | **1160,1 ms** | 30/31 (31/31 umana) | Cloud rapido |
 | **Groq · `openai/gpt-oss-20b`** | 869,6 ms | 1017,9 ms | 1543,6 ms | **31/31 (100%)** | Cloud default |
 | **Groq · `openai/gpt-oss-120b`** | 1076,8 ms | 1093,8 ms | 1533,9 ms | **31/31 (100%)** | Cloud flagship |
-| **Locale · `qwen3.6-35b-a3b`** | 3348,0 ms | 3609,9 ms | 4512,9 ms | **31/31 (100%)** | **€0 API · 100% GDPR** |
+| **Locale · `qwen3.6-35b-a3b`** | 3348,0 ms | 3609,9 ms | 4512,9 ms | **31/31 (100%)** | **€0 API · solo inferenza LLM locale** |
 
 ---
 
