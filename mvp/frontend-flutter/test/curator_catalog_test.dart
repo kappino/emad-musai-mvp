@@ -8,7 +8,7 @@ Artwork _artwork({
   String artist = 'Autore',
   String? code,
   String room = 'Sala 1',
-  String description = List.filled(150, 'D').join(),
+  String? description,
   String status = 'exhibited',
   double mapX = 0.6,
   double mapY = 0.7,
@@ -28,7 +28,7 @@ Artwork _artwork({
   status: status,
   statusNote: '',
   summary: '',
-  description: description,
+  description: description ?? List.filled(150, 'D').join(),
   imageUrl: '',
   updatedAt: DateTime.utc(2026),
 );
