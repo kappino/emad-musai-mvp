@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
 import 'package:musai_app/widgets/tour_player_panels.dart';
+import 'package:musai_app/widgets/tour_player_sheets.dart';
 
 Artwork _artwork(
   int id,
@@ -219,4 +220,76 @@ void main() {
       controller.dispose();
     });
   });
+
+  group('Tour player sheets', () {
+    testWidgets('returns the selected stop index', (tester) async {
+      final stops = [
+        _artwork(1, 'Ercole Farnese'),
+        _artwork(2, 'Toro Farnese'),
+      ];
+      int? selectedIndex;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showTourStopsSheet(
+                  context: context,
+                  tourTitle: 'Percorso di prova',
+                  stops: stops,
+                  activeIndex: 0,
+                  onStopSelected: (index) => selectedIndex = index,
+                ),
+                child: const Text('Apri tappe'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Apri tappe'));
+      await tester.pumpAndSettle();
+      expect(find.text('Percorso di prova (2 tappe)'), findsOneWidget);
+      await tester.tap(find.text('2. Toro Farnese'));
+      await tester.pumpAndSettle();
+
+      expect(selectedIndex, 1);
+    });
+
+    testWidgets('reports language and tone selections to the player', (
+      tester,
+    ) async {
+      String? selectedLanguage;
+      String? selectedTone;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showTourStyleSheet(
+                  context: context,
+                  language: 'it',
+                  tone: 'standard',
+                  onLanguageChanged: (value) => selectedLanguage = value,
+                  onToneChanged: (value) => selectedTone = value,
+                ),
+                child: const Text('Apri stile'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Apri stile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('English'));
+      await tester.tap(find.text('Bambini'));
+
+      expect(selectedLanguage, 'en');
+      expect(selectedTone, 'kids');
+    });
+  });
+
 }
