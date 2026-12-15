@@ -292,9 +292,9 @@ class _RouteMapScreenState extends State<RouteMapScreen>
     }
 
     final List<Artwork> focusArtworks;
-    if (plan.isOfficialGuide) {
-      // La mappa deve mostrare gli stessi step del player: non riordinare
-      // una sequenza editoriale per piano o numero di sala.
+    if (plan.preserveSourceOrder) {
+      // I tour strutturati passano una sequenza esplicita: la mappa deve
+      // rispettarla come il player, anche quando il piano non è ufficiale.
       focusArtworks = TourPlanner.resolveInSourceOrder(
         orderedIds: plan.focusOrder,
         catalog: all,
@@ -1108,9 +1108,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                         // Passa anche le tappe indisponibili:
                                         // il player le segnala e consente di
                                         // proseguire senza alterare l'ordine.
-                                        stops: (plan.isOfficialGuide
-                                                ? stops
-                                                : availableStops)
+                                        stops: stops
                                             .map((s) => s.artwork)
                                             .toList(),
                                       ),

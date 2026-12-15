@@ -10,6 +10,7 @@ class VisitPlanProvider extends ChangeNotifier {
   final List<int> _focusOrder = <int>[];
   final Set<int> _visitedIds = <int>{};
   bool _isOfficialGuide = false;
+  bool _preserveSourceOrder = false;
   List<Artwork> _allArtworks = const [];
   String _activeMuseumId;
   int _activeTab;
@@ -24,6 +25,7 @@ class VisitPlanProvider extends ChangeNotifier {
   Set<int> get focusIds => Set.unmodifiable(_focusIds);
   List<int> get focusOrder => List.unmodifiable(_focusOrder);
   bool get isOfficialGuide => _isOfficialGuide;
+  bool get preserveSourceOrder => _preserveSourceOrder;
   Set<int> get visitedIds => Set.unmodifiable(_visitedIds);
   List<Artwork> get allArtworks => _allArtworks;
   DateTime? get catalogSyncedAt => _catalogSyncedAt;
@@ -40,6 +42,7 @@ class VisitPlanProvider extends ChangeNotifier {
     _focusIds.clear();
     _focusOrder.clear();
     _isOfficialGuide = false;
+    _preserveSourceOrder = false;
     _visitedIds.clear();
     _allArtworks = const [];
     _catalogSyncedAt = null;
@@ -137,6 +140,7 @@ class VisitPlanProvider extends ChangeNotifier {
       _focusOrder.add(id);
     }
     _isOfficialGuide = false;
+    _preserveSourceOrder = false;
     notifyListeners();
   }
 
@@ -159,6 +163,7 @@ class VisitPlanProvider extends ChangeNotifier {
     _focusIds.clear();
     _focusOrder.clear();
     _isOfficialGuide = false;
+    _preserveSourceOrder = false;
     for (final art in _allArtworks) {
       if (presetCodes.contains(art.code)) {
         _focusIds.add(art.id);
@@ -173,7 +178,11 @@ class VisitPlanProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setFocusIds(Iterable<int> ids, {bool officialGuide = false}) {
+  void setFocusIds(
+    Iterable<int> ids, {
+    bool officialGuide = false,
+    bool preserveSourceOrder = true,
+  }) {
     _focusIds.clear();
     _focusOrder.clear();
     final seen = <int>{};
@@ -184,6 +193,7 @@ class VisitPlanProvider extends ChangeNotifier {
       }
     }
     _isOfficialGuide = officialGuide && _activeMuseumId == 'mann';
+    _preserveSourceOrder = _isOfficialGuide || preserveSourceOrder;
     notifyListeners();
   }
 
@@ -191,6 +201,7 @@ class VisitPlanProvider extends ChangeNotifier {
     _focusIds.clear();
     _focusOrder.clear();
     _isOfficialGuide = false;
+    _preserveSourceOrder = false;
     _visitedIds.clear();
     notifyListeners();
   }

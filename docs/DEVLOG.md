@@ -166,3 +166,15 @@
     - **`groq/openai/gpt-oss-20b`**: `p50 = 869,6 ms`, `p95 = 1543,6 ms` — **`31/31` (100%)**, 0 allucinazioni.
     - **`groq/openai/gpt-oss-120b`**: `p50 = 1076,8 ms`, `p95 = 1533,9 ms` — **`31/31` (100%)**, 0 allucinazioni.
     - **`local/qwen3.6-35b-a3b` (RTX 5070 Ti)**: `p50 = 3348,0 ms`, `p95 = 4512,9 ms` — **`31/31` (100%)**, 0 allucinazioni, costo API **€0**, 100% GDPR on-premise (~3,8×–5,7× più lento di Groq ma identica accuratezza fattuale).
+
+- **2026-12-15 (Allineamento sequenza mappa/player — Step 7):**
+  - Separato lo stato preserveSourceOrder da isOfficialGuide: i percorsi tematici, circolari e vocali conservano la propria sequenza senza essere classificati come guida ufficiale.
+  - La guida viene marcata ufficiale soltanto quando il percorso master MANN avviato mantiene tutte le 43 tappe; le varianti compatte diventano percorsi derivati non ufficiali.
+  - Rimossa la limitazione a 20 tappe nel focus dei percorsi circolari.
+  - La mappa usa focusOrder per ogni percorso strutturato; il player riceve la stessa lista di tappe, comprese quelle temporaneamente indisponibili.
+  - Le sostituzioni restano consentite per i percorsi non ufficiali e mantengono la posizione della tappa sostituita. La modifica manuale del focus, il cambio museo e lo svuotamento del percorso azzerano la preservazione dell'ordine.
+  - Aggiunta suite di regressione dedicata ai flussi e alla sincronizzazione mappa/player.
+  - Stabilizzato il widget test mappa/player precaricando il catalogo nel provider prima del rendering; il test non dipende più dal timing del refresh asincrono iniziale della schermata.
+  - La lista RouteStopRow è costruita in modo differito dallo Sliver: il widget test ora scorre fino a ciascuna riga prima di leggerla, verificando l'ordine e la tappa indisponibile nel viewport.
+  - Reso univoco il finder dello scroll principale nel widget test, escludendo le liste orizzontali interne alla planimetria.
+  - Il test scorre fino all'antenato RouteStopRow, non al testo del titolo: alcune opere possono comparire anche nella striscia del piano, quindi il finder testuale non era univoco.

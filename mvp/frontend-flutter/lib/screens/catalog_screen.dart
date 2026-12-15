@@ -129,7 +129,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
     if (config == null || !mounted) return;
 
-    plan.setFocusIds(config.stops.take(20).map((a) => a.id));
+    plan.setFocusIds(
+      config.stops.map((a) => a.id),
+      preserveSourceOrder: true,
+    );
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -217,9 +220,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
     if (config == null || !mounted) return;
 
+    final isCompleteOfficialGuide =
+        hasCompleteGuideDuration && config.stops.length == 43;
     context.read<VisitPlanProvider>().setFocusIds(
       config.stops.map((a) => a.id),
-      officialGuide: _loadedMuseumId == 'mann',
+      officialGuide: isCompleteOfficialGuide,
+      preserveSourceOrder: true,
     );
     Navigator.push(
       context,
