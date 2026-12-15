@@ -21,7 +21,7 @@ from ..security import utc_now_iso
 from ..utils import ensure_https
 
 logger = logging.getLogger("musai.curator.opendata")
-router = APIRouter(tags=["curator"])
+router = APIRouter()
 
 _QID_PATTERN = re.compile(r"Q\d+\Z")
 _DEFAULT_MUSEUM_QID = {"mann": "Q637248", "uffizi": "Q51252"}
