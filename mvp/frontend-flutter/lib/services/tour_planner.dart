@@ -204,11 +204,27 @@ class TourPlanner {
       _ => math.min(orderedArtworkIds.length, (minutesBudget / 6).round()),
     };
 
-    final selectedIds = orderedArtworkIds.take(targetCount).toSet();
-    selectedIds.addAll(mustIncludeIds.where(orderedArtworkIds.contains));
-
+    // I tour brevi sono finestre contigue della playlist: non uniamo preferiti
+    // lontani tra loro, perché questo creerebbe salti narrativi non dichiarati.
+    final boundedCount = targetCount.clamp(0, orderedArtworkIds.length);
+    var windowStart = 0;
+    if (boundedCount > 0 && mustIncludeIds.isNotEmpty &&
+        minutesBudget != null) {
+      var bestMatches = -1;
+      for (var start = 0;
+          start <= orderedArtworkIds.length - boundedCount;
+          start++) {
+        final window = orderedArtworkIds.skip(start).take(boundedCount);
+        final matches = window.where(mustIncludeIds.contains).length;
+        if (matches > bestMatches) {
+          bestMatches = matches;
+          windowStart = start;
+        }
+      }
+    }
     final selectedInSourceOrder = orderedArtworkIds
-        .where(selectedIds.contains)
+        .skip(windowStart)
+        .take(boundedCount)
         .toList(growable: false);
     final stops = resolveInSourceOrder(
       orderedIds: selectedInSourceOrder.where((id) {
