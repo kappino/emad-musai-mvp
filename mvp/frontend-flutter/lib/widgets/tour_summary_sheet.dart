@@ -18,6 +18,8 @@ Future<TourSummaryConfig?> showTourSummarySheet(
   required String title,
   required List<Artwork> stops,
   required Color accent,
+  String? durationNote,
+  String? durationDetail,
 }) {
   return showModalBottomSheet<TourSummaryConfig>(
     context: context,
@@ -28,6 +30,8 @@ Future<TourSummaryConfig?> showTourSummarySheet(
       title: title,
       stops: stops,
       accent: accent,
+      durationNote: durationNote,
+      durationDetail: durationDetail,
     ),
   );
 }
@@ -36,11 +40,15 @@ class _TourSummarySheet extends StatefulWidget {
   final String title;
   final List<Artwork> stops;
   final Color accent;
+  final String? durationNote;
+  final String? durationDetail;
 
   const _TourSummarySheet({
     required this.title,
     required this.stops,
     required this.accent,
+    this.durationNote,
+    this.durationDetail,
   });
 
   @override
@@ -87,13 +95,25 @@ class _TourSummarySheetState extends State<_TourSummarySheet> {
               ),
               const SizedBox(height: 6),
               Text(
-                '${effectiveStops.length} tappe · ~${(effectiveStops.length * 4).clamp(10, 180)} min · ${floors.join(', ')}',
+                '${effectiveStops.length} tappe · ${widget.durationNote != null && effectiveStops.length == totalStops ? widget.durationNote : widget.durationNote != null ? 'durata da stimare' : '~${(effectiveStops.length * 4).clamp(10, 180)} min'} · ${floors.join(', ')}',
                 style: const TextStyle(
                   fontSize: 12.5,
                   color: MuseumTheme.mutedInk,
                   fontWeight: FontWeight.w600,
                 ),
               ),
+              if (widget.durationDetail != null &&
+                  effectiveStops.length == totalStops) ...[
+                const SizedBox(height: 4),
+                Text(
+                  widget.durationDetail!,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    height: 1.35,
+                    color: MuseumTheme.mutedInk,
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(12),
@@ -172,7 +192,7 @@ class _TourSummarySheetState extends State<_TourSummarySheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Percorso impegnativo per bambini ($totalStops tappe, ~$estMinutes min): adattiamo comunque il tono AI, ma puoi ridurlo alle 6 opere principali.',
+                        'Percorso impegnativo per bambini ($totalStops tappe${widget.durationNote != null ? '' : ', ~$estMinutes min'}): adattiamo comunque il tono AI, ma puoi ridurlo alle 6 opere principali.',
                         style: const TextStyle(
                           fontSize: 12,
                           height: 1.35,
