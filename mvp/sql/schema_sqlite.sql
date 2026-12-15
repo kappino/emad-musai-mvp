@@ -110,3 +110,41 @@ CREATE TABLE IF NOT EXISTS seed_migrations (
     name TEXT PRIMARY KEY,
     applied_at TEXT NOT NULL
 );
+
+
+-- Fonte editoriale ufficiale: playlist MANN E.LIS.A. e relative tappe ordinate.
+CREATE TABLE IF NOT EXISTS official_tours (
+    id TEXT PRIMARY KEY,
+    museum_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    source_type TEXT NOT NULL,
+    source_url TEXT NOT NULL,
+    source_language TEXT NOT NULL DEFAULT 'en',
+    transcript_file TEXT NOT NULL,
+    map_reference TEXT NOT NULL DEFAULT '',
+    stop_count INTEGER NOT NULL CHECK (stop_count > 0),
+    listed_video_duration_seconds INTEGER,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS official_tour_stops (
+    tour_id TEXT NOT NULL,
+    sequence INTEGER NOT NULL CHECK (sequence > 0),
+    artwork_id INTEGER NOT NULL,
+    video_title TEXT NOT NULL,
+    duration_seconds INTEGER CHECK (duration_seconds IS NULL OR duration_seconds > 0),
+    transcript_key TEXT NOT NULL,
+    transcript TEXT NOT NULL,
+    source_video_url TEXT,
+    map_marker_page INTEGER,
+    map_marker_number INTEGER,
+    map_mapping TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (tour_id, sequence),
+    UNIQUE (tour_id, artwork_id),
+    FOREIGN KEY (tour_id) REFERENCES official_tours(id) ON DELETE CASCADE,
+    FOREIGN KEY (artwork_id) REFERENCES artworks(id) ON DELETE RESTRICT
+);
+
+CREATE INDEX IF NOT EXISTS idx_official_tour_stops_artwork
+    ON official_tour_stops (artwork_id);
