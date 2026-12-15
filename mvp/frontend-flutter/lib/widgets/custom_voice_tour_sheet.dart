@@ -83,7 +83,10 @@ class _CustomVoiceTourSheetState extends State<CustomVoiceTourSheet> {
         requestText: text,
       );
       if (!mounted) return;
-      context.read<VisitPlanProvider>().setFocusIds(plan.artworkIds);
+      context.read<VisitPlanProvider>().setFocusIds(
+        plan.artworkIds,
+        officialGuide: widget.museumId == 'mann',
+      );
       Navigator.of(context).pop<CustomTourPlan>(plan);
     } catch (e) {
       if (!mounted) return;
