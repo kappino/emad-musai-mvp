@@ -583,7 +583,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                     itemCount: filtered.length,
                     itemBuilder: (context, i) {
                       final art = filtered[i];
-                      final bare = _needsEnrichment(art);
+                      final bare = CuratorCatalog.needsEnrichment(art);
                       return Card(
                         margin: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
