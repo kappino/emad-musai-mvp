@@ -798,3 +798,15 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         all_nodes = [n for s in res.json()["stops"] for n in s["path_from_prev"]]
         self.assertIn("lift_custom", all_nodes)
         self.assertNotIn("scale_custom", all_nodes)
+
+
+    def test_wikidata_qid_normalization_is_shared_and_strict(self):
+        """Preview and import must apply exactly the same QID validation rule."""
+        from app.routers.curator_opendata import _normalize_wikidata_qid
+
+        self.assertEqual(_normalize_wikidata_qid(" q637248 "), "Q637248")
+        self.assertEqual(_normalize_wikidata_qid("Q51252"), "Q51252")
+
+        for invalid_value in ("", "Q", "Q12x", "https://www.wikidata.org/entity/Q637248", None):
+            with self.subTest(value=invalid_value):
+                self.assertEqual(_normalize_wikidata_qid(invalid_value), "")
