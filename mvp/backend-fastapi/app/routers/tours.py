@@ -182,7 +182,40 @@ async def build_custom_tour_plan(
 ):
     """Compone un percorso su misura da una richiesta vocale/testuale scegliendo solo opere esposte e mappate."""
     museum_id = payload.museum_id.strip().lower()
+    official_ids: list[int] | None = None
+
     with get_db() as conn:
+        if museum_id == "mann":
+            guide = conn.execute(
+                """
+                SELECT artwork_ids_json
+                FROM curated_tours
+                WHERE museum_id = ?
+                  AND title = ?
+                ORDER BY id ASC
+                LIMIT 1
+                """,
+                (museum_id, "Benvenuto al MANN · Giro Completo"),
+            ).fetchone()
+            if guide is None:
+                raise HTTPException(
+                    status_code=503,
+                    detail="La sequenza ufficiale dell'audioguida MANN non è inizializzata.",
+                )
+            try:
+                official_ids = [
+                    int(item)
+                    for item in json.loads(guide["artwork_ids_json"] or "[]")
+                    if type(item) is int
+                ]
+            except (TypeError, ValueError, json.JSONDecodeError):
+                official_ids = []
+            if len(official_ids) != 43 or len(set(official_ids)) != 43:
+                raise HTTPException(
+                    status_code=503,
+                    detail="La sequenza ufficiale MANN è incompleta o non valida.",
+                )
+
         rows = conn.execute(
             """
             SELECT id, title, artist, period, floor, floor_label, room, room_order, summary
@@ -194,6 +227,12 @@ async def build_custom_tour_plan(
             """,
             (museum_id, UNMAPPED_COORDS[0], UNMAPPED_COORDS[1]),
         ).fetchall()
+
+    if official_ids is not None:
+        rows_by_id = {int(row["id"]): row for row in rows}
+        # Per il MANN l'ordine editoriale della playlist è autorevole.
+        # Una tappa non esposta/non mappata non viene sostituita con opere casuali.
+        rows = [rows_by_id[artwork_id] for artwork_id in official_ids if artwork_id in rows_by_id]
 
     if not rows:
         raise HTTPException(status_code=404, detail="Nessuna opera esposta disponibile per questo museo.")
@@ -218,12 +257,20 @@ async def build_custom_tour_plan(
         for r in candidates
     )
 
+    guide_constraint = (
+        " Per il MANN il catalogo consentito è un sottoinsieme dei 43 contenuti della videoguida ufficiale E.LIS.A. "
+        "Non aggiungere opere, non sostituire tappe e non inventare collegamenti narrativi. "
+        "La sequenza restituita dal modello verrà ricondotta all'ordine ufficiale della playlist."
+        if official_ids is not None
+        else ""
+    )
     system_prompt = (
         "Sei un curatore museale che compone percorsi su misura. "
         "Scegli SOLO opere presenti nella lista seguente (usa i loro ID numerici esatti). "
         "Calcola circa 6-8 minuti per opera (es. 30 min -> 4-5 opere, 40 min -> 5-6 opere, 1 ora -> 7-9 opere). "
         "Se il visitatore cita bambini o famiglia imposta tone='kids'; se chiede approfondimenti imposta tone='expert'; altrimenti 'standard'. "
-        "Restituisci SOLO un oggetto JSON valido con le chiavi: "
+        + guide_constraint
+        + " Restituisci SOLO un oggetto JSON valido con le chiavi: "
         '{"title": str, "tone": "standard"|"kids"|"expert", "estimated_minutes": int, "rationale": str, "artwork_ids": [int, ...]}. '
         "Nessun testo o markdown fuori dal JSON.\n\n"
         f"OPERE ESPOSTE DISPONIBILI:\n{catalog_lines}"
@@ -254,16 +301,23 @@ async def build_custom_tour_plan(
     parsed = extract_json_object(res.text)
 
     raw_ids = parsed.get("artwork_ids") if isinstance(parsed.get("artwork_ids"), list) else []
-    valid_ids = [int(i) for i in dict.fromkeys(raw_ids) if isinstance(i, int) and i in by_id]
+    valid_ids = [
+        item for item in dict.fromkeys(raw_ids)
+        if type(item) is int and item in by_id
+    ]
     if not valid_ids:
-        valid_ids = [r["id"] for r in candidates[:5]]
+        valid_ids = [int(row["id"]) for row in candidates[:5]]
 
-    ordered_arts = optimize_artwork_order(
-        museum_id,
-        [dict(by_id[i]) for i in valid_ids],
-        accessible=payload.accessible,
-    )
-    valid_ids = [int(a["id"]) for a in ordered_arts]
+    if official_ids is not None:
+        official_position = {artwork_id: index for index, artwork_id in enumerate(official_ids)}
+        valid_ids.sort(key=lambda artwork_id: official_position[artwork_id])
+    else:
+        ordered_arts = optimize_artwork_order(
+            museum_id,
+            [dict(by_id[artwork_id]) for artwork_id in valid_ids],
+            accessible=payload.accessible,
+        )
+        valid_ids = [int(artwork["id"]) for artwork in ordered_arts]
     tone = parsed.get("tone") if parsed.get("tone") in ("standard", "kids", "expert") else "standard"
     title = str(parsed.get("title") or "Percorso su misura").strip()[:100] or "Percorso su misura"
     rationale = str(parsed.get("rationale") or "Itinerario composto in base alle tue preferenze tra le opere esposte.").strip()[:320]
