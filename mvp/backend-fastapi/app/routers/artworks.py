@@ -521,13 +521,13 @@ async def narrate_tour_stop(
     official_source_block = ""
     if official_stop is not None:
         official_source_block = (
-            f"FONTE PRIMARIA — VIDEO UFFICIALE E.LIS.A.: {official_stop['video_title']}\\n"
-            f"{official_stop['transcript']}\\n\\n"
+            f"FONTE PRIMARIA — VIDEO UFFICIALE E.LIS.A.: {official_stop['video_title']}\n"
+            f"{official_stop['transcript']}\n\n"
             "Usa la trascrizione come base fattuale principale. Puoi sintetizzarla e "
             "riformularla per renderla naturale all'ascolto, ma non aggiungere opere, "
             "date, aneddoti o dettagli che non siano supportati dalla trascrizione "
             "o dalla scheda catalografica. Se un passaggio della trascrizione è "
-            "ambiguo, omettilo invece di completarlo con supposizioni.\\n\\n"
+            "ambiguo, omettilo invece di completarlo con supposizioni.\n\n"
         )
 
     system_prompt = (
