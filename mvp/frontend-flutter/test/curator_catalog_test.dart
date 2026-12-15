@@ -15,7 +15,7 @@ Artwork _artwork({
 }) => Artwork(
   id: id,
   museumId: 'mann',
-  code: code ?? 'MANN-$id',
+  code: code ?? 'MANN-${id.toString().padLeft(3, '0')}',
   title: title,
   artist: artist,
   period: '',
