@@ -79,7 +79,7 @@ const _modelPresets = [
   ),
   _ModelPreset(
     label: 'Locale · qwen3.6-35b-a3b',
-    subtitle: 'On-premise GPU (€0 API · 100% GDPR)',
+    subtitle: 'On-premise GPU (€0 API · solo LLM)',
     provider: 'local',
     model: 'qwen3.6-35b-a3b',
   ),
