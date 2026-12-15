@@ -18,7 +18,15 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .config import BASE_DIR, GROQ_API_KEY, LLM_MODEL, LLM_PROVIDER, PUBLIC_BASE_URL
+from .config import (
+    BASE_DIR,
+    GEMINI_MODEL,
+    GROQ_API_KEY,
+    LLM_MODEL,
+    LLM_PROVIDER,
+    LOCAL_LLM_MODEL,
+    PUBLIC_BASE_URL,
+)
 from .database import init_db
 from .deps import enforce_ai_rate_limit
 from .routers import artworks, assistant, auth, curator, tours
@@ -82,9 +90,23 @@ async def validation_exception_handler(_: Request, exc: RequestValidationError):
     return JSONResponse(status_code=422, content={"detail": "Dati non validi."})
 
 
+def _configured_llm_model() -> str | None:
+    """Restituisce il modello predefinito del provider realmente selezionato."""
+    provider = LLM_PROVIDER.strip().lower()
+    return {
+        "groq": LLM_MODEL,
+        "gemini": GEMINI_MODEL,
+        "local": LOCAL_LLM_MODEL,
+    }.get(provider)
+
+
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "llm_provider": LLM_PROVIDER, "llm_model": LLM_MODEL}
+    return {
+        "status": "ok",
+        "llm_provider": LLM_PROVIDER,
+        "llm_model": _configured_llm_model(),
+    }
 
 
 @app.post("/api/tts")
