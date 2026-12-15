@@ -217,12 +217,14 @@ class TourPlanner {
       }).toList(),
       catalog: allArtworks,
     );
-    final unavailable = <Artwork>[
-      for (final id in selectedInSourceOrder)
-        if (byId[id] case final artwork?
-            when !artwork.isExhibited || !artwork.hasMappedLocation)
-          artwork,
-    ];
+    final unavailable = <Artwork>[];
+    for (final id in selectedInSourceOrder) {
+      final artwork = byId[id];
+      if (artwork != null &&
+          (!artwork.isExhibited || !artwork.hasMappedLocation)) {
+        unavailable.add(artwork);
+      }
+    }
 
     final estimated = minutesBudget ??
         math.max(180, (stops.length * 4));
