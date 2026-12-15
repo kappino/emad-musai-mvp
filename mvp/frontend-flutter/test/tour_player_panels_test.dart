@@ -177,8 +177,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: TourPlayerComposer(
-              controller: controller,
+            body: StatefulBuilder(
+              builder: (context, setState) => TourPlayerComposer(
+                controller: controller,
               accent: Colors.blue,
               isListening: false,
               isAsking: false,
@@ -188,11 +189,12 @@ void main() {
               isLastStep: false,
               onToggleDictation: () {},
               onSend: () => sent = true,
-              onInputChanged: () {},
+                onInputChanged: () => setState(() {}),
               onSubmit: (_) {},
               onOpenStops: () => openedStops = true,
               onOpenMap: () => openedMap = true,
-              onAdvance: () => advanced = true,
+                onAdvance: () => advanced = true,
+              ),
             ),
           ),
         ),
