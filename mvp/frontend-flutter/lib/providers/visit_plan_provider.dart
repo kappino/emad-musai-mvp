@@ -7,7 +7,9 @@ import '../repositories/museum_repository.dart';
 /// Esplora, Mappa MANN e Dettaglio Opera).
 class VisitPlanProvider extends ChangeNotifier {
   final Set<int> _focusIds = <int>{};
+  final List<int> _focusOrder = <int>[];
   final Set<int> _visitedIds = <int>{};
+  bool _isOfficialGuide = false;
   List<Artwork> _allArtworks = const [];
   String _activeMuseumId;
   int _activeTab;
@@ -20,6 +22,8 @@ class VisitPlanProvider extends ChangeNotifier {
       _activeTab = initialTab.clamp(0, 2);
 
   Set<int> get focusIds => Set.unmodifiable(_focusIds);
+  List<int> get focusOrder => List.unmodifiable(_focusOrder);
+  bool get isOfficialGuide => _isOfficialGuide;
   Set<int> get visitedIds => Set.unmodifiable(_visitedIds);
   List<Artwork> get allArtworks => _allArtworks;
   DateTime? get catalogSyncedAt => _catalogSyncedAt;
@@ -34,6 +38,8 @@ class VisitPlanProvider extends ChangeNotifier {
     if (_activeMuseumId == museumId) return;
     _activeMuseumId = museumId;
     _focusIds.clear();
+    _focusOrder.clear();
+    _isOfficialGuide = false;
     _visitedIds.clear();
     _allArtworks = const [];
     _catalogSyncedAt = null;
@@ -96,9 +102,16 @@ class VisitPlanProvider extends ChangeNotifier {
         isVisited(replacementId)) {
       return false;
     }
+    final orderIndex = _focusOrder.indexOf(previousId);
     _focusIds
       ..remove(previousId)
       ..add(replacementId);
+    if (orderIndex >= 0) {
+      _focusOrder[orderIndex] = replacementId;
+    } else {
+      _focusOrder.add(replacementId);
+    }
+    _isOfficialGuide = false;
     focusOnMap(replacement);
     return true;
   }
@@ -116,9 +129,13 @@ class VisitPlanProvider extends ChangeNotifier {
   }
 
   void toggleFocus(int id) {
-    if (!_focusIds.remove(id)) {
+    if (_focusIds.remove(id)) {
+      _focusOrder.remove(id);
+    } else {
       _focusIds.add(id);
+      _focusOrder.add(id);
     }
+    _isOfficialGuide = false;
     notifyListeners();
   }
 
@@ -139,26 +156,40 @@ class VisitPlanProvider extends ChangeNotifier {
       'MANN-9991', // Cave Canem
     };
     _focusIds.clear();
+    _focusOrder.clear();
+    _isOfficialGuide = false;
     for (final art in _allArtworks) {
       if (presetCodes.contains(art.code)) {
         _focusIds.add(art.id);
+        _focusOrder.add(art.id);
       }
     }
     if (_focusIds.isEmpty) {
-      _focusIds.addAll(_allArtworks.take(4).map((a) => a.id));
+      final fallbackIds = _allArtworks.take(4).map((a) => a.id);
+      _focusIds.addAll(fallbackIds);
+      _focusOrder.addAll(fallbackIds);
     }
     notifyListeners();
   }
 
-  void setFocusIds(Iterable<int> ids) {
-    _focusIds
-      ..clear()
-      ..addAll(ids);
+  void setFocusIds(Iterable<int> ids, {bool officialGuide = false}) {
+    _focusIds.clear();
+    _focusOrder.clear();
+    final seen = <int>{};
+    for (final id in ids) {
+      if (seen.add(id)) {
+        _focusIds.add(id);
+        _focusOrder.add(id);
+      }
+    }
+    _isOfficialGuide = officialGuide;
     notifyListeners();
   }
 
   void clearFocus() {
     _focusIds.clear();
+    _focusOrder.clear();
+    _isOfficialGuide = false;
     _visitedIds.clear();
     notifyListeners();
   }
