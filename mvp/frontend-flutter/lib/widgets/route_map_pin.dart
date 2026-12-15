@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/artwork.dart';
-import '../providers/visit_plan_provider.dart';
 
 /// Marker for a group of artworks sharing nearby map coordinates.
 ///
@@ -10,7 +9,7 @@ import '../providers/visit_plan_provider.dart';
 class RouteArtworkClusterPin extends StatelessWidget {
   final List<Artwork> cluster;
   final Map<int, RouteStop> stopByArtId;
-  final VisitPlanProvider plan;
+  final bool Function(int artworkId) isVisited;
   final int? selectedArtworkId;
   final double width;
   final double height;
@@ -20,7 +19,7 @@ class RouteArtworkClusterPin extends StatelessWidget {
     super.key,
     required this.cluster,
     required this.stopByArtId,
-    required this.plan,
+    required this.isVisited,
     required this.selectedArtworkId,
     required this.width,
     required this.height,
@@ -37,7 +36,7 @@ class RouteArtworkClusterPin extends StatelessWidget {
         .firstOrNull;
     final anyWarning = cluster.any((a) => !a.isExhibited);
     final allVisited =
-        cluster.isNotEmpty && cluster.every((a) => plan.isVisited(a.id));
+        cluster.isNotEmpty && cluster.every((a) => isVisited(a.id));
     final highlighted = cluster.any((a) => a.id == selectedArtworkId);
     final isMulti = cluster.length > 1;
 
