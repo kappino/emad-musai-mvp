@@ -146,23 +146,28 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final selectedTours = _tours.where((t) => ids.contains(t.id)).toList();
     if (selectedTours.isEmpty) return;
 
-    final mergedIds = <int>{};
-    for (final t in selectedTours) {
-      mergedIds.addAll(t.artworkIds);
+    // La sequenza dei percorsi curati è editoriale: non va convertita in Set
+    // né riordinata per ID/coordinata. La deduplica conserva il primo incontro.
+    final orderedIds = <int>[];
+    final seenIds = <int>{};
+    for (final tour in selectedTours) {
+      for (final artworkId in tour.artworkIds) {
+        if (seenIds.add(artworkId)) orderedIds.add(artworkId);
+      }
     }
-    final chosen = _allArtworks.where((a) => mergedIds.contains(a.id)).toList();
-    if (chosen.isEmpty) return;
+    if (orderedIds.isEmpty) return;
 
-    final result = TourPlanner.buildCircularTour(
-      allArtworks: chosen,
+    final result = TourPlanner.buildOrderedTour(
+      allArtworks: _allArtworks,
+      orderedArtworkIds: orderedIds,
       minutesBudget: null,
-      mustIncludeIds: mergedIds,
     );
+    if (result.stops.isEmpty) return;
     final title = selectedTours.length == 1
         ? selectedTours.first.title
         : selectedTours.map((t) => t.title.split('·').first.trim()).join(' + ');
 
-    final isUffizi = chosen.first.museumId == 'uffizi';
+    final isUffizi = selectedTours.first.museumId == 'uffizi';
     final accent = isUffizi ? MuseumTheme.uffiziAccent : MuseumTheme.mannAccent;
     final config = await showTourSummarySheet(
       context,
