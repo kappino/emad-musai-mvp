@@ -369,7 +369,7 @@
         <div class="arch-box">
           <div class="step">2 · Backend</div>
           <h4>FastAPI Self-Hosted</h4>
-          <p>Docker su Proxmox + SQLite WAL, isolamento curatori per museo (403) e benchmark vs Supabase.</p>
+          <p>Docker su Proxmox + SQLite WAL (backend attivo); Supabase è la variante PostgreSQL misurata nel benchmark. Isolamento curatori (403).</p>
         </div>
         <div class="arch-box">
           <div class="step">3 · Multi-LLM</div>
@@ -396,7 +396,7 @@
           <ul>
             <li><strong>Groq Cloud:</strong> <code>qwen3.8-27b</code> (<code>589 ms</code> p50) e <code>gpt-oss-20b</code> (<code>870 ms</code> p50) — <strong>0 allucinazioni osservate</strong> su prestiti, lingue e domande fuori dominio.</li>
             <li><strong>Locale On-Premise (testo):</strong> <code>Qwen3.6-35B-A3B</code> (RTX 5070 Ti) — <code>3,35 s</code> p50, <strong>31/31 check</strong>, costo API <strong>€0</strong> e 100% GDPR per il testo (in produzione on-premise anche STT/TTS usano engine locali).</li>
-            <li><strong>Test automatici:</strong> <code>15/15</code> backend (SSRF, isolamento musei 403, lacune/report, tour vocale) + <code>2/2</code> Flutter test + GitHub CI.</li>
+            <li><strong>Test automatici:</strong> <code>30/30</code> backend + <code>51/51</code> Flutter (suite integrata: guida ufficiale, filtri, dashboard, mappa/player e grounding AI) + GitHub CI.</li>
           </ul>
         </div>
       </div>
@@ -550,7 +550,7 @@
         </div>
         <div class="card">
           <h3>Struttura Costi &amp; Margini</h3>
-          <p>Front-end Flutter + Back-end Supabase/FastAPI + LLM API Groq: costo marginale medio <strong>&lt;€0,005 per visita</strong> (o <strong>€0</strong> con LLM locale), garantendo un <strong>margine lordo &gt;90%</strong> sul canone SaaS.</p>
+          <p>Front-end Flutter + back-end FastAPI/SQLite (Supabase/PostgreSQL come variante del benchmark) + LLM API Groq: costo marginale medio <strong>&lt;€0,005 per visita</strong> (o <strong>€0</strong> con LLM locale), garantendo un <strong>margine lordo &gt;90%</strong> sul canone SaaS.</p>
         </div>
       </div>
     </div>
@@ -575,7 +575,7 @@
             <li>App Flutter Android + Web PWA zero-download con cambio piano interattivo.</li>
             <li>Pilota multi-museo reale: <strong>MANN (123 opere)</strong> &amp; <strong>Uffizi (50 opere)</strong> con curatori isolati.</li>
             <li>Voce bidirezionale funzionante: dettatura <strong>Groq Whisper</strong> + <strong>TTS neurale</strong> su percorsi e chat.</li>
-            <li>Benchmark completato: FastAPI vs Supabase e Groq vs Qwen locale (<code>15 + 2</code> test verdi).</li>
+            <li>Benchmark completato: FastAPI vs Supabase e Groq vs Qwen locale (<code>51</code> test Flutter + <code>30</code> backend superati nella suite integrata).</li>
           </ul>
         </div>
         <div class="card accent-uffizi">
