@@ -6,11 +6,10 @@ import '../providers/curator_auth_provider.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/artwork_photo.dart';
 import '../widgets/curator_opendata_sheet.dart';
 import '../widgets/curator_report_sheet.dart';
+import '../widgets/curator_dashboard_panels.dart';
 import '../widgets/simple_markdown_text.dart';
-import '../widgets/status_badge.dart';
 import '../utils/curator_catalog.dart';
 import 'admin_settings_screen.dart';
 import 'curator_artwork_editor_screen.dart';
@@ -426,27 +425,10 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                             ),
                           ),
                         ),
-                      // KPI Strip
-                      Row(
-                        children: [
-                          _KpiCard(
-                            value: '$exhibitedCount/${_artworks.length}',
-                            label: 'Esposte',
-                            color: const Color(0xFF161614),
-                          ),
-                          const SizedBox(width: 8),
-                          _KpiCard(
-                            value: '${_artworks.length - exhibitedCount}',
-                            label: 'Prestito / Rest.',
-                            color: const Color(0xFF161614),
-                          ),
-                          const SizedBox(width: 8),
-                          _KpiCard(
-                            value: '$totalQuestions',
-                            label: 'Domande',
-                            color: const Color(0xFF161614),
-                          ),
-                        ],
+                      CuratorDashboardKpiStrip(
+                        exhibitedCount: exhibitedCount,
+                        totalArtworks: _artworks.length,
+                        totalQuestions: totalQuestions,
                       ),
                       const SizedBox(height: 10),
                       SizedBox(
@@ -519,61 +501,17 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
       onRefresh: _load,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Column(
-              children: [
-                TextField(
-                  controller: _catalogSearchCtrl,
-                  onChanged: (v) => setState(() => _catalogQuery = v),
-                  style: const TextStyle(fontSize: 13.5),
-                  decoration: InputDecoration(
-                    hintText: 'Cerca opera, sala o codice...',
-                    prefixIcon: const Icon(Icons.search, size: 19),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    suffixIcon: _catalogQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.close, size: 17),
-                            onPressed: () {
-                              _catalogSearchCtrl.clear();
-                              setState(() => _catalogQuery = '');
-                            },
-                          )
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 34,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final (String key, String label) in [
-                        ('all', 'Tutte (${_artworks.length})'),
-                        ('enrich', 'Da arricchire ($enrichCount)'),
-                        ('unavailable', 'Non in sala ($unavailCount)'),
-                        ('unmapped', 'Da posizionare ($unmappedCount)'),
-                      ]) ...[
-                        ChoiceChip(
-                          label: Text(
-                            label,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                          selected: _catalogFilter == key,
-                          onSelected: (_) =>
-                              setState(() => _catalogFilter = key),
-                        ),
-                        const SizedBox(width: 6),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          CuratorCatalogFilters(
+            searchController: _catalogSearchCtrl,
+            query: _catalogQuery,
+            selectedFilter: _catalogFilter,
+            totalCount: _artworks.length,
+            enrichmentCount: enrichCount,
+            unavailableCount: unavailCount,
+            unmappedCount: unmappedCount,
+            onQueryChanged: (value) => setState(() => _catalogQuery = value),
+            onFilterChanged: (value) =>
+                setState(() => _catalogFilter = value),
           ),
           Expanded(
             child: filtered.isEmpty
@@ -584,118 +522,18 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
                     itemBuilder: (context, i) {
                       final art = filtered[i];
                       final bare = CuratorCatalog.needsEnrichment(art);
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(18),
-                          onTap: () => _openEditor(existing: art),
-                          child: Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Row(
-                              children: [
-                                ArtworkPhoto(
-                                  artwork: art,
-                                  width: 56,
-                                  height: 68,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        art.title,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 14,
-                                          color: Color(0xFF1C1917),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        art.hasVerifiedRoom
-                                            ? '${art.floorLabel} · ${art.room.replaceAll(' (Open Data)', '')}'
-                                            : '${art.floorLabel} · ${art.room.isEmpty || art.room.startsWith('Da posizionare') ? 'Sala da assegnare' : 'Da verificare: ${art.room.replaceAll(' (Open Data)', '')}'}',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF78716C),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Wrap(
-                                        spacing: 6,
-                                        runSpacing: 4,
-                                        children: [
-                                          StatusBadge(
-                                            artwork: art,
-                                            compact: true,
-                                          ),
-                                          if (bare)
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 7,
-                                                    vertical: 2.5,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFF3F2EE),
-                                                borderRadius:
-                                                    BorderRadius.circular(6),
-                                                border: Border.all(
-                                                  color: MuseumTheme.border,
-                                                ),
-                                              ),
-                                              child: const Text(
-                                                'Da arricchire',
-                                                style: TextStyle(
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: MuseumTheme.mutedInk,
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                PopupMenuButton<String>(
-                                  enabled: !_updatingStatuses.contains(art.id),
-                                  tooltip: 'Cambia stato rapido',
-                                  icon: const Icon(Icons.more_vert_rounded),
-                                  onSelected: (v) {
-                                    if (v == 'edit') {
-                                      _openEditor(existing: art);
-                                    } else {
-                                      _quickChangeStatus(art, v);
-                                    }
-                                  },
-                                  itemBuilder: (_) => const [
-                                    PopupMenuItem(
-                                      value: 'exhibited',
-                                      child: Text('Segna come Esposta'),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'on_loan',
-                                      child: Text('Segna In prestito'),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'restoration',
-                                      child: Text('Segna In restauro'),
-                                    ),
-                                    PopupMenuDivider(),
-                                    PopupMenuItem(
-                                      value: 'edit',
-                                      child: Text('Modifica scheda'),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                      return CuratorArtworkCatalogCard(
+                        artwork: art,
+                        needsEnrichment: bare,
+                        isUpdating: _updatingStatuses.contains(art.id),
+                        onTap: () => _openEditor(existing: art),
+                        onStatusSelected: (value) {
+                          if (value == 'edit') {
+                            _openEditor(existing: art);
+                          } else {
+                            _quickChangeStatus(art, value);
+                          }
+                        },
                       );
                     },
                   ),
@@ -942,50 +780,3 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
   }
 }
 
-class _KpiCard extends StatelessWidget {
-  final String value;
-  final String label;
-  final Color color;
-
-  const _KpiCard({
-    required this.value,
-    required this.label,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE7DFD3)),
-        ),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w900,
-                color: color,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF78716C),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
