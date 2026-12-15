@@ -200,3 +200,9 @@
   - Il test della guida ufficiale verifica la nota specifica che chiarisce la natura facoltativa del suggerimento, invece del testo duplicato del layout.
   - Corrette le asserzioni dei due widget test: il percorso adattivo non ufficiale verifica la presenza del suggerimento/azione; la guida ufficiale verifica la nota facoltativa e l'assenza del pulsante di sostituzione.
   - Separati esplicitamente i controlli del caso adattivo non ufficiale (suggerimento/azione presente) e della guida ufficiale (nota facoltativa, pulsante assente).
+
+- **2026-12-15 (Ripristino affidabilità TTS):**
+  - Ridotta a **2,5 s** l'attesa massima bloccante della sintesi neurale prima di avviare il fallback locale; la richiesta remota non viene cancellata e può completare la cache MP3 per le riproduzioni successive.
+  - Il fallback flutter_tts imposta la locale richiesta e seleziona esplicitamente una voce con locale esatto; accetta una variante regionale della stessa lingua, ma non seleziona mai una voce appartenente a un'altra lingua.
+  - Aggiunti test Flutter per mapping delle locale e selezione delle voci, oltre a un test backend che verifica la corrispondenza tra lingua richiesta e voce neurale Microsoft configurata.
+  - La sintesi neurale resta prioritaria quando la cache è pronta o la risposta arriva entro il budget; in caso contrario la riproduzione parte dal motore locale senza attendere il timeout di rete completo.
