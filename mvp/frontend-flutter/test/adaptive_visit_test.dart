@@ -49,11 +49,11 @@ class TestMuseumRepository implements MuseumRepository {
 }
 
 void main() {
-  test('visit plan keeps official guide sequence and locks substitutions', () {
+  test('visit plan keeps official guide sequence and locks substitutions', () async {
     final plan = VisitPlanProvider();
     final unavailable = artwork(10, 'Opera ufficiale', status: 'on_loan');
     final replacement = artwork(20, 'Opera alternativa', x: 0.7);
-    plan.refreshCatalog(TestMuseumRepository([unavailable, replacement]));
+    await plan.refreshCatalog(TestMuseumRepository([unavailable, replacement]));
 
     plan.setFocusIds([10, 20, 10], officialGuide: true);
     expect(plan.focusOrder, [10, 20]);
