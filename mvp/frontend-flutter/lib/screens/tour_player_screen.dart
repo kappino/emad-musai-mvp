@@ -96,6 +96,9 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
     if (_loadingNarrations.contains(key)) return null;
 
     final stop = widget.stops[idx];
+    // Una tappa indisponibile resta nel flusso editoriale ma non genera
+    // narrazione AI/audio che possa far credere che l'opera sia visitabile.
+    if (!stop.isExhibited) return null;
     final next = idx + 1 < widget.stops.length ? widget.stops[idx + 1] : null;
     setState(() => _loadingNarrations.add(key));
     try {
@@ -169,6 +172,16 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
   Artwork get _current => widget.stops[_index];
 
   Future<void> _toggleVoice(Artwork art) async {
+    if (!art.isExhibited) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${art.title}: ${art.statusNote.isNotEmpty ? art.statusNote : art.statusLabel}. Puoi proseguire con la tappa successiva.',
+          ),
+        ),
+      );
+      return;
+    }
     if (_speaking) {
       await _voice.stop();
       if (mounted) {
@@ -303,8 +316,15 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      '${s.floorLabel} · ${s.room.split('·').first.trim()}',
-                      style: const TextStyle(fontSize: 11.5),
+                      s.isExhibited
+                          ? '${s.floorLabel} · ${s.room.split('·').first.trim()}'
+                          : '${s.statusLabel}${s.statusNote.isEmpty ? '' : ' · ${s.statusNote}'}',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: s.isExhibited
+                            ? MuseumTheme.mutedInk
+                            : const Color(0xFF92400E),
+                      ),
                     ),
                     trailing: active
                         ? const Icon(Icons.graphic_eq, size: 18)
