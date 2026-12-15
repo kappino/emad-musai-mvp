@@ -3,7 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/Live-musai.kappino.me-9B2B23?style=flat-square)](https://musai.kappino.me)
 [![Backend](https://img.shields.io/badge/FastAPI-Python%203.12-009688?style=flat-square)](mvp/backend-fastapi)
 [![Client](https://img.shields.io/badge/Flutter-Android%20%2B%20Web%20PWA-02569B?style=flat-square)](mvp/frontend-flutter)
-[![Tests](https://img.shields.io/badge/Tests-30%20Backend%20%7C%2051%20Flutter-2E7D32?style=flat-square)](#test-automatici)
+[![Tests](https://img.shields.io/badge/Tests-33%20Backend%20%7C%2057%20Flutter-2E7D32?style=flat-square)](#test-automatici)
 
 Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA e APK Android), sviluppata come MVP per il corso **Enterprise Mobile Application Development (EMAD)** — Università degli Studi di Salerno (a.a. 2026–2027).
 
@@ -71,7 +71,7 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 │   │   ├── app/
 │   │   │   ├── main.py, config.py, database.py, deps.py, llm.py, schemas.py, security.py
 │   │   │   └── routers/                        # API per capability; curator.py compone i moduli curator_*
-│   │   ├── tests/                              # Suite unittest (30 test automatici)
+│   │   ├── tests/                              # Suite unittest (33 test automatici)
 │   │   ├── Dockerfile & docker-compose.yml     # Container non-root + proxy allowlist
 │   │   └── .env.example
 │   ├── web-pwa/                               # Build Flutter Web servita su /app/
@@ -121,10 +121,22 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 ```bash
 cd mvp/backend-fastapi
 cp .env.example .env
-# Imposta GROQ_API_KEY; cambia le password SOLO-DEMO e configura PUBLIC_BASE_URL per il deploy
+# Configura le chiavi del provider cloud eventualmente usato; cambia le password SOLO-DEMO e imposta PUBLIC_BASE_URL per il deploy
 ```
 
 **Locale (sviluppo):**
+
+Il provider LLM può essere configurato in `.env`. Per usare un endpoint Ollama raggiungibile dal backend:
+
+```env
+LLM_PROVIDER=local
+LOCAL_LLM_BASE_URL=http://ollama-host:11435
+LOCAL_LLM_MODEL=qwen3.5:4b-q4_K_M
+LOCAL_LLM_TIMEOUT_SECONDS=120
+LOCAL_LLM_NUM_PREDICT=256
+```
+
+`ollama-host` è il nome/IP raggiungibile dal container FastAPI: `127.0.0.1` dentro il container identifica il container stesso, non automaticamente l'host Proxmox.
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt
@@ -155,7 +167,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://musai.kappino.me
 flutter build web --release --base-href /app/ --dart-define=API_BASE_URL=
 ```
 
-**Backend runtime del pilota:** FastAPI + SQLite (WAL). Il client Flutter istanzia direttamente `FastApiMuseumRepository` in `mvp/frontend-flutter/lib/main.dart`; non usa un client Supabase.
+**Backend runtime del pilota:** FastAPI + SQLite (WAL). Il client Flutter istanzia direttamente `FastApiMuseumRepository` in `mvp/frontend-flutter/lib/main.dart`; non usa un client Supabase. Il deployment di test attuale usa `LLM_PROVIDER=local` con Qwen 3.5 4B via Ollama su endpoint di rete privato; Groq e Gemini restano provider cloud configurabili. Il benchmark storico Qwen 3.6 riportato sotto è una prova separata su hardware e modello differenti.
 
 *Nota:* Supabase/PostgreSQL è una variante alternativa documentata e misurata nel benchmark, non il database dell'istanza attiva. Gli script SQL della variante restano disponibili in [`mvp/sql/supabase_setup.sql`](mvp/sql/supabase_setup.sql) e [`mvp/sql/seed_mann_postgres.sql`](mvp/sql/seed_mann_postgres.sql).
 
@@ -166,7 +178,7 @@ flutter build web --release --base-href /app/ --dart-define=API_BASE_URL=
 - **Segreti lato server:** chiavi LLM (`GROQ_API_KEY`, `GEMINI_API_KEY`) mai esposte al client; chiave Gemini inviata in header `x-goog-api-key` (non in query string) e risposte `502` sanitizzate.
 - **Controllo modelli & anti-abuso:** allowlist modelli strettamente scoped per singolo provider; override `provider`/`model` riservato ai curatori autenticati; rate limit per IP configurabile via `AI_RATE_LIMIT_PER_MIN` (default `120 req/min` per supportare demo su Wi-Fi condiviso) e `10 req/min` su login.
 - **Isolamento multi-tenant curatori:** ogni curatore (`curatore@mann.it`, `curatore@uffizi.it`) è vincolato al proprio `museum_id`; qualsiasi lettura dubbi o modifica verso un altro museo riceve `403 Forbidden`.
-- **Nota privacy / voce (MVP vs produzione):** l'LLM locale garantisce sovranità GDPR on-premise per il testo; nell'MVP la voce utilizza Groq Whisper (STT) e `edge-tts` (TTS non ufficiale adatto alla demo), sostituibili in produzione on-premise con Whisper/Piper locali o servizi con SLA.
+- **Nota privacy / voce (MVP):** il backend è self-hosted, ma la pipeline AI non è interamente locale. L'audio registrato viene inoltrato a Groq Whisper per STT; prompt e contesto catalografico vengono inviati al provider LLM configurato (Groq/Gemini oppure endpoint Ollama quando si sceglie `local`); il testo da pronunciare viene inviato al servizio Microsoft Edge online tramite `edge-tts` (non è una risorsa Azure Speech dedicata). Groq dichiara che le richieste di inferenza non sono conservate di default; può tuttavia registrare input/output per affidabilità o monitoraggio degli abusi, con conservazione fino a 30 giorni, salvo ZDR o accordi differenti. La modalità Ollama riguarda solo l'inferenza LLM: STT e TTS restano servizi esterni. Prima di un uso B2B/PA vanno verificati ruoli privacy, base giuridica, informativa, DPA, trasferimenti, retention e configurazione effettiva dei provider; il deployment self-hosted non costituisce da solo una garanzia di conformità GDPR. Riferimenti: [Groq Trust Center](https://trust.groq.com/faq) · [edge-tts](https://pypi.org/project/edge-tts).
 - **Proxy & Host Header:** Uvicorn accetta header inoltrati solo da loopback e reti private RFC1918 (`127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16`); `/api/qr.svg` utilizza `PUBLIC_BASE_URL` per prevenire Host Header Injection.
 - **Database & Auth:** password hashate con Argon2, token sessione hashati SHA-256 con scadenza, `/api/metrics/summary` protetto da autenticazione curatore. In `supabase_setup.sql`, RLS con tabella allowlist `public.curator_emails` e policy `curator_emails_self_read`.
 
@@ -195,17 +207,17 @@ Script: [`benchmarks/run_llm_adhoc_benchmark.py`](benchmarks/run_llm_adhoc_bench
 | **Groq · `qwen/qwen3.8-27b`** | **589,4 ms** | 703,6 ms | **1160,1 ms** | 30/31 (31/31 umana) | Cloud rapido |
 | **Groq · `openai/gpt-oss-20b`** | 869,6 ms | 1017,9 ms | 1543,6 ms | **31/31 (100%)** | Cloud default |
 | **Groq · `openai/gpt-oss-120b`** | 1076,8 ms | 1093,8 ms | 1533,9 ms | **31/31 (100%)** | Cloud flagship |
-| **Locale · `qwen3.6-35b-a3b`** | 3348,0 ms | 3609,9 ms | 4512,9 ms | **31/31 (100%)** | **€0 API · 100% GDPR** |
+| **Locale · `qwen3.6-35b-a3b`** | 3348,0 ms | 3609,9 ms | 4512,9 ms | **31/31 (100%)** | **€0 API · sola inferenza LLM locale (non è una certificazione GDPR)** |
 
 ---
 
 ## Test Automatici
 
 ```bash
-# Backend FastAPI (30 test: seed guida MANN 43 tappe, trascrizioni E.LIS.A., SSRF proxy, isolamento 403, grounding AI, tour vocali, ETag 304, allowlist e gestione errori)
+# Backend FastAPI (33 test: seed guida MANN 43 tappe, trascrizioni E.LIS.A., SSRF proxy, isolamento 403, grounding AI, tour vocali, ETag 304, allowlist e gestione errori)
 cd mvp/backend-fastapi && .venv/bin/python -m unittest discover -s tests -v
 
-# Frontend Flutter (analyzer + 51 test unit/widget: catalogo, dashboard, guida ufficiale, percorsi, mappa e player)
+# Frontend Flutter (analyzer + 57 test unit/widget: catalogo, dashboard, guida ufficiale, percorsi, mappa e player)
 cd mvp/frontend-flutter && flutter analyze --no-fatal-infos && flutter test
 ```
 

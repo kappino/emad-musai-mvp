@@ -241,7 +241,7 @@
         e un Copilot che trasforma i dubbi dei visitatori in schede sempre vive.
       </p>
       <p class="subtitle" style="font-size: 10.5pt; margin-top: 7mm;">
-        Backend FastAPI self-hosted (confrontato con Supabase nel benchmark) · Multi-LLM dinamico (Groq Cloud + Qwen3.6 locale) · Voce STT/TTS · Onboarding Open Data SPARQL
+        Backend FastAPI self-hosted (confrontato con Supabase nel benchmark) · LLM configurabile (Ollama/Qwen locale oppure Groq/Gemini cloud) · Groq Whisper STT · Microsoft Edge online TTS · Open Data SPARQL
       </p>
     </div>
     <div class="footer">
@@ -359,7 +359,7 @@
       <div class="brand-tag">MusAI</div>
     </div>
     <div class="content">
-      <h2>Architettura agnostica (Cloud o On-Premise) validata sul campo</h2>
+      <h2>Backend self-hosted, provider LLM cloud o locale e servizi vocali online</h2>
       <div class="grid-4" style="margin-bottom:4.5mm;">
         <div class="arch-box">
           <div class="step">1 · Client</div>
@@ -373,8 +373,8 @@
         </div>
         <div class="arch-box">
           <div class="step">3 · Multi-LLM</div>
-          <h4>Groq / Qwen Locale</h4>
-          <p>Switch runtime controllato + grounding chiuso, rate limit e chiavi solo server.</p>
+          <h4>Groq / Gemini / Ollama</h4>
+          <p>Switch runtime controllato: Groq/Gemini cloud oppure Ollama per la sola inferenza LLM. Grounding, rate limit e chiavi restano lato server.</p>
         </div>
         <div class="arch-box">
           <div class="step">4 · Open Data</div>
@@ -395,11 +395,12 @@
           <h3>Smoke Test Multi-LLM (8 casi MANN + Uffizi · 31 check)</h3>
           <ul>
             <li><strong>Groq Cloud:</strong> <code>qwen3.8-27b</code> (<code>589 ms</code> p50) e <code>gpt-oss-20b</code> (<code>870 ms</code> p50) — <strong>0 allucinazioni osservate</strong> su prestiti, lingue e domande fuori dominio.</li>
-            <li><strong>Locale On-Premise (testo):</strong> <code>Qwen3.6-35B-A3B</code> (RTX 5070 Ti) — <code>3,35 s</code> p50, <strong>31/31 check</strong>, costo API <strong>€0</strong> e 100% GDPR per il testo (in produzione on-premise anche STT/TTS usano engine locali).</li>
-            <li><strong>Test automatici:</strong> <code>30/30</code> backend + <code>51/51</code> Flutter (suite integrata: guida ufficiale, filtri, dashboard, mappa/player e grounding AI) + GitHub CI.</li>
+            <li><strong>Inferenza LLM locale (benchmark separato):</strong> <code>Qwen3.6-35B-A3B</code> (RTX 5070 Ti) — <code>3,35 s</code> p50, <strong>31/31 check</strong>, costo API <strong>€0</strong> per la sola inferenza LLM. Non certifica la conformità GDPR né rende locali STT/TTS.</li>
+            <li><strong>Test automatici:</strong> <code>33/33</code> backend + <code>57/57</code> Flutter (suite integrata: guida ufficiale, filtri, dashboard, mappa/player e grounding AI) + GitHub CI.</li>
           </ul>
         </div>
       </div>
+      <p style="font-size:8pt; color:#57534e; margin-top:2.5mm; line-height:1.3;"><strong>Flussi dati &amp; privacy:</strong> audio registrato → Groq Whisper STT; prompt e contesto catalografico → provider LLM configurato (Groq/Gemini cloud oppure Ollama per la sola inferenza locale); testo da pronunciare → servizio Microsoft Edge online tramite <code>edge-tts</code>. Groq dichiara che le richieste di inferenza non sono conservate di default; i log temporanei di affidabilità/abuso possono includere input/output ed essere conservati fino a 30 giorni, salvo ZDR o accordi differenti. La localizzazione del backend o del solo LLM non garantisce da sé la conformità GDPR.</p>
     </div>
     <div class="footer">
       <span>Dati riproducibili in benchmarks/ (results_proxmox_vs_supabase.json · results_llm_adhoc.json)</span>
@@ -456,7 +457,7 @@
             <th>Planimetria + Tour Circolari / Stackabili</th>
             <th>Stato Prestiti Live</th>
             <th>Onboarding Open Data (3s)</th>
-            <th>Opzione On-Premise / GDPR</th>
+            <th>Opzione LLM locale</th>
             <th>Modello Prezzo</th>
           </tr>
         </thead>
@@ -467,7 +468,7 @@
             <td class="yes">✓ Mappe PDF + A tempo</td>
             <td class="yes">✓ Live 1-tap</td>
             <td class="yes">✓ SPARQL (MANN/Uffizi)</td>
-            <td class="yes">✓ FastAPI + Qwen (€0)</td>
+            <td class="yes">✓ FastAPI + provider LLM locale configurabile</td>
             <td>Da €950/anno o Rev-Share</td>
           </tr>
           <tr>
@@ -509,7 +510,7 @@
         </tbody>
       </table>
       <p style="font-size: 9.2pt; color: #57534e; margin-top: 3.5mm;">
-        <strong>Sintesi strategica:</strong> da <em>musa.guide</em> adottiamo la distribuzione <strong>BYOD zero-download (Web PWA)</strong>, la knowledge base chiusa e la flessibilità <em>flat-fee / revenue-share</em>; la superiamo su <strong>cold-start Open Data</strong>, <strong>tour circolari a tempo + stackabili su planimetrie ufficiali</strong>, <strong>stato prestiti live</strong> e <strong>sovranità dati on-premise</strong>.
+        <strong>Sintesi strategica:</strong> da <em>musa.guide</em> adottiamo la distribuzione <strong>BYOD zero-download (Web PWA)</strong>, la knowledge base chiusa e la flessibilità <em>flat-fee / revenue-share</em>; la superiamo su <strong>cold-start Open Data</strong>, <strong>tour circolari a tempo + stackabili su planimetrie ufficiali</strong>, <strong>stato prestiti live</strong> e <strong>inferenza LLM locale opzionale, senza estendere il perimetro locale a STT/TTS</strong>.
       </p>
     </div>
     <div class="footer">
@@ -540,7 +541,7 @@
         <div class="card accent-uffizi">
           <h3>Large / On-Premise PA</h3>
           <div class="stat-num gold" style="font-size:22pt;">€499<span style="font-size:11pt; color:#666;">/mese</span></div>
-          <p style="margin-top:2mm;">Deploy Docker self-hosted + <strong>LLM locale (Qwen)</strong> (+ STT/TTS on-premise Whisper/Piper in roadmap/su richiesta) per sovranità dati GDPR, zero costi API variabili e integrazione SIGECweb/ICCD.</p>
+          <p style="margin-top:2mm;">Deploy Docker self-hosted + provider LLM locale opzionale; STT/TTS locali sono una roadmap separata. L'inferenza LLM locale può ridurre i trasferimenti verso provider LLM cloud, ma non garantisce da sola la conformità GDPR né azzera i costi operativi.</p>
         </div>
       </div>
       <div class="grid-2">
@@ -550,7 +551,7 @@
         </div>
         <div class="card">
           <h3>Struttura Costi &amp; Margini</h3>
-          <p>Front-end Flutter + back-end FastAPI/SQLite (Supabase/PostgreSQL come variante del benchmark) + LLM API Groq: costo marginale medio <strong>&lt;€0,005 per visita</strong> (o <strong>€0</strong> con LLM locale), garantendo un <strong>margine lordo &gt;90%</strong> sul canone SaaS.</p>
+          <p>La stima <strong>&lt;€0,005 per visita</strong> riguarda il solo consumo LLM Groq nei benchmark. Non include STT/TTS cloud, hosting, storage, assistenza o manutenzione; l'inferenza locale evita il costo API LLM ma non i costi hardware/energia. I margini SaaS restano da validare sul pilota.</p>
         </div>
       </div>
     </div>
@@ -575,7 +576,7 @@
             <li>App Flutter Android + Web PWA zero-download con cambio piano interattivo.</li>
             <li>Pilota multi-museo reale: <strong>MANN (123 opere)</strong> &amp; <strong>Uffizi (50 opere)</strong> con curatori isolati.</li>
             <li>Voce bidirezionale funzionante: dettatura <strong>Groq Whisper</strong> + <strong>TTS neurale</strong> su percorsi e chat.</li>
-            <li>Benchmark completato: FastAPI vs Supabase e Groq vs Qwen locale (<code>51</code> test Flutter + <code>30</code> backend superati nella suite integrata).</li>
+            <li>Benchmark completato: FastAPI vs Supabase e Groq vs Qwen locale (<code>57</code> test Flutter + <code>33</code> backend superati nella suite integrata).</li>
           </ul>
         </div>
         <div class="card accent-uffizi">

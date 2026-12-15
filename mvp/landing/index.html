@@ -817,10 +817,10 @@
       <div class="wrap">
         <div class="section-head">
           <div class="section-kicker">Ingegneria &amp; Benchmark misurati</div>
-          <h2>Architettura ibrida: nessun lock-in, pronta per Cloud o On-Premise.</h2>
+          <h2>Architettura ibrida: provider LLM cloud o inferenza locale configurabile.</h2>
           <p class="section-desc">
             Client Flutter (Android + Web PWA) collegabile sia a FastAPI self-hosted che a Supabase BaaS,
-            con layer LLM intercambiabile tra cloud veloce (Groq) e inferenza locale a costo zero API.
+            con layer LLM intercambiabile tra provider cloud (Groq/Gemini) e endpoint Ollama configurabile; STT e TTS restano servizi online nell'MVP.
           </p>
         </div>
 
@@ -837,8 +837,8 @@
           </div>
           <div class="bench-card">
             <div class="bench-num">3,35 s · €0</div>
-            <div class="bench-title">Qwen 3.6 Locale (On-Prem)</div>
-            <div class="bench-sub">31/31 check sullo smoke test (0 allucinazioni osservate), 100% GDPR locale.</div>
+            <div class="bench-title">Benchmark LLM locale · Qwen 3.6</div>
+            <div class="bench-sub">31/31 check nello smoke test storico per la sola inferenza LLM; non è una certificazione GDPR e non comprende STT/TTS cloud.</div>
           </div>
           <div class="bench-card">
             <div class="bench-num">2 Musei</div>
