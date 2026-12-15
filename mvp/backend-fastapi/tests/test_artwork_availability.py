@@ -50,6 +50,35 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
             "Authorization": f"Bearer {uffizi_login.json()['token']}"
         }
 
+    async def test_mann_audioguide_seed_does_not_overwrite_curator_mapping_on_restart(self):
+        with database.get_db() as conn:
+            conn.execute(
+                """
+                UPDATE artworks
+                SET room = ?, floor = ?, floor_label = ?, map_x = ?, map_y = ?
+                WHERE museum_id = 'mann' AND code = 'MANN-6001'
+                """,
+                ("Sala corretta dal curatore", 0, "Livello 0", 0.123, 0.456),
+            )
+
+        # La seconda inizializzazione deve essere idempotente rispetto
+        # ai dati editoriali modificati dopo l'applicazione del seed.
+        database.init_db()
+
+        with database.get_db() as conn:
+            row = conn.execute(
+                """
+                SELECT room, floor, map_x, map_y
+                FROM artworks
+                WHERE museum_id = 'mann' AND code = 'MANN-6001'
+                """
+            ).fetchone()
+
+        self.assertEqual(row["room"], "Sala corretta dal curatore")
+        self.assertEqual(row["floor"], 0)
+        self.assertAlmostEqual(row["map_x"], 0.123)
+        self.assertAlmostEqual(row["map_y"], 0.456)
+
     async def catalog(self, museum_id):
         response = await self.client.get("/api/artworks", params={"museum_id": museum_id})
         self.assertEqual(response.status_code, 200)
