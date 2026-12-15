@@ -49,6 +49,23 @@ class TestMuseumRepository implements MuseumRepository {
 }
 
 void main() {
+  test('visit plan keeps official guide sequence and locks substitutions', () {
+    final plan = VisitPlanProvider();
+    final unavailable = artwork(10, 'Opera ufficiale', status: 'on_loan');
+    final replacement = artwork(20, 'Opera alternativa', x: 0.7);
+    plan.refreshCatalog(TestMuseumRepository([unavailable, replacement]));
+
+    plan.setFocusIds([10, 20, 10], officialGuide: true);
+    expect(plan.focusOrder, [10, 20]);
+    expect(plan.isOfficialGuide, isTrue);
+    expect(plan.replaceUnavailableStop(10, 20), isFalse);
+
+    plan.toggleFocus(30);
+    expect(plan.isOfficialGuide, isFalse);
+    expect(plan.focusOrder, [10, 20, 30]);
+    plan.dispose();
+  });
+
   test('official tour ID sequence is preserved and duplicates are removed', () {
     final catalog = [
       artwork(30, 'Tappa 3'),
