@@ -1318,7 +1318,9 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              '${stops.length - availableStops.length} tappe ufficiali non visitabili: restano nella sequenza e sono segnalate.',
+                              plan.isOfficialGuide
+                                  ? '${stops.length - availableStops.length} tappe ufficiali non visitabili: restano nella sequenza e sono segnalate.'
+                                  : '${stops.length - availableStops.length} tappe selezionate non visitabili.',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFF92400E),
@@ -1343,7 +1345,11 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                         // Passa anche le tappe indisponibili:
                                         // il player le segnala e consente di
                                         // proseguire senza alterare l'ordine.
-                                        stops: stops.map((s) => s.artwork).toList(),
+                                        stops: (plan.isOfficialGuide
+                                                ? stops
+                                                : availableStops)
+                                            .map((s) => s.artwork)
+                                            .toList(),
                                       ),
                                     ),
                                   ),
