@@ -562,7 +562,6 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
                   onOpenNext: () => _goTo(idx + 1),
                   onSpeakAnswer: _toggleAnswerVoice,
                 );
-              }
               },
             ),
           ),
