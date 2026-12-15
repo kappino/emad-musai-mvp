@@ -88,6 +88,7 @@ class _CustomVoiceTourSheetState extends State<CustomVoiceTourSheet> {
       context.read<VisitPlanProvider>().setFocusIds(
         plan.artworkIds,
         officialGuide: false,
+        preserveSourceOrder: true,
       );
       Navigator.of(context).pop<CustomTourPlan>(plan);
     } catch (e) {

@@ -181,3 +181,15 @@
   - Audit del codice esistente: il catalogo non aveva un filtro per stato (lo stato è mostrato dal badge). Non è stato aggiunto un nuovo filtro per preservare il comportamento osservabile.
   - Restano nel parent `_load`, `_openDetail`, `_startCircularTour`, `_startStackedTours` e `_openCustomVoiceTour`; nessuna modifica a planner o flag `officialGuide`.
   - Corretto il test della ricerca per codice: la fixture assegna ora un codice inventario distinto a ogni opera, evitando corrispondenze multiple non intenzionali. Nessuna modifica alla logica di filtraggio.
+
+- **2026-12-15 (Allineamento sequenza mappa/player — Step 7):**
+  - Separato lo stato preserveSourceOrder da isOfficialGuide: i percorsi tematici, circolari e vocali conservano la propria sequenza senza essere classificati come guida ufficiale.
+  - La guida viene marcata ufficiale soltanto quando il percorso master MANN avviato mantiene tutte le 43 tappe; le varianti compatte diventano percorsi derivati non ufficiali.
+  - Rimossa la limitazione a 20 tappe nel focus dei percorsi circolari.
+  - La mappa usa focusOrder per ogni percorso strutturato; il player riceve la stessa lista di tappe, comprese quelle temporaneamente indisponibili.
+  - Le sostituzioni restano consentite per i percorsi non ufficiali e mantengono la posizione della tappa sostituita. La modifica manuale del focus, il cambio museo e lo svuotamento del percorso azzerano la preservazione dell'ordine.
+  - Aggiunta suite di regressione dedicata ai flussi e alla sincronizzazione mappa/player.
+  - Stabilizzato il widget test mappa/player precaricando il catalogo nel provider prima del rendering; il test non dipende più dal timing del refresh asincrono iniziale della schermata.
+  - La lista RouteStopRow è costruita in modo differito dallo Sliver: il widget test ora scorre fino a ciascuna riga prima di leggerla, verificando l'ordine e la tappa indisponibile nel viewport.
+  - Reso univoco il finder dello scroll principale nel widget test, escludendo le liste orizzontali interne alla planimetria.
+  - Il test scorre fino all'antenato RouteStopRow, non al testo del titolo: alcune opere possono comparire anche nella striscia del piano, quindi il finder testuale non era univoco.
