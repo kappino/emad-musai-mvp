@@ -79,6 +79,54 @@ class ArtworkAvailabilityTest(unittest.IsolatedAsyncioTestCase):
         self.assertAlmostEqual(row["map_x"], 0.123)
         self.assertAlmostEqual(row["map_y"], 0.456)
 
+    async def test_official_mann_guide_imports_43_ordered_stops_and_transcripts(self):
+        with database.get_db() as conn:
+            guide = conn.execute(
+                "SELECT * FROM official_tours WHERE id = ?",
+                ("mann-elis-audio-guide-en",),
+            ).fetchone()
+            rows = conn.execute(
+                """
+                SELECT sequence, video_title, duration_seconds, transcript,
+                       map_marker_page, map_marker_number
+                FROM official_tour_stops
+                WHERE tour_id = ?
+                ORDER BY sequence ASC
+                """,
+                ("mann-elis-audio-guide-en",),
+            ).fetchall()
+
+        self.assertIsNotNone(guide)
+        self.assertEqual(guide["stop_count"], 43)
+        self.assertEqual(len(rows), 43)
+        self.assertEqual([row["sequence"] for row in rows], list(range(1, 44)))
+        self.assertTrue(all(row["transcript"].strip() for row in rows))
+        self.assertEqual(sum(row["duration_seconds"] or 0 for row in rows), 7588)
+        self.assertEqual(sum(row["duration_seconds"] is None for row in rows), 1)
+        self.assertEqual(sum(row["map_marker_number"] is not None for row in rows), 26)
+        self.assertEqual(rows[0]["video_title"], "HISTORY OF THE MUSEUM")
+        self.assertEqual(rows[-1]["video_title"], "MAGICAL STATUE")
+
+        api_tours = await self.client.get("/api/tours", params={"museum_id": "mann"})
+        self.assertEqual(api_tours.status_code, 200)
+        official = next(
+            tour for tour in api_tours.json()
+            if tour["title"] == "Benvenuto al MANN · Giro Completo"
+        )
+        self.assertEqual(
+            official["artwork_ids"],
+            [
+                row["artwork_id"]
+                for row in database.get_db().__enter__().execute(
+                    """
+                    SELECT artwork_id FROM official_tour_stops
+                    WHERE tour_id = ? ORDER BY sequence ASC
+                    """,
+                    ("mann-elis-audio-guide-en",),
+                ).fetchall()
+            ],
+        )
+
     async def catalog(self, museum_id):
         response = await self.client.get("/api/artworks", params={"museum_id": museum_id})
         self.assertEqual(response.status_code, 200)
