@@ -1327,7 +1327,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton.icon(
-                            onPressed: availableStops.isEmpty
+                            onPressed: stops.isEmpty
                                 ? null
                                 : () => Navigator.push(
                                     context,
