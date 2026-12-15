@@ -48,7 +48,9 @@ void main() {
   });
 
   group('RouteMapSearchPanel', () {
-    testWidgets('forwards a selected result to the owning screen', (tester) async {
+    testWidgets(
+      'forwards a selected result to the owning screen',
+      (tester) async {
       final controller = TextEditingController();
       final artwork = _artwork(1, 'Ercole Farnese');
       Artwork? selectedArtwork;
@@ -72,12 +74,16 @@ void main() {
       await tester.tap(find.text('Ercole Farnese'));
       expect(selectedArtwork?.id, artwork.id);
 
-      controller.dispose();
-    });
+      await tester.pumpWidget(const SizedBox.shrink());
+        controller.dispose();
+      },
+    );
   });
 
   group('RouteMapControls', () {
-    testWidgets('emits the selected floor instead of owning floor state', (tester) async {
+    testWidgets(
+      'emits the selected floor instead of owning floor state',
+      (tester) async {
       int? selectedFloor;
 
       await tester.pumpWidget(
@@ -96,12 +102,15 @@ void main() {
       );
 
       await tester.tap(find.text('Liv. 1 · Mosaici'));
-      expect(selectedFloor, 1);
-    });
+        expect(selectedFloor, 1);
+      },
+    );
   });
 
   group('FloorArtworkStrip', () {
-    testWidgets('renders the active floor artworks and forwards selection', (tester) async {
+    testWidgets(
+      'renders the active floor artworks and forwards selection',
+      (tester) async {
       final artwork = _artwork(2, 'Ercole Farnese');
       Artwork? selectedArtwork;
 
@@ -119,10 +128,13 @@ void main() {
 
       expect(find.text('Opere su questo piano (1)'), findsOneWidget);
       await tester.tap(find.text('Ercole Farnese'));
-      expect(selectedArtwork?.id, artwork.id);
-    });
+        expect(selectedArtwork?.id, artwork.id);
+      },
+    );
 
-    testWidgets('renders no carousel when the active floor has no mapped works', (tester) async {
+    testWidgets(
+      'renders no carousel when the active floor has no mapped works',
+      (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -135,8 +147,9 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('Opere su questo piano'), findsNothing);
-    });
+        expect(find.textContaining('Opere su questo piano'), findsNothing);
+      },
+    );
   });
 }
 
