@@ -211,13 +211,21 @@ class TourPlanner {
     if (boundedCount > 0 && mustIncludeIds.isNotEmpty &&
         minutesBudget != null) {
       var bestMatches = -1;
+      var bestCenterDistance = double.infinity;
       for (var start = 0;
           start <= orderedArtworkIds.length - boundedCount;
           start++) {
-        final window = orderedArtworkIds.skip(start).take(boundedCount);
+        final window = orderedArtworkIds.skip(start).take(boundedCount).toList();
         final matches = window.where(mustIncludeIds.contains).length;
-        if (matches > bestMatches) {
+        final center = start + (boundedCount - 1) / 2;
+        final centerDistance = window
+            .where(mustIncludeIds.contains)
+            .map((id) => (orderedArtworkIds.indexOf(id) - center).abs())
+            .fold<double>(0, (sum, distance) => sum + distance);
+        if (matches > bestMatches ||
+            (matches == bestMatches && centerDistance < bestCenterDistance)) {
           bestMatches = matches;
+          bestCenterDistance = centerDistance;
           windowStart = start;
         }
       }
@@ -226,11 +234,10 @@ class TourPlanner {
         .skip(windowStart)
         .take(boundedCount)
         .toList(growable: false);
+    // Le tappe indisponibili restano nella sequenza canonica: non vengono
+    // eliminate dal percorso, ma marcate e spiegate nella UI.
     final stops = resolveInSourceOrder(
-      orderedIds: selectedInSourceOrder.where((id) {
-        final artwork = byId[id];
-        return artwork != null && artwork.isExhibited && artwork.hasMappedLocation;
-      }).toList(),
+      orderedIds: selectedInSourceOrder,
       catalog: allArtworks,
     );
     final unavailable = <Artwork>[];
@@ -243,7 +250,7 @@ class TourPlanner {
     }
 
     final estimated = minutesBudget ??
-        math.max(180, (stops.length * 4));
+        math.max(180, (stops.length - unavailable.length) * 4);
     final title = minutesBudget == null
         ? 'Audioguida ufficiale MANN · completa'
         : 'Audioguida ufficiale MANN · $minutesBudget min';
