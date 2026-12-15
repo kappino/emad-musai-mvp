@@ -23,6 +23,140 @@ def _configure_connection(conn: sqlite3.Connection) -> None:
     conn.execute("PRAGMA busy_timeout = 5000")
 
 
+def _seed_official_guide(conn: sqlite3.Connection) -> None:
+    """Importa la playlist e le trascrizioni in tabelle normalizzate, una sola volta per versione."""
+    manifest_path = SQL_DIR / "mann_official_guide.json"
+    if not manifest_path.is_file():
+        return
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    schema_version = manifest.get("schema_version")
+    tour_id = manifest.get("id")
+    source = manifest.get("source") or {}
+    stops = manifest.get("stops") or []
+    expected_count = manifest.get("stop_count")
+
+    if not isinstance(schema_version, int) or not tour_id or not isinstance(source, dict):
+        raise RuntimeError("Manifest audioguida MANN non valido: metadati obbligatori mancanti.")
+    if not isinstance(stops, list) or not stops or expected_count != len(stops):
+        raise RuntimeError("Manifest audioguida MANN non valido: numero di tappe incoerente.")
+
+    migration_name = f"official_guide:{tour_id}:v{schema_version}"
+    if conn.execute(
+        "SELECT 1 FROM seed_migrations WHERE name = ?", (migration_name,)
+    ).fetchone():
+        return
+
+    transcript_name = source.get("transcript_file")
+    transcript_path = SQL_DIR / str(transcript_name or "")
+    if not transcript_path.is_file():
+        raise RuntimeError(
+            f"Trascrizioni audioguida MANN non trovate: {transcript_path.name or 'file non indicato'}."
+        )
+    transcripts = json.loads(transcript_path.read_text(encoding="utf-8"))
+    if not isinstance(transcripts, dict):
+        raise RuntimeError("File trascrizioni audioguida MANN non valido.")
+
+    artwork_rows = conn.execute(
+        "SELECT id, code FROM artworks WHERE museum_id = ?",
+        (manifest.get("museum_id", "mann"),),
+    ).fetchall()
+    code_to_id = {row["code"]: int(row["id"]) for row in artwork_rows}
+
+    normalized_stops = []
+    for expected_sequence, stop in enumerate(stops, start=1):
+        if not isinstance(stop, dict) or stop.get("sequence") != expected_sequence:
+            raise RuntimeError(
+                f"Sequenza audioguida MANN non valida alla tappa {expected_sequence}."
+            )
+        code = stop.get("artwork_code")
+        artwork_id = code_to_id.get(code)
+        transcript_key = stop.get("transcript_key")
+        transcript = transcripts.get(transcript_key)
+        if artwork_id is None:
+            raise RuntimeError(
+                f"Opera {code!r} della tappa {expected_sequence} non presente nel catalogo MANN."
+            )
+        if not isinstance(transcript, str) or not transcript.strip():
+            raise RuntimeError(
+                f"Trascrizione mancante per la tappa {expected_sequence} ({transcript_key!r})."
+            )
+
+        map_marker = stop.get("map_marker")
+        marker_page = map_marker.get("page") if isinstance(map_marker, dict) else None
+        marker_number = map_marker.get("number") if isinstance(map_marker, dict) else None
+        normalized_stops.append(
+            (
+                tour_id,
+                expected_sequence,
+                artwork_id,
+                str(stop.get("title") or "").strip(),
+                stop.get("duration_seconds"),
+                str(transcript_key),
+                transcript,
+                stop.get("source_video_url"),
+                marker_page,
+                marker_number,
+                str(stop.get("map_mapping") or ""),
+            )
+        )
+
+    if len({row[2] for row in normalized_stops}) != len(normalized_stops):
+        raise RuntimeError("Il manifest audioguida MANN contiene opere duplicate.")
+
+    now = utc_now_iso()
+    conn.execute(
+        """
+        INSERT INTO official_tours (
+            id, museum_id, title, source_type, source_url, source_language,
+            transcript_file, map_reference, stop_count,
+            listed_video_duration_seconds, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            museum_id = excluded.museum_id,
+            title = excluded.title,
+            source_type = excluded.source_type,
+            source_url = excluded.source_url,
+            source_language = excluded.source_language,
+            transcript_file = excluded.transcript_file,
+            map_reference = excluded.map_reference,
+            stop_count = excluded.stop_count,
+            listed_video_duration_seconds = excluded.listed_video_duration_seconds,
+            updated_at = excluded.updated_at
+        """,
+        (
+            tour_id,
+            manifest.get("museum_id", "mann"),
+            manifest.get("title", ""),
+            source.get("type", "youtube_playlist"),
+            source.get("url", ""),
+            source.get("language", "en"),
+            transcript_name,
+            source.get("map_reference", ""),
+            expected_count,
+            manifest.get("listed_video_duration_seconds"),
+            now,
+            now,
+        ),
+    )
+    conn.execute("DELETE FROM official_tour_stops WHERE tour_id = ?", (tour_id,))
+    conn.executemany(
+        """
+        INSERT INTO official_tour_stops (
+            tour_id, sequence, artwork_id, video_title, duration_seconds,
+            transcript_key, transcript, source_video_url,
+            map_marker_page, map_marker_number, map_mapping
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        normalized_stops,
+    )
+    conn.execute(
+        "INSERT INTO seed_migrations (name, applied_at) VALUES (?, ?)",
+        (migration_name, now),
+    )
+    conn.commit()
+
+
 def init_db() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     schema_file = SQL_DIR / "schema_sqlite.sql"
@@ -95,6 +229,7 @@ def init_db() -> None:
                 (ag_seed_version, utc_now_iso()),
             )
             conn.commit()
+        _seed_official_guide(conn)
         # Sostituisci i vecchi tour legacy MANN (o tour seed incompleti) con i 5 percorsi ufficiali audioguida
         conn.execute(
             "DELETE FROM curated_tours WHERE museum_id = 'mann' AND title IN ("
