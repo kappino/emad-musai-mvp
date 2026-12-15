@@ -50,6 +50,7 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 ├── CREDITS.md                                  # Attribuzioni puntuali Wikimedia Commons (173 opere)
 ├── docs/
 │   ├── DEVLOG.md                               # Ricerca, Customer Discovery, ADR e cronologia benchmark
+│   ├── BACKEND_ARCHITECTURE.md                 # Moduli FastAPI, responsabilità e regole di contribuzione
 │   ├── lean_canvas.html                        # Sorgente HTML/CSS del Lean Canvas
 │   └── pitch_deck.html                         # Sorgente HTML/CSS del Pitch Deck (10 slide 16:9)
 ├── deliverables/
@@ -67,7 +68,7 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 │   ├── backend-fastapi/                        # REST API FastAPI + SQLite + Multi-LLM + Docker
 │   │   ├── app/
 │   │   │   ├── main.py, config.py, database.py, deps.py, llm.py, schemas.py, security.py
-│   │   │   └── routers/                        # auth.py, artworks.py, curator.py, tours.py, assistant.py
+│   │   │   └── routers/                        # API per capability; curator.py compone i moduli curator_*
 │   │   ├── tests/                              # Suite unittest (9 test automatici)
 │   │   ├── Dockerfile & docker-compose.yml     # Container non-root + proxy allowlist
 │   │   └── .env.example
