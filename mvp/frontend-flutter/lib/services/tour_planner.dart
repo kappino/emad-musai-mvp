@@ -206,7 +206,7 @@ class TourPlanner {
 
     // I tour brevi sono finestre contigue della playlist: non uniamo preferiti
     // lontani tra loro, perché questo creerebbe salti narrativi non dichiarati.
-    final boundedCount = targetCount.clamp(0, orderedArtworkIds.length);
+    final boundedCount = targetCount.clamp(0, orderedArtworkIds.length).toInt();
     var windowStart = 0;
     if (boundedCount > 0 && mustIncludeIds.isNotEmpty &&
         minutesBudget != null) {
