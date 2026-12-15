@@ -103,3 +103,10 @@ CREATE TABLE IF NOT EXISTS map_edges (
     FOREIGN KEY (to_node_id) REFERENCES map_nodes(id) ON DELETE CASCADE,
     UNIQUE (museum_id, from_node_id, to_node_id)
 );
+
+
+-- Versioni dei seed applicati: evita di riapplicare UPDATE editoriali a ogni startup.
+CREATE TABLE IF NOT EXISTS seed_migrations (
+    name TEXT PRIMARY KEY,
+    applied_at TEXT NOT NULL
+);
