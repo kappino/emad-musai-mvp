@@ -11,12 +11,58 @@ import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import '../widgets/simple_markdown_text.dart';
 
+String voiceLocaleForLanguage(String language) {
+  final code = language.trim().toLowerCase().split(RegExp(r'[-_]')).first;
+  return switch (code) {
+    'en' => 'en-US',
+    'es' => 'es-ES',
+    'fr' => 'fr-FR',
+    _ => 'it-IT',
+  };
+}
+
+/// Selects a voice in the requested language, preferring an exact locale.
+/// It never falls back to a voice from a different language.
+Map<String, String>? selectVoiceForLocale(
+  Iterable<dynamic> voices,
+  String locale,
+) {
+  final normalizedLocale = locale.trim().toLowerCase().replaceAll('_', '-');
+  final language = normalizedLocale.split('-').first;
+  Map<String, String>? sameLanguageVoice;
+
+  for (final item in voices) {
+    if (item is! Map) continue;
+
+    final name = item['name']?.toString().trim() ?? '';
+    final voiceLocale = item['locale']?.toString().trim() ?? '';
+    if (name.isEmpty || voiceLocale.isEmpty) continue;
+
+    final normalizedVoiceLocale = voiceLocale
+        .toLowerCase()
+        .replaceAll('_', '-');
+    final selected = {'name': name, 'locale': voiceLocale};
+
+    if (normalizedVoiceLocale == normalizedLocale) return selected;
+    if (sameLanguageVoice == null &&
+        normalizedVoiceLocale.startsWith('$language-')) {
+      sameLanguageVoice = selected;
+    }
+  }
+
+  return sameLanguageVoice;
+}
+
 /// Servizio audioguida vocale:
 /// 1. Prova prima la voce neurale server-side (`POST /api/tts`, Microsoft Neural Voices:
 ///    Isabella IT / Aria EN / Elvira ES / Denise FR) con cache MP3 in memoria.
 /// 2. Se il server non è raggiungibile, usa `flutter_tts` locale come fallback.
 /// Espone `progress` (`0.0..1.0` o `null`) per evidenziare in tempo reale il testo letto.
 class VoiceGuideService {
+  // Prefer a quick local start over waiting for a slow remote synthesis.
+  // The pending request is allowed to finish and warm the MP3 cache for replay.
+  static const Duration _neuralStartupBudget = Duration(milliseconds: 2500);
+
   final AudioPlayer _player = AudioPlayer();
   final FlutterTts _fallbackTts = FlutterTts();
   final Map<String, Uint8List> _audioCache = {};
@@ -38,13 +84,6 @@ class VoiceGuideService {
       .replaceAll(RegExp(r'[*_`#]'), '')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
-
-  static String _localeFor(String lang) => switch (lang) {
-    'en' => 'en-US',
-    'es' => 'es-ES',
-    'fr' => 'fr-FR',
-    _ => 'it-IT',
-  };
 
   /// Pre-carica in background l'MP3 neurale così il tap su Play parte istantaneamente.
   void prefetch(String text, {String language = 'it'}) {
@@ -117,7 +156,12 @@ class VoiceGuideService {
     final mySession = ++_sessionId;
     _speaking = true;
 
-    final mp3 = await _fetchNeuralMp3(clean, language);
+    // Future.timeout does not cancel the underlying request: if neural TTS is
+    // merely slow, its result is still cached and available on the next play.
+    final mp3 = await _fetchNeuralMp3(clean, language).timeout(
+      _neuralStartupBudget,
+      onTimeout: () => null,
+    );
     if (mySession != _sessionId || !_speaking) return;
 
     if (mp3 != null) {
@@ -175,7 +219,7 @@ class VoiceGuideService {
           progress.value = (end / clean.length).clamp(0.0, 1.0);
         }
       });
-      await _fallbackTts.setLanguage(_localeFor(language));
+      await _configureFallbackVoice(language);
       await _fallbackTts.setSpeechRate(kIsWeb ? 0.98 : 0.50);
       await _fallbackTts.awaitSpeakCompletion(true);
       await _fallbackTts.speak(clean);
@@ -184,6 +228,28 @@ class VoiceGuideService {
       _speaking = false;
       progress.value = null;
       onDone?.call();
+    }
+  }
+
+  Future<void> _configureFallbackVoice(String language) async {
+    final locale = voiceLocaleForLanguage(language);
+    try {
+      await _fallbackTts.setLanguage(locale);
+    } catch (_) {
+      // Keep trying to select a voice: some engines expose voices even when
+      // their language availability check is incomplete.
+    }
+
+    try {
+      final dynamic available = await _fallbackTts.getVoices;
+      if (available is List) {
+        final voice = selectVoiceForLocale(available, locale);
+        if (voice != null) {
+          await _fallbackTts.setVoice(voice);
+        }
+      }
+    } catch (_) {
+      // setLanguage above still supplies the requested locale to the engine.
     }
   }
 
