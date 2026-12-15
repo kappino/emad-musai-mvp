@@ -712,7 +712,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                                     RouteArtworkClusterPin(
                                                       cluster: cluster,
                                                       stopByArtId: stopByArtId,
-                                                      plan: plan,
+                                                      isVisited: plan.isVisited,
                                                       selectedArtworkId: _selectedArtworkId,
                                                       width: contentW,
                                                       height: contentH,
