@@ -93,8 +93,8 @@ async def preview_opendata_artworks(
     candidates: list[OpenDataCandidateOut] = []
     for row in bindings:
         uri = (row.get("item") or {}).get("value", "")
-        item_qid = uri.rsplit("/", 1)[-1].upper()
-        if not re.fullmatch(r"Q\d+", item_qid) or item_qid in seen_qids:
+        item_qid = _normalize_wikidata_qid(uri.rsplit("/", 1)[-1])
+        if not item_qid or item_qid in seen_qids:
             continue
         seen_qids.add(item_qid)
 
