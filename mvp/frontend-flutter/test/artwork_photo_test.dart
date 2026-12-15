@@ -44,6 +44,7 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     expect(find.byIcon(Icons.museum_outlined), findsNWidgets(3));
