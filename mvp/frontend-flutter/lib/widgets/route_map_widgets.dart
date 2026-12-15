@@ -111,15 +111,26 @@ class UnavailableStopCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: onReplace,
-                  icon: const Icon(Icons.swap_horiz_rounded),
-                  label: const Text('Sostituisci tappa'),
+              if (onReplace != null) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onReplace,
+                    icon: const Icon(Icons.swap_horiz_rounded),
+                    label: const Text('Sostituisci tappa'),
+                  ),
                 ),
-              ),
+              ] else ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Suggerimento facoltativo: questa opera non sostituisce la tappa ufficiale.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: palette.onPrimaryContainer,
+                  ),
+                ),
+              ],
             ],
           ],
         ),
