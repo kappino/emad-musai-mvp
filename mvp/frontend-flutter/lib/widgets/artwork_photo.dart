@@ -65,26 +65,39 @@ class ArtworkPhoto extends StatelessWidget {
   }
 
   Widget _fallback() {
+    final isCompact = (width != null && width! < 56) ||
+        (height != null && height! < 56);
+
     return Container(
       width: width,
       height: height,
       color: const Color(0xFFEAE3D7),
       alignment: Alignment.center,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.museum_outlined, size: 32, color: Color(0xFF8C7A65)),
-          const SizedBox(height: 4),
-          Text(
-            artwork.code,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF7A6A58),
+      child: isCompact
+          ? const Icon(
+              Icons.museum_outlined,
+              size: 18,
+              color: Color(0xFF8C7A65),
+            )
+          : Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.museum_outlined,
+                  size: 32,
+                  color: Color(0xFF8C7A65),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  artwork.code,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF7A6A58),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
