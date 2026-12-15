@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
+import 'package:musai_app/services/voice_guide_service.dart';
 import 'package:musai_app/widgets/tour_player_panels.dart';
 import 'package:musai_app/widgets/tour_player_sheets.dart';
 
@@ -88,7 +89,14 @@ void main() {
         ),
       );
 
-      expect(find.text('Un racconto introduttivo.'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SpokenHighlightText &&
+              widget.text == 'Un racconto introduttivo.',
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('Prossima tappa: Toro Farnese'), findsOneWidget);
       expect(find.text('Perché è importante?'), findsOneWidget);
 
@@ -206,6 +214,8 @@ void main() {
         'Qual è il dettaglio più interessante?',
       );
       await tester.pump();
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Invia domanda'));
       await tester.tap(find.text('1/3'));
       await tester.tap(find.text('Mappa'));
