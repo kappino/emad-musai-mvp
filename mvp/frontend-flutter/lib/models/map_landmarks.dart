@@ -15,7 +15,7 @@ class StartLandmark {
 const List<StartLandmark> mannLandmarks = [
   StartLandmark('entrance', 'Ingresso (Livello 0)', 0, 0.145, 0.91),
   StartLandmark('atrio', 'Atrio Centrale (Livello 0)', 0, 0.495, 0.64),
-  StartLandmark('stairs_1', 'Scalone (Livello 1 · Mosaici)', 1, 0.48, 0.62),
+  StartLandmark('stairs_1', 'Scalone (Livello 1)', 1, 0.48, 0.62),
   StartLandmark(
     'meridiana',
     'Salone della Meridiana (Livello 2)',

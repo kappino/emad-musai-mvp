@@ -15,6 +15,33 @@ import '../../models/artwork.dart';
 /// Centralizzare questa regola rende coerente il comportamento delle immagini in
 /// schede del catalogo, mappe, strumenti del curatore e riproduttore della guida.
 class ArtworkPhoto extends StatelessWidget {
+  static const Set<String> bundledCodes = {
+    'MANN-10020',
+    'MANN-27611',
+    'MANN-5626',
+    'MANN-6001',
+    'MANN-6002',
+    'MANN-6009',
+    'MANN-6011',
+    'MANN-6020',
+    'MANN-6033',
+    'MANN-6374',
+    'MANN-9084',
+    'MANN-9991',
+    'UFF-1351',
+    'UFF-1437',
+    'UFF-1447',
+    'UFF-1456',
+    'UFF-1594',
+    'UFF-1618',
+    'UFF-5312',
+    'UFF-8344',
+    'UFF-8360',
+    'UFF-878',
+  };
+
+  static bool hasBundledAsset(String code) => bundledCodes.contains(code);
+
   final Artwork artwork;
   final double? width;
   final double? height;
@@ -32,13 +59,15 @@ class ArtworkPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = Image.asset(
-      'assets/images/artworks/${artwork.code}.jpg',
-      width: width,
-      height: height,
-      fit: fit,
-      errorBuilder: (_, _, _) => _networkOrFallback(),
-    );
+    final child = hasBundledAsset(artwork.code)
+        ? Image.asset(
+            'assets/images/artworks/${artwork.code}.jpg',
+            width: width,
+            height: height,
+            fit: fit,
+            errorBuilder: (_, _, _) => _networkOrFallback(),
+          )
+        : _networkOrFallback();
 
     if (borderRadius != null) {
       return ClipRRect(borderRadius: borderRadius!, child: child);

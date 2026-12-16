@@ -102,7 +102,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Liv. 1 · Mosaici'));
+      await tester.tap(find.text('Livello 1'));
       expect(selectedFloor, 1);
     });
   });

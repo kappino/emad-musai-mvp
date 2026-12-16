@@ -148,7 +148,7 @@ class RouteMapControls extends StatelessWidget {
               : const [
                   ButtonSegment(
                     value: -1,
-                    label: Text('Liv. -1 · Egitto', style: TextStyle(fontSize: 12)),
+                    label: Text('Livello -1', style: TextStyle(fontSize: 12)),
                   ),
                   ButtonSegment(
                     value: 0,
@@ -156,7 +156,7 @@ class RouteMapControls extends StatelessWidget {
                   ),
                   ButtonSegment(
                     value: 1,
-                    label: Text('Liv. 1 · Mosaici', style: TextStyle(fontSize: 12)),
+                    label: Text('Livello 1', style: TextStyle(fontSize: 12)),
                   ),
                   ButtonSegment(
                     value: 2,

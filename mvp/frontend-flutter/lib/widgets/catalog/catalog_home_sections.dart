@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';
+import '../common/artwork_photo.dart';
 import '../../services/voice_input_service.dart';
 import '../../theme/museum_theme.dart';
 import 'catalog_cards.dart';
@@ -126,14 +127,25 @@ class TourPostersCarousel extends StatelessWidget {
         ),
       );
     }
+    final usedCoverIds = <int>{};
     for (int i = 0; i < tours.length; i++) {
       final t = tours[i];
-      final cover = allArtworks.firstWhere(
-        (a) => t.artworkIds.contains(a.id),
-        orElse: () => highlights.isNotEmpty
-            ? highlights[(i + 1) % highlights.length]
-            : allArtworks.first,
+      final tourArtworks = allArtworks.where((a) => t.artworkIds.contains(a.id)).toList();
+      final cover = tourArtworks.firstWhere(
+        (a) => ArtworkPhoto.hasBundledAsset(a.code) && !usedCoverIds.contains(a.id),
+        orElse: () => tourArtworks.firstWhere(
+          (a) => ArtworkPhoto.hasBundledAsset(a.code),
+          orElse: () => highlights.firstWhere(
+            (a) => ArtworkPhoto.hasBundledAsset(a.code) && !usedCoverIds.contains(a.id),
+            orElse: () => tourArtworks.isNotEmpty
+                ? tourArtworks.first
+                : (highlights.isNotEmpty
+                      ? highlights[(i + 1) % highlights.length]
+                      : allArtworks.first),
+          ),
+        ),
       );
+      usedCoverIds.add(cover.id);
       posters.add(
         TourPosterData(
           title: t.title,
