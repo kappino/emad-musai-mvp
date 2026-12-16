@@ -1,7 +1,6 @@
 """Integrazione Open Data del curatore. Interroga Wikidata, normalizza gli identificativi e importa nel catalogo solo gli elementi selezionati e non duplicati.
 
-Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
-ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+Le funzioni pubbliche di questo modulo costituiscono il punto di riuso per i componenti che ne dipendono.
 """
 
 import logging
