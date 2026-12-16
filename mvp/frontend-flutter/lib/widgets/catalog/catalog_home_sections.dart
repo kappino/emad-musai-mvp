@@ -133,7 +133,10 @@ class TourPostersCarousel extends StatelessWidget {
       final tourArtworks = allArtworks.where((a) => t.artworkIds.contains(a.id)).toList();
       final nonIntroTourArtworks = tourArtworks.where((a) => a.code != 'MANN-AG-01').toList();
       final candidates = nonIntroTourArtworks.isNotEmpty ? nonIntroTourArtworks : tourArtworks;
-      final cover = candidates.firstWhere(
+      final forcedErcole = t.title == 'Benvenuto al MANN · Giro Completo'
+          ? allArtworks.where((a) => a.code == 'MANN-6001').firstOrNull
+          : null;
+      final cover = forcedErcole ?? candidates.firstWhere(
         (a) => ArtworkPhoto.hasBundledAsset(a.code) && !usedCoverIds.contains(a.id),
         orElse: () => candidates.firstWhere(
           (a) => ArtworkPhoto.hasBundledAsset(a.code),

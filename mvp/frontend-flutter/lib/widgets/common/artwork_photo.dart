@@ -28,6 +28,7 @@ class ArtworkPhoto extends StatelessWidget {
     'MANN-6374',
     'MANN-9084',
     'MANN-9991',
+    'MANN-AG-01',
     'UFF-1351',
     'UFF-1437',
     'UFF-1447',
