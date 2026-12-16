@@ -7,7 +7,7 @@
 
 Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA e APK Android), sviluppata come MVP per il corso **Enterprise Mobile Application Development (EMAD)** — Università degli Studi di Salerno (a.a. 2026–2027).
 
-**Autore indicato nei materiali disponibili:** Crescenzo Esposito · **Demo tecnica multi-museo:** cataloghi MANN Napoli (**123 opere**) e Galleria degli Uffizi (**50 opere**). Non si tratta di pilot istituzionali svolti con i due musei.  
+**Autore indicato nei materiali disponibili:** Crescenzo Esposito · **Demo tecnica multi-museo:** l'API dell'istanza live restituisce **154 opere MANN**; il catalogo Uffizi comprende **50 opere** nella demo. Il conteggio live è riferito alla risposta API, non allo stato espositivo. Non si tratta di pilot istituzionali svolti con i due musei.  
 **Istanza live (Proxmox self-hosted):** [`https://musai.kappino.me`](https://musai.kappino.me) (`/` Landing · `/kiosk` Totem QR · `/app/` Web PWA · `/api/*` REST API)
 **Documenti EMAD:** [Lean Canvas HTML](docs/lean_canvas.html) · [Pitch Deck HTML](docs/pitch_deck.html) · PDF in `deliverables/`. La landing pubblica le versioni HTML e PDF in `/documents/`; il workflow rigenera e verifica i PDF a ogni aggiornamento su `main`.  
 **Pacchetto finale:** [`CrescenzoEsposito_MVP.zip`](deliverables/CrescenzoEsposito_MVP.zip), rigenerato dal workflow di consegna.
