@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
-/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+/// Editor delle opere: gestisce la modifica dei metadati e il salvataggio delle informazioni editoriali.
 
 
 import 'dart:math' as math;
