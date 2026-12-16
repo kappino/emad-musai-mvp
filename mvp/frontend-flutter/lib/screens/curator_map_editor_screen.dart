@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
-/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+/// Editor della mappa: gestisce la disposizione e le informazioni spaziali degli elementi della planimetria.
 
 
 import 'dart:math' as math;
