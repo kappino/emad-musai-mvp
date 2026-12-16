@@ -1,7 +1,6 @@
 """Configurazione centralizzata del backend. Carica variabili d'ambiente e definisce percorsi, sessioni, provider LLM, endpoint e limiti operativi.
 
-Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
-ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+La descrizione iniziale identifica il compito specifico del modulo; le funzioni esposte sono riutilizzate dai router e dai servizi che ne dipendono.
 """
 
 import os
