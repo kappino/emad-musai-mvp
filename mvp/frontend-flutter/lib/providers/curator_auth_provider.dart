@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Stato di autenticazione del curatore: conserva la sessione e rende disponibili le informazioni di accesso alle schermate protette.
 
 
 import 'package:flutter/foundation.dart';
