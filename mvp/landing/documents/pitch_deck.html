@@ -42,7 +42,7 @@
       </div>
     </div>
   </div>
-  <div class="footer"><span>MusAI · Proposta di prodotto e modello B2B</span><span class="page">1 / 10</span></div>
+  <div class="footer"><span>MusAI · Proposta di prodotto e modello B2B · Crescenzo Esposito</span><span class="page">1 / 10</span></div>
 </section>
 
 <section class="slide">
@@ -55,8 +55,8 @@
       <article class="card teal"><h3>Assistenza non scalabile</h3><p>Sale affollate e visitatori internazionali rendono difficile rispondere a ogni dubbio e raccogliere ciò che resta poco chiaro.</p></article>
     </div>
     <div class="grid2">
-      <div class="quote">«Davanti a <em>Campo di grano con corvi</em> al Musée d'Orsay o al <em>Tondo Doni</em> agli Uffizi, non tutti cercano la stessa spiegazione: qualcuno vuole il contesto storico, altri una lettura rapida o una curiosità.»<div class="micro" style="margin-top:2mm;font-style:normal">Esperienza diretta · Van Gogh Museum, Amsterdam.</div></div>
-      <div class="quote gold">«E se un'opera è in prestito o una sala è chiusa? Il visitatore ha bisogno di saperlo prima di arrivare davanti a una tappa non disponibile, e di trovare un'alternativa.»<div class="micro" style="margin-top:2mm;font-style:normal">Un'esigenza concreta di orientamento e aggiornamento durante la visita.</div></div>
+      <div class="quote">«Siamo arrivati in sala per vedere <em>Campo di grano con corvi</em> e solo davanti alla parete vuota abbiamo scoperto che era in prestito al Musée d'Orsay a Parigi.»<div class="micro" style="margin-top:2mm;font-style:normal">Esperienza diretta · Van Gogh Museum, Amsterdam.</div></div>
+      <div class="quote gold">«Alla prima domenica gratuita, tra la folla, cercavo il <em>Tondo Doni</em> di Michelangelo e non riuscivo a trovarlo: avrei voluto una mappa che mi guidasse subito lì, senza noleggiare un'audioguida rigida.»<div class="micro" style="margin-top:2mm;font-style:normal">Intervista · Galleria degli Uffizi, Firenze.</div></div>
     </div>
   </div>
   <div class="footer"><span>Il bisogno riguarda l'esperienza del visitatore e il lavoro quotidiano del museo.</span><span class="page">2 / 10</span></div>
@@ -111,15 +111,15 @@
   <div class="content">
     <h2>Il museo mantiene il controllo: dati, stato delle opere e contenuti</h2>
     <div class="grid2" style="align-items:center">
-      <div class="screen-card"><div class="screen-img" style="height:75mm;min-height:75mm;flex:none"><img src="../screenshots/08-curatore-dubbi.png" alt="Dashboard curatore" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="screen-placeholder" style="display:none">Screenshot non trovato<br>/screenshots/08-curatore-dubbi.png</div></div><div class="screen-caption"><b>Dashboard curatore</b>Schede, domande ricorrenti e suggerimenti editoriali: il curatore resta responsabile della pubblicazione.</div></div>
+      <div class="screen-card"><div class="screen-img" style="height:64mm;min-height:64mm;flex:none"><img src="../screenshots/08-curatore-dubbi.png" alt="Dashboard curatore" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="screen-placeholder" style="display:none">Screenshot non trovato<br>/screenshots/08-curatore-dubbi.png</div></div><div class="screen-caption"><b>Dashboard curatore</b>Schede, domande ricorrenti e suggerimenti editoriali: il curatore resta responsabile della pubblicazione.</div></div>
       <div style="display:flex;flex-direction:column;gap:3mm">
         <article class="card red"><span class="eyebrow red">Disponibile nell'MVP / demo</span><h3>Importazione Open Data</h3><p>Avvio del catalogo tramite identificativo Wikidata (QID) e recupero dei dati e delle immagini disponibili. La demo comprende circa 150 schede MANN e circa 50 Uffizi, tra dati importati e contenuti curati: la copertura dipende dalle informazioni disponibili nelle fonti.</p></article>
         <article class="card teal"><span class="eyebrow">Flusso curatoriale</span><h3>Stato e contenuti</h3><p>Modifica delle schede e dello stato espositivo da parte del curatore; le informazioni aggiornate vengono rese disponibili al frontend.</p></article>
         <article class="card gold"><span class="eyebrow" style="color:var(--gold)">Sviluppo successivo</span><h3>Integrazioni istituzionali</h3><p>Sincronizzazione con database museali e workflow di import più automatizzati, subordinati ad accesso ai sistemi e accordi con l'ente.</p></article>
       </div>
     </div>
+    <div class="card" style="padding:2.5mm 3.5mm;margin-top:2.5mm"><p style="font-size:8pt"><strong>Asset già disponibili:</strong> guida ufficiale MANN E.LIS.A.: il tour Benvenuto al MANN · Giro Completo comprende 43 tappe; Editor Mappa in lavorazione (WIP) per scale, ascensori e sale.</p></div>
   </div>
-  <div class="card" style="padding:2.5mm 3.5mm;margin-top:2.5mm"><p style="font-size:8pt"><strong>Asset già disponibili:</strong> guida ufficiale MANN E.LIS.A.: il tour Benvenuto al MANN · Giro Completo comprende 43 tappe; Editor Mappa in lavorazione (WIP) per scale, ascensori e sale.</p></div>
   <div class="footer"><span>Gli Open Data accelerano il prototipo; il dato ufficiale del museo resta il riferimento da integrare.</span><span class="page">5 / 10</span></div>
 </section>
 
@@ -137,7 +137,7 @@
       <div class="feature"><span class="dot"></span><div><b>Chiavi e credenziali lato server</b><span>Il client non deve contenere segreti dei provider LLM; le richieste passano dal backend.</span></div></div>
       <div class="feature"><span class="dot"></span><div><b>Provider sostituibili</b><span>Il livello LLM uniforma provider cloud e locali; prestazioni e costi vanno misurati sul carico reale.</span></div></div>
       <div class="feature"><span class="dot"></span><div><b>Deployment self-hosted nell'MVP</b><span>FastAPI e database gestiti sull'infrastruttura scelta; un'offerta on-premise per enti richiede hardening e validazione.</span></div></div>
-      <div class="feature"><span class="dot"></span><div><b>Connettività e modalità offline</b><span>Le funzioni AI live richiedono rete. La disponibilità offline di audio e contenuti va specificata e testata per ogni release.</span></div></div>
+      <div class="feature"><span class="dot"></span><div><b>PWA via QR + APK opzionale</b><span>Un turista in coda non scarica un'app da 50 MB per una visita di due ore: la PWA si apre dal QR senza installazione; l'APK resta opzionale.</span></div></div>
     </div>
     <p class="micro" style="margin-top:3mm">Self-hosted e LLM locale possono aumentare il controllo operativo, ma non costituiscono da soli una garanzia di conformità GDPR: servono misure, ruoli e processi adeguati.</p>
   </div>
@@ -164,21 +164,24 @@
       <aside class="market-note"><span class="eyebrow">Segmento iniziale</span><h3 style="font-size:16pt;margin:2mm 0 3mm">Piccoli e medi musei</h3><p style="font-size:9pt">Strutture locali che non hanno una guida digitale adeguata, devono servire visitatori multilingua e non vogliono acquistare hardware dedicato.</p><div style="border-top:1px solid var(--line);margin-top:4mm;padding-top:3mm"><strong>Primo territorio:</strong><p style="font-size:8.5pt;margin-top:1mm">Campania. Estensione commerciale da valutare verso Toscana e Lazio, che insieme concentrano circa metà delle visite nazionali.</p></div></aside>
     </div>
   </div>
-  <div class="footer"><span>Fonti: <a href="https://www.istat.it/tavole-di-dati/i-musei-e-gli-istituti-similari-anno-2025/" target="_blank" rel="noopener">ISTAT 2025</a> (dati provvisori) · <a href="https://www.agenziacult.it/musei/musei-1408-mln-di-visitatori-nel-2025/" target="_blank" rel="noopener">AgCult</a> (quote territoriali e stima degli stranieri).</span><span class="page">7 / 10</span></div>
+  <div class="footer"><span>Fonti: <a href="https://cultura.gov.it/comunicato/27577" target="_blank" rel="noopener">MiC (comunicato 27577)</a> · <a href="https://www.istat.it/tavole-di-dati/i-musei-e-gli-istituti-similari-anno-2025/" target="_blank" rel="noopener">ISTAT 2025</a> (dati provvisori) · <a href="https://www.agenziacult.it/musei/musei-1408-mln-di-visitatori-nel-2025/" target="_blank" rel="noopener">AgCult</a> (quote territoriali e stima degli stranieri).</span><span class="page">7 / 10</span></div>
 </section>
 
 <section class="slide">
   <div class="topbar"><div class="eyebrow">06 · Concorrenza</div><div class="brand">MUSAI · POSIZIONAMENTO</div></div>
   <div class="content">
-    <h2>Il benchmark AI-native è già maturo: la differenza di MusAI va cercata nel contesto operativo</h2>
-    <p class="micro" style="margin:-1mm 0 3mm">Il caso RÖMER al Lokschuppen (2026) documenta già una guida completa: narrazione AI, Q&amp;A, percorsi curati e wayfinding indoor.</p>
+    <h2>Il benchmark AI-native è già maturo: MusAI punta su musei civici e stato espositivo</h2>
     <div class="grid2" style="gap:4mm">
-      <article class="card white"><span class="eyebrow red">Concorrente diretto · caso reale</span><h3>Musa Guide · Lokschuppen RÖMER</h3><p>Dieci storie audio originali, registrate in studio, restano nella guida. L'AI completa il tour principale di 29 tappe e circa 75 minuti e risponde a domande libere, vocali o testuali, usando i materiali della mostra.</p></article>
-      <article class="card"><span class="eyebrow gold">Esperienza già validata</span><h3>Orientamento e pubblici diversi</h3><p>Planimetria su due livelli con scale e tappe; cinque percorsi aggiuntivi, tra cui famiglia, territorio e linguaggio semplice. Il team del museo ha verificato i contenuti tappa per tappa prima del lancio.</p></article>
-      <article class="card"><span class="eyebrow">Alternative e sostituti</span><h3>Audioguide · Bloomberg · Smartify · izi.TRAVEL</h3><p>Dispositivi a noleggio e guide registrate, oppure app e directory digitali: rispondono a esigenze di fruizione diverse, con modelli di distribuzione e gestione differenti.</p></article>
-      <article class="card teal"><span class="eyebrow">Focus MusAI · ipotesi da validare</span><h3>Stato espositivo e avvio del catalogo</h3><p>Il curatore aggiorna la disponibilità delle opere e MusAI può proporre tappe alternative; l'import iniziale parte da Wikidata e Wikimedia. FastAPI self-hosted e provider LLM configurabile offrono flessibilità di deployment.</p></article>
+      <div style="display:flex;flex-direction:column;gap:4mm">
+        <article class="card white"><span class="eyebrow red">Concorrente AI-native</span><h3>Musa Guide</h3><p>Benchmark AI-native cloud per tour curati, Q&amp;A libero e wayfinding indoor con verifica curatoriale dei contenuti.</p></article>
+        <article class="card"><span class="eyebrow">Alternative e sostituti</span><h3>Audioguide · Bloomberg Connects · Smartify · izi.TRAVEL</h3><p>Dispositivi a noleggio, app BYOD e directory digitali prevalentemente statiche, con modelli di distribuzione e gestione rigidi.</p></article>
+      </div>
+      <article class="card teal" style="display:flex;flex-direction:column;justify-content:center"><span class="eyebrow">Posizionamento strategico · MusAI</span><h3>Contesto operativo per musei civici e medi italiani</h3><ul>
+        <li><strong>Stato espositivo nel percorso:</strong> il curatore aggiorna prestiti e restauri e MusAI propone tappe alternative.</li>
+        <li><strong>Avvio rapido da Open Data:</strong> import iniziale da Wikidata e Wikimedia Commons per ridurre i tempi di setup.</li>
+        <li><strong>Architettura configurabile:</strong> backend FastAPI self-hosted e provider LLM sostituibile (cloud o locale).</li>
+      </ul></article>
     </div>
-    <div class="card" style="padding:3mm 4mm;margin-top:3mm"><p style="font-size:8.2pt"><strong>La tesi competitiva:</strong> non attribuiamo a Musa limiti che il case study non documenta. MusAI deve dimostrare con i musei che collegare stato delle opere, percorso e catalogo iniziale semplifica davvero l'operatività, soprattutto per enti con risorse limitate. Il vantaggio non è esclusivo né ancora validato. Musa riporta 45 minuti medi nella guida e 9 domande su 10 gestite con i materiali della mostra nelle prime quattro settimane: dati dichiarati nel case study.</p></div>
   </div>
   <div class="footer"><span>Riferimenti: <a href="https://www.musa.guide/" target="_blank" rel="noopener">Musa Guide</a> · <a href="https://www.bloombergconnects.org/" target="_blank" rel="noopener">Bloomberg Connects</a> · <a href="https://www.smartify.org/" target="_blank" rel="noopener">Smartify</a> · <a href="https://izi.travel/" target="_blank" rel="noopener">izi.TRAVEL</a>.</span><span class="page">8 / 10</span></div>
 </section>
@@ -204,7 +207,7 @@
         <li>Onboarding, supporto, manutenzione e integrazioni.</li>
       </ul><p class="micro" style="margin-top:3mm">La stima API per singola visita non equivale al costo totale del servizio. Non viene promesso un margine lordo del 90% finché i costi operativi non sono misurati.</p></div>
     </div>
-    <div class="card" style="margin-top:3mm;padding:2.5mm 3.5mm"><p style="font-size:8pt"><strong>Modello per guide permanenti:</strong> il listino italiano Musa pubblica un abbonamento da 1.200 €/anno per sessioni illimitate, onboarding incluso; per musei che promuovono attivamente la guida a pagamento è disponibile anche un revenue share senza costi iniziali. Musa cita il Museo Miraflores come guida AI permanente e a pagamento, avviata in 8 settimane. <a href="https://www.musa.guide/it/pricing" target="_blank" rel="noopener">Prezzi Musa</a> · <a href="https://www.musa.guide/en/pricing" target="_blank" rel="noopener">Caso Museo Miraflores</a>.<br><strong>Modello per mostre temporanee:</strong> nel caso RÖMER al Lokschuppen (mostra temporanea) la guida è stata proposta inizialmente a 3 € per visitatore, con ricavo condiviso tra museo e Musa e nessun costo iniziale per il museo. È una formula specifica del progetto, non la tariffa annuale per una guida permanente. <a href="https://www.musa.guide/en/case-studies/lokschuppen-roemer" target="_blank" rel="noopener">Case study Lokschuppen · RÖMER</a>.</p></div>
+    <div class="card" style="margin-top:3mm;padding:2.5mm 3.5mm"><p style="font-size:8.2pt"><strong>Benchmark di mercato:</strong> Musa Guide parte da 1.200 €/anno (listino IT, cloud, onboarding incluso). Il piano Base MusAI (900 €/anno) punta a restare sotto i 1.000 € per i piccoli musei civici.</p></div>
   </div>
   <div class="footer"><span>Prezzi MusAI indicativi e da validare; onboarding e integrazioni possono essere quotati separatamente.</span><span class="page">9 / 10</span></div>
 </section>
@@ -214,9 +217,10 @@
   <div class="content">
     <h2>Un MVP dimostrabile, una roadmap di validazione sul campo</h2>
     <div class="closing">
-      <article class="card white teal" style="padding:6mm"><span class="eyebrow">Founder / sviluppo prodotto</span><h3 style="font-size:19pt;margin:2mm 0">Crescenzo Esposito</h3><p style="font-size:9pt;color:var(--teal-dark);font-weight:800;margin-bottom:4mm">Laurea Magistrale in Informatica · Cybersecurity · Università degli Studi di Salerno</p><ul>
+      <article class="card white teal" style="padding:6mm"><span class="eyebrow">Founder / sviluppo prodotto</span><h3 style="font-size:19pt;margin:2mm 0">Crescenzo Esposito</h3><p style="font-size:9pt;color:var(--teal-dark);font-weight:800;margin-bottom:3mm">Laurea Magistrale in Informatica · Cybersecurity · Università degli Studi di Salerno</p><p style="font-size:8.5pt;font-weight:800;margin:0 0 1mm">Tecnologia</p><ul style="margin-bottom:2.5mm">
         <li>Sviluppo Flutter, backend FastAPI e infrastruttura self-hosted.</li>
         <li>Integrazione Multi-LLM, servizi vocali e gestione dei dati museali.</li>
+      </ul><p style="font-size:8.5pt;font-weight:800;margin:0 0 1mm">Prodotto</p><ul>
         <li>Progettazione UX, pipeline Open Data e validazione tecnica su cataloghi multi-museo.</li>
       </ul><div style="border-top:1px solid var(--line);margin-top:4mm;padding-top:3mm"><p class="small"><strong>Competenze da integrare nella fase pilota:</strong> business development PA/cultura e UX/content museale.</p></div></article>
       <aside class="demo-box"><div><span class="eyebrow red">Demo e risorse</span><h3 style="font-size:18pt;margin:2mm 0 4mm">Provala dal vivo</h3><p style="font-size:9pt">L'MVP include demo multi-museo, catalogo, mappa, tour e strumenti curatoriali.</p><p style="font-size:8.5pt;margin-top:4mm"><strong>Web:</strong> musai.kappino.me<br><strong>Repository:</strong> github.com/kappino/emad-musai-mvp</p></div><div><a class="demo-link" href="https://musai.kappino.me/app/" target="_blank" rel="noopener">Apri la demo PWA ↗</a><p class="micro" style="margin-top:3mm">Il pilot con musei partner servirà a validare adozione, utilità curatoriale, costi e disponibilità a pagare.</p></div></aside>
