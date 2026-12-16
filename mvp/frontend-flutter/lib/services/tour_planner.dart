@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Pianificatore dei percorsi: seleziona e ordina le opere in base al tempo disponibile, alla collocazione e ai vincoli di visita.
 
 
 import 'dart:math' as math;
