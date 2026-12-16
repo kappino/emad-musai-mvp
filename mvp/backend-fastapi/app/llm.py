@@ -1,7 +1,6 @@
 """Livello di integrazione multi-LLM. Uniforma le chiamate ai provider remoti e locali, raccoglie metriche e normalizza risposte testuali o JSON.
 
-Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
-ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+La descrizione iniziale identifica il compito specifico del modulo; le funzioni esposte sono riutilizzate dai router e dai servizi che ne dipendono.
 """
 
 import json
