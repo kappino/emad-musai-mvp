@@ -16,6 +16,8 @@ on:
       - "mvp/backend-fastapi/**"
       - "mvp/sql/**"
       - "mvp/landing/**"
+      - "!mvp/landing/documents/**"
+      - "!mvp/landing/screenshots/**"
       - "benchmarks/**"
       - "screenshots/**"
       - "CREDITS.md"
