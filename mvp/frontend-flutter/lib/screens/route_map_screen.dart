@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
-/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+/// Schermata della mappa: coordina planimetria, posizione delle opere, percorso selezionato e pannelli informativi.
 
 
 import 'dart:async';
