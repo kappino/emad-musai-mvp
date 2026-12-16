@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Punto di ingresso Flutter: inizializza i servizi condivisi e avvia l'applicazione con tema e configurazione correnti.
 
 
 import 'package:flutter/foundation.dart' show kIsWeb;
