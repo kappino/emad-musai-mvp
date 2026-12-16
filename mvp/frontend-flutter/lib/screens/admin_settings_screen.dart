@@ -85,7 +85,7 @@ const _modelPresets = [
   ),
   _ModelPreset(
     label: 'Locale · qwen3.6-35b-a3b (legacy)',
-    subtitle: 'Modello locale precedente, se ancora installato sul server',
+    subtitle: 'Modello locale precedente, installato su secondo pc.',
     provider: 'local',
     model: 'qwen3.6-35b-a3b',
   ),

@@ -5,11 +5,12 @@ import '../models/artwork.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
-import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
 import '../utils/catalog_filter.dart';
 import '../widgets/catalog_cards.dart';
 import '../widgets/catalog_controls.dart';
+import '../widgets/catalog_home_sections.dart';
+import '../widgets/catalog_sheets.dart';
 import '../widgets/custom_voice_tour_sheet.dart';
 import '../widgets/tour_summary_sheet.dart';
 import 'artwork_detail_screen.dart';
@@ -99,6 +100,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
     if (mounted) _load();
   }
 
+  void _launchTourPlayer({
+    required String title,
+    required List<Artwork> stops,
+    String initialTone = 'standard',
+  }) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TourPlayerScreen(
+          tourTitle: title,
+          stops: stops,
+          initialTone: initialTone,
+        ),
+      ),
+    );
+  }
+
   Future<void> _startCircularTour(int? minutesBudget) async {
     final plan = context.read<VisitPlanProvider>();
     final result = TourPlanner.buildCircularTour(
@@ -116,8 +134,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ),
       );
     }
-    final accent =
-        plan.isUffizi ? MuseumTheme.uffiziAccent : MuseumTheme.mannAccent;
+    final accent = MuseumTheme.accentFor(plan.isUffizi);
     final config = await showTourSummarySheet(
       context,
       title: result.title,
@@ -130,15 +147,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
       config.stops.map((a) => a.id),
       preserveSourceOrder: true,
     );
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TourPlayerScreen(
-          tourTitle: result.title,
-          stops: config.stops,
-          initialTone: config.tone,
-        ),
-      ),
+    _launchTourPlayer(
+      title: result.title,
+      stops: config.stops,
+      initialTone: config.tone,
     );
   }
 
@@ -224,98 +236,20 @@ class _CatalogScreenState extends State<CatalogScreen> {
       officialGuide: isCompleteOfficialGuide,
       preserveSourceOrder: true,
     );
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => TourPlayerScreen(
-          tourTitle: title,
-          stops: config.stops,
-          initialTone: config.tone,
-        ),
-      ),
+    _launchTourPlayer(
+      title: title,
+      stops: config.stops,
+      initialTone: config.tone,
     );
   }
 
-  void _openToursSheet(bool isUffizi) {
-    showModalBottomSheet<void>(
+  void _openToursSheet() {
+    showToursSelectionSheet(
       context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: true,
-      shape: MuseumTheme.sheetShape,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) => Padding(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              MuseumTheme.sheetHandle(),
-              const SizedBox(height: 14),
-              Text(
-                'Percorsi tematici (combinabili)',
-                style: MuseumTheme.serifTitle(size: 18),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Seleziona uno o più percorsi: li uniremo automaticamente in un unico giro ordinato.',
-                style: TextStyle(fontSize: 12.5, color: MuseumTheme.mutedInk),
-              ),
-              const SizedBox(height: 14),
-              for (final tour in _tours)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: CheckboxListTile(
-                    value: _stackedTourIds.contains(tour.id),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      side: const BorderSide(color: MuseumTheme.border),
-                    ),
-                    title: Text(
-                      tour.title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                      ),
-                    ),
-                    subtitle: Text(
-                      tour.title == 'Benvenuto al MANN · Giro Completo'
-                          ? '${tour.category} · ${tour.artworkIds.length} tappe · ≥126 min di video (spostamenti esclusi)'
-                          : '${tour.category} · ${tour.artworkIds.length} opere · ~${tour.estimatedMinutes} min',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                    onChanged: (_) {
-                      setState(() {
-                        if (!_stackedTourIds.remove(tour.id)) {
-                          _stackedTourIds.add(tour.id);
-                        }
-                      });
-                      setModal(() {});
-                    },
-                  ),
-                ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _stackedTourIds.isEmpty
-                      ? null
-                      : () {
-                          Navigator.pop(ctx);
-                          _startStackedTours(_stackedTourIds);
-                        },
-                  child: Text(
-                    _stackedTourIds.isEmpty
-                        ? 'Seleziona almeno un percorso'
-                        : _stackedTourIds.length == 1
-                        ? 'Avvia percorso selezionato'
-                        : 'Unisci e avvia ${_stackedTourIds.length} percorsi',
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      tours: _tours,
+      selectedIds: _stackedTourIds,
+      onToggleChanged: () => setState(() {}),
+      onStartSelected: () => _startStackedTours(_stackedTourIds),
     );
   }
 
@@ -346,78 +280,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         duration: const Duration(seconds: 3),
       ),
     );
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => TourPlayerScreen(tourTitle: result.title, stops: stops),
-      ),
-    );
-  }
-
-  void _openHistorySheet(bool isUffizi) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: true,
-      shape: MuseumTheme.sheetShape,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            MuseumTheme.sheetHandle(),
-            const SizedBox(height: 16),
-            Text(
-              isUffizi
-                  ? 'Galleria degli Uffizi · Storia'
-                  : 'MANN Napoli · Storia del Palazzo',
-              style: MuseumTheme.serifTitle(size: 19),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              isUffizi
-                  ? 'Progettata da Giorgio Vasari nel 1560 per volere di Cosimo I de\' Medici come sede degli uffici amministrativi ("Uffizi") del Granducato di Toscana, la Galleria si sviluppa sul celebre impianto a "U" affacciato sull\'Arno.\n\nNel 1581 Francesco I destinò il secondo piano alle collezioni medicee e fece realizzare da Bernardo Buontalenti la Tribuna. Oggi custodisce la più importante raccolta al mondo di pittura rinascimentale italiana: da Giotto e Botticelli a Leonardo, Michelangelo, Raffaello, Tiziano e Caravaggio.'
-                  : 'Ospitato nello storico Palazzo degli Studi di Piazza Museo 19 (edificato a fine Cinquecento come caserma di cavalleria e poi sede dell\'Università di Napoli), il MANN nacque nel 1777 per volontà di Ferdinando IV di Borbone.\n\nRiunisce due nuclei irripetibili: la monumentale Collezione Farnese proveniente da Roma (Ercole, Toro e Atlante Farnese) e i tesori rinvenuti negli scavi vesuviani di Pompei, Ercolano e Stabia, oltre alla storica Collezione Egizia e al Salone della Meridiana.',
-              style: const TextStyle(
-                fontSize: 14,
-                height: 1.55,
-                color: Color(0xFF292524),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: MuseumTheme.canvasFor(isUffizi),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: MuseumTheme.border),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    size: 18,
-                    color: MuseumTheme.accentFor(isUffizi),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      isUffizi
-                          ? 'Piazzale degli Uffizi 6, Firenze · 2° e 1° Piano'
-                          : 'Piazza Museo 19, Napoli · Livelli 0, 1 e 2',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    _launchTourPlayer(title: result.title, stops: stops);
   }
 
   @override
@@ -434,9 +297,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final highlights = _highlights;
     final exhibitedCount = _allArtworks.where((a) => a.isExhibited).length;
     final unavailableCount = _allArtworks.length - exhibitedCount;
-    final lvl0Count = _allArtworks.where((a) => a.floor == 0).length;
-    final lvl1Count = _allArtworks.where((a) => a.floor == 1).length;
-    final lvl2Count = _allArtworks.where((a) => a.floor == 2).length;
     final screenW = MediaQuery.sizeOf(context).width;
     final hPad = screenW > 1120 ? (screenW - 1080) / 2 : 16.0;
     final dashCols = screenW >= 820 ? 4 : 2;
@@ -581,140 +441,24 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 ),
               ),
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: SizedBox(
-                    height: 300,
-                    child: Builder(
-                      builder: (context) {
-                        final posters = <TourPosterData>[];
-                        final isUffizi = _loadedMuseumId == 'uffizi';
-                        if (isUffizi && highlights.isNotEmpty) {
-                          posters.add(
-                            TourPosterData(
-                              title: 'Percorso 1 ora',
-                              meta: '10 tappe · Giro circolare consigliato',
-                              badge: 'CONSIGLIATO',
-                              cover: highlights.first,
-                              onTap: () => _startCircularTour(60),
-                            ),
-                          );
-                        }
-                        for (int i = 0; i < _tours.length; i++) {
-                          final t = _tours[i];
-                          final cover = _allArtworks.firstWhere(
-                            (a) => t.artworkIds.contains(a.id),
-                            orElse: () => highlights.isNotEmpty
-                                ? highlights[(i + 1) % highlights.length]
-                                : _allArtworks.first,
-                          );
-                          posters.add(
-                            TourPosterData(
-                              title: t.title,
-                              meta: t.title == 'Benvenuto al MANN · Giro Completo'
-                                  ? '${t.artworkIds.length} tappe · ≥126 min di video'
-                                  : '${t.artworkIds.length} tappe · ~${t.estimatedMinutes} min',
-                              badge: t.category.toUpperCase(),
-                              cover: cover,
-                              onTap: () => _startStackedTours({t.id}),
-                            ),
-                          );
-                        }
-                        if (isUffizi && highlights.length > 1) {
-                          posters.add(
-                            TourPosterData(
-                              title: 'Visita Completa',
-                              meta:
-                                  '$exhibitedCount opere in sala · Tutto il museo',
-                              badge: 'FULL TOUR',
-                              cover: highlights[1],
-                              onTap: () => _startCircularTour(null),
-                            ),
-                          );
-                        }
-                        return ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          padding: EdgeInsets.symmetric(horizontal: hPad),
-                          itemCount: posters.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 12),
-                          itemBuilder: (_, idx) =>
-                              TourPosterCard(data: posters[idx]),
-                        );
-                      },
-                    ),
-                  ),
+                child: TourPostersCarousel(
+                  isUffizi: _loadedMuseumId == 'uffizi',
+                  tours: _tours,
+                  allArtworks: _allArtworks,
+                  highlights: highlights,
+                  exhibitedCount: exhibitedCount,
+                  horizontalPadding: hPad,
+                  onStartCircular: _startCircularTour,
+                  onStartTour: (id) => _startStackedTours({id}),
                 ),
               ),
 
               // 1b. Percorso su misura a voce (Groq Whisper + AI Planner)
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 14),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: _openCustomVoiceTour,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: accent.withValues(alpha: 0.35),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: accent.withValues(alpha: 0.10),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: MicGlyphIcon(
-                                listening: false,
-                                size: 18,
-                                color: accent,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Percorso su misura a voce',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    color: MuseumTheme.ink,
-                                  ),
-                                ),
-                                SizedBox(height: 1),
-                                Text(
-                                  'Dimmi tempo, interessi o se sei con bambini',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: MuseumTheme.mutedInk,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 18,
-                            color: accent,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                child: VoiceTourBanner(
+                  accent: accent,
+                  horizontalPadding: hPad,
+                  onTap: _openCustomVoiceTour,
                 ),
               ),
 
@@ -732,7 +476,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       accent: accent,
                       title: 'Percorsi',
                       subtitle: '${_tours.length} itinerari combinabili',
-                      onTap: () => _openToursSheet(isUffizi),
+                      onTap: _openToursSheet,
                     ),
                     DashboardTile(
                       icon: Icons.map_outlined,
@@ -757,7 +501,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       subtitle: isUffizi
                           ? 'Palazzo Vasariano'
                           : 'Palazzo degli Studi',
-                      onTap: () => _openHistorySheet(isUffizi),
+                      onTap: () => showMuseumHistorySheet(
+                        context: context,
+                        isUffizi: isUffizi,
+                      ),
                     ),
                   ],
                 ),
@@ -840,18 +587,22 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             'Livello -1 (${_allArtworks.where((a) => a.floor == -1).length})',
                       ),
                     if (!isUffizi)
-                      (floor: 0, label: 'Livello 0 ($lvl0Count)'),
+                      (
+                        floor: 0,
+                        label:
+                            'Livello 0 (${_allArtworks.where((a) => a.floor == 0).length})',
+                      ),
                     (
                       floor: isUffizi ? 2 : 1,
                       label: isUffizi
-                          ? '2° Piano ($lvl2Count)'
-                          : 'Livello 1 ($lvl1Count)',
+                          ? '2° Piano (${_allArtworks.where((a) => a.floor == 2).length})'
+                          : 'Livello 1 (${_allArtworks.where((a) => a.floor == 1).length})',
                     ),
                     (
                       floor: isUffizi ? 1 : 2,
                       label: isUffizi
-                          ? '1° Piano ($lvl1Count)'
-                          : 'Livello 2 ($lvl2Count)',
+                          ? '1° Piano (${_allArtworks.where((a) => a.floor == 1).length})'
+                          : 'Livello 2 (${_allArtworks.where((a) => a.floor == 2).length})',
                     ),
                   ],
                   onSelected: (floor) =>
