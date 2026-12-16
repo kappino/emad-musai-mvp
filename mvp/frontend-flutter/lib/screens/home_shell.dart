@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
-/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+/// Contenitore principale dell'app: gestisce la navigazione tra catalogo, mappa e area curatore e apre l'assistente conversazionale.
 
 
 import 'package:flutter/material.dart';
