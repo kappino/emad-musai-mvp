@@ -1,4 +1,8 @@
-"""Wikidata discovery and controlled import into a museum catalogue."""
+"""Integrazione Open Data del curatore. Interroga Wikidata, normalizza gli identificativi e importa nel catalogo solo gli elementi selezionati e non duplicati.
+
+Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
+ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+"""
 
 import logging
 import re
@@ -28,10 +32,10 @@ _DEFAULT_MUSEUM_QID = {"mann": "Q637248", "uffizi": "Q51252"}
 
 
 def _normalize_wikidata_qid(value: str | None) -> str:
-    """Return a canonical QID, or an empty string when the input is invalid.
+    """Restituisce un QID canonico oppure una stringa vuota se il valore non è valido.
 
-    The UI accepts lower-case identifiers but the database and external
-    requests use canonical upper-case Wikidata identifiers.
+    L'interfaccia accetta identificativi minuscoli, mentre database e richieste
+    esterne utilizzano gli identificativi Wikidata canonici in maiuscolo.
     """
     candidate = (value or "").strip().upper()
     return candidate if _QID_PATTERN.fullmatch(candidate) else ""

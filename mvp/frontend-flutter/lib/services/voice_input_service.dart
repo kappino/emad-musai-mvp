@@ -1,3 +1,9 @@
+/// Modulo: undefined
+///
+/// Le implementazioni specifiche della piattaforma restano isolate; i componenti condivisi
+/// utilizzano queste interfacce senza conoscere i dettagli del dispositivo o del renderer.
+
+
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;

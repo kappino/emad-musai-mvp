@@ -1,4 +1,9 @@
-// Search, filters and list panels used by the interactive museum floor map.
+/// Modulo: undefined
+///
+/// I widget non eseguono operazioni di dominio autonome: ricevono dati e stato già risolti,
+/// quindi notificano le interazioni al componente che governa la visita o la planimetria.
+
+
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';
@@ -6,8 +11,8 @@ import '../../models/map_landmarks.dart';
 import '../../theme/museum_theme.dart';
 import '../common/artwork_photo.dart';
 
-/// Search input and results. Navigation remains owned by RouteMapScreen.
-/// The panel emits query changes and selected artworks; it never loads the map graph.
+/// Campo di ricerca e relativi risultati. La navigazione resta responsabilità di RouteMapScreen.
+/// Il pannello comunica le variazioni della query e le opere selezionate; non carica il grafo della mappa.
 class RouteMapSearchPanel extends StatelessWidget {
   final TextEditingController controller;
   final String query;
@@ -95,10 +100,10 @@ class RouteMapSearchPanel extends StatelessWidget {
   }
 }
 
-/// Museum-specific level selector and "I am here" start landmark control.
+/// Selettore dei piani del museo e controllo del punto di partenza «Mi trovo qui».
 ///
-/// Values are owned by the parent. Callbacks prevent this component from
-/// maintaining a second state that could become inconsistent with the map.
+/// I valori sono gestiti dal componente genitore. Le callback impediscono a questo componente di
+/// mantenere un secondo stato che potrebbe diventare incoerente con la mappa.
 class RouteMapControls extends StatelessWidget {
   final bool isUffizi;
   final int activeFloor;
@@ -210,7 +215,7 @@ class RouteMapControls extends StatelessWidget {
   }
 }
 
-/// Horizontal artwork browser for the floor currently displayed on the map.
+/// Navigatore orizzontale delle opere presenti nel piano attualmente visualizzato.
 class FloorArtworkStrip extends StatelessWidget {
   final List<Artwork> artworks;
   final int? selectedArtworkId;

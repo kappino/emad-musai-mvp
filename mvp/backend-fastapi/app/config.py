@@ -1,3 +1,9 @@
+"""Configurazione centralizzata del backend. Carica variabili d'ambiente e definisce percorsi, sessioni, provider LLM, endpoint e limiti operativi.
+
+Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
+ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+"""
+
 import os
 from pathlib import Path
 
@@ -12,7 +18,7 @@ SQL_DIR = Path(os.getenv("SQL_DIR", BASE_DIR.parent / "sql"))
 
 SESSION_TTL_DAYS = int(os.getenv("SESSION_TTL_DAYS", "7"))
 
-# Multi-LLM dynamic configuration
+# Configurazione dinamica multi-LLM.
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq").strip().lower()
 LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-20b").strip()
 LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))

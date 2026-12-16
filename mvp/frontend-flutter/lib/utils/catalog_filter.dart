@@ -1,3 +1,9 @@
+/// Modulo: undefined
+///
+/// Le implementazioni specifiche della piattaforma restano isolate; i componenti condivisi
+/// utilizzano queste interfacce senza conoscere i dettagli del dispositivo o del renderer.
+
+
 import '../models/artwork.dart';
 
 /// Pure catalog filtering. The museum scope comes from the active catalog;

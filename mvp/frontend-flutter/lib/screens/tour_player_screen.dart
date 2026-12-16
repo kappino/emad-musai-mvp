@@ -1,3 +1,9 @@
+/// Modulo: undefined
+///
+/// Le implementazioni specifiche della piattaforma restano isolate; i componenti condivisi
+/// utilizzano queste interfacce senza conoscere i dettagli del dispositivo o del renderer.
+
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -401,7 +407,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
       ),
       body: Column(
         children: [
-          // Center stage: Artwork-first OR Editorial Transcript + Chat
+          // Area centrale: immagine dell'opera oppure trascrizione editoriale con conversazione.
           Expanded(
             child: PageView.builder(
               controller: _pageCtrl,
@@ -455,7 +461,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
             ),
           ),
 
-          // Quick actions are a separate presentation component.
+          // Le azioni rapide sono gestite da un componente di presentazione separato.
           TourPlayerQuickActions(
             showText: _showText,
             hooks: hooks,

@@ -1,3 +1,9 @@
+"""API di autenticazione del curatore. Gestisce login, recupero della sessione corrente e logout, delegando verifica e persistenza ai servizi condivisi.
+
+Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
+ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+"""
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from ..database import get_db

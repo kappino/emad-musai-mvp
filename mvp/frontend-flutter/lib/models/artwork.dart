@@ -1,3 +1,9 @@
+/// Modulo: undefined
+///
+/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
+/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+
+
 class Artwork {
   final int id;
   final String museumId;

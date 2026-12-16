@@ -1,4 +1,9 @@
-// Curator workflow for searching and importing external museum catalogue records.
+/// Modulo: undefined
+///
+/// I componenti presentano dati già elaborati e inoltrano le interazioni tramite callback;
+/// caricamento, autorizzazioni e regole applicative restano nella schermata proprietaria.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

@@ -1,10 +1,15 @@
-// One visual mapping from artwork availability status to a consistent UI badge.
+/// Modulo: undefined
+///
+/// I componenti presentano dati già elaborati e inoltrano le interazioni tramite callback;
+/// caricamento, autorizzazioni e regole applicative restano nella schermata proprietaria.
+
+
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';
 
-/// Converts the domain availability status into a compact, reusable label.
-/// Prefer this widget over duplicating status colours or text in feature screens.
+/// Converte lo stato di disponibilità del dominio in un'etichetta compatta e riutilizzabile.
+/// Utilizza questo widget invece di duplicare colori ed etichette nelle singole schermate.
 class StatusBadge extends StatelessWidget {
   final Artwork? artwork;
   final String? status;

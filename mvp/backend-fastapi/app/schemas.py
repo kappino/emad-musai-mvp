@@ -1,3 +1,9 @@
+"""Contratti dati dell'API. Definisce modelli Pydantic per richieste e risposte, vincoli di validazione e strutture condivise tra client e backend.
+
+Confini del modulo: i modelli descrivono i dati, le primitive di sicurezza restano centralizzate
+e il motore di navigazione non dipende dalla presentazione Flutter.
+"""
+
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field

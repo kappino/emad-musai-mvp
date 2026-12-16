@@ -1,14 +1,10 @@
-"""Composition root for curator HTTP endpoints.
+"""Punto di composizione delle API del curatore. Riunisce router separati per opere, analisi, planimetria e importazione Open Data, mantenendo stabile il percorso pubblico.
 
-The public import path stays stable (app.routers.curator.router), while each
-business capability is implemented in a focused module. This keeps the FastAPI
-application wiring simple and avoids a single, multi-purpose router file.
-
-httpx and _fetch_wikipedia_extract remain re-exported for compatibility with
-existing integration tests and their patch targets.
+Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
+ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
 """
 
-import httpx  # Re-exported to preserve the established test patch path.
+import httpx  # Riesportato per mantenere compatibile il punto di patch dei test.
 
 from fastapi import APIRouter
 
@@ -19,7 +15,7 @@ from .curator_opendata import router as opendata_router
 
 router = APIRouter(tags=["curator"])
 
-# Keep related endpoints grouped by capability rather than by URL prefix.
+# Raggruppa gli endpoint per responsabilità funzionale, non per prefisso URL.
 router.include_router(artworks_router)
 router.include_router(insights_router)
 router.include_router(opendata_router)

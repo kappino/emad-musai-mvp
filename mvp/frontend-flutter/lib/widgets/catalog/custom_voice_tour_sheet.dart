@@ -1,4 +1,9 @@
-// Visitor form that turns a spoken or typed request into a proposed museum itinerary.
+/// Modulo: undefined
+///
+/// I widget descrivono e presentano lo stato ricevuto; le modifiche vengono comunicate
+/// al componente proprietario tramite callback, evitando fonti di stato parallele.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

@@ -1,11 +1,16 @@
-// Input controls for catalogue search and floor filtering; state stays in CatalogScreen.
+/// Modulo: undefined
+///
+/// I widget descrivono e presentano lo stato ricevuto; le modifiche vengono comunicate
+/// al componente proprietario tramite callback, evitando fonti di stato parallele.
+
+
 import 'package:flutter/material.dart';
 
 import 'catalog_cards.dart';
 
 typedef CatalogFloorOption = ({int? floor, String label});
 
-/// Search presentation only; query state remains in CatalogScreen.
+/// La barra presenta soltanto la ricerca; il valore della query è gestito da CatalogScreen.
 class CatalogSearchField extends StatelessWidget {
   final TextEditingController controller;
   final String query;
@@ -58,9 +63,9 @@ class CatalogSearchField extends StatelessWidget {
   }
 }
 
-/// Floor filter presentation only; selected floor and available options belong
-/// to the parent screen.
-/// Displays the available floors and emits the chosen floor to its parent.
+/// Il filtro visualizza i piani disponibili; il piano selezionato e le relative opzioni
+/// appartengono alla schermata genitore.
+/// Mostra i piani disponibili e comunica alla schermata genitore la scelta effettuata.
 class CatalogFloorFilterStrip extends StatelessWidget {
   final List<CatalogFloorOption> options;
   final int? selectedFloor;

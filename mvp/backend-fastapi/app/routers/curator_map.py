@@ -1,4 +1,8 @@
-"""Spatial CMS endpoints for curator-managed map nodes and edges."""
+"""API del CMS spaziale. Gestisce nodi, archi, planimetrie e generazione della rete di collegamenti a partire dal catalogo.
+
+Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
+ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+"""
 
 import re
 import sqlite3
@@ -20,7 +24,7 @@ from ..utils import clean_room_name
 
 router = APIRouter()
 
-# --- Spatial CMS: Nodi e Archi della planimetria curatore ---
+# --- CMS spaziale: nodi e archi della planimetria del curatore ---
 
 
 def _slugify_node_key(label: str, floor: int) -> str:

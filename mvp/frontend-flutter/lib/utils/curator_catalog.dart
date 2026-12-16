@@ -1,3 +1,9 @@
+/// Modulo: undefined
+///
+/// Le implementazioni specifiche della piattaforma restano isolate; i componenti condivisi
+/// utilizzano queste interfacce senza conoscere i dettagli del dispositivo o del renderer.
+
+
 import '../models/artwork.dart';
 
 /// Centralizes the curator catalog predicates so counts and visible results

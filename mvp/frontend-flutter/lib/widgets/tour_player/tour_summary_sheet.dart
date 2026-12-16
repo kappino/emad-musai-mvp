@@ -1,4 +1,9 @@
-// Confirmation and summary sheet for a proposed visit itinerary.
+/// Modulo: undefined
+///
+/// I widget non eseguono operazioni di dominio autonome: ricevono dati e stato già risolti,
+/// quindi notificano le interazioni al componente che governa la visita o la planimetria.
+
+
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';
@@ -14,8 +19,8 @@ class TourSummaryConfig {
 /// Mostra il sommario del percorso selezionato con opzioni di personalizzazione
 /// (pubblico/tono, eventuale disclaimer per bambini su percorsi lunghi, focus AI)
 /// prima di avviare il [TourPlayerScreen].
-/// Lets the visitor review, configure and confirm the stops before playback.
-/// The function returns a value object; it does not mutate the active visit plan.
+/// Permette al visitatore di rivedere, configurare e confermare le tappe prima della riproduzione.
+/// Restituisce un oggetto con le scelte effettuate, senza modificare il piano di visita attivo.
 Future<TourSummaryConfig?> showTourSummarySheet(
   BuildContext context, {
   required String title,

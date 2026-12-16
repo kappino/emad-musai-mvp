@@ -1,3 +1,9 @@
+/// Modulo: undefined
+///
+/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
+/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -46,7 +52,7 @@ class HomeShell extends StatelessWidget {
       body: Stack(
         children: [
           IndexedStack(index: plan.activeTab, children: screens),
-          // Bolla Assistente discreta sempre raggiungibile nei tab Visita e Mappa
+          // Bolla dell'assistente sempre raggiungibile nelle sezioni Visita e Mappa.
           if (plan.activeTab != 2)
             Positioned(
               right: 16,

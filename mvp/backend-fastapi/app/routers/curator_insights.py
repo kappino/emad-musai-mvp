@@ -1,4 +1,8 @@
-"""Visitor-question analytics and curator-facing reporting endpoints."""
+"""API di analisi per il curatore. Aggrega domande dei visitatori, lacune informative, statistiche e report direzionali del singolo museo.
+
+Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
+ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+"""
 
 import logging
 from collections import defaultdict

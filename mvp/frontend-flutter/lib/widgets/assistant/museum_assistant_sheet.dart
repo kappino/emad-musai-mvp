@@ -1,4 +1,9 @@
-// Global conversational assistant; chat presentation is separated from screen navigation.
+/// Modulo: undefined
+///
+/// I widget descrivono e presentano lo stato ricevuto; le modifiche vengono comunicate
+/// al componente proprietario tramite callback, evitando fonti di stato parallele.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -157,7 +162,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
         height: MediaQuery.of(context).size.height * 0.78,
         child: Column(
           children: [
-            // Drag handle + Editorial Header
+            // Maniglia di trascinamento e intestazione editoriale.
             const SizedBox(height: 10),
             MuseumTheme.sheetHandle(),
             Padding(
@@ -202,13 +207,13 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
             ),
             const Divider(height: 1),
 
-            // Chat Body
+            // Corpo della conversazione.
             Expanded(
               child: ListView(
                 controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                 children: [
-                  // Welcome message & starter prompts
+                  // Messaggio di benvenuto e suggerimenti per iniziare.
                   Container(
                     padding: const EdgeInsets.all(13),
                     decoration: BoxDecoration(
@@ -268,7 +273,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                       ),
                   ],
 
-                  // Exchanges
+                  // Messaggi della conversazione.
                   for (var idx = 0; idx < _history.length; idx++) ...[
                     const SizedBox(height: 12),
                     Align(
@@ -397,7 +402,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
               ),
             ),
 
-            // Input Bar
+            // Barra di inserimento del messaggio.
             Container(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
               decoration: const BoxDecoration(

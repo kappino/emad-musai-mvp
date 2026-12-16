@@ -1,4 +1,8 @@
-"""Costanti e micro-utility condivise tra i router FastAPI."""
+"""Funzioni e costanti comuni ai router. Centralizza etichette dei musei e piccole normalizzazioni riutilizzate dal backend.
+
+Confini del modulo: i modelli descrivono i dati, le primitive di sicurezza restano centralizzate
+e il motore di navigazione non dipende dalla presentazione Flutter.
+"""
 
 LANG_LABEL: dict[str, str] = {
     "it": "italiano",

@@ -1,11 +1,16 @@
-// Bottom sheets opened from the catalogue home; the screen remains the source of truth.
+/// Modulo: undefined
+///
+/// I widget descrivono e presentano lo stato ricevuto; le modifiche vengono comunicate
+/// al componente proprietario tramite callback, evitando fonti di stato parallele.
+
+
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';
 import '../../theme/museum_theme.dart';
 
-/// Lets visitors select one or more curated tours.
-/// [onToggle] returns selection changes to the screen that owns the selected IDs.
+/// Permette al visitatore di selezionare uno o più percorsi curati.
+/// [onToggle] restituisce le modifiche alla schermata che possiede l'insieme degli ID selezionati.
 Future<void> showToursSelectionSheet({
   required BuildContext context,
   required List<CuratedTour> tours,
@@ -18,7 +23,7 @@ Future<void> showToursSelectionSheet({
     backgroundColor: Colors.white,
     isScrollControlled: true,
     shape: MuseumTheme.sheetShape,
-    // The modal needs a local rebuild for checkbox visuals; selected IDs still live in the parent.
+    // La finestra aggiorna localmente l'aspetto delle caselle; gli ID selezionati continuano a essere gestiti dal genitore.
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setModal) => Padding(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
@@ -92,7 +97,7 @@ Future<void> showToursSelectionSheet({
   );
 }
 
-/// Presents a static museum-history sheet without coupling it to catalogue state.
+/// Mostra una scheda informativa sulla storia del museo, senza dipendere dallo stato del catalogo.
 Future<void> showMuseumHistorySheet({
   required BuildContext context,
   required bool isUffizi,

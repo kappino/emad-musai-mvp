@@ -1,7 +1,7 @@
-"""HTTP endpoints for curator-managed artwork records and AI drafts.
+"""API editoriali del curatore. Gestisce creazione, modifica e disponibilità delle opere, oltre alla generazione assistita delle schede.
 
-This module owns artwork CRUD and the curator's editorial drafting workflow.
-It deliberately does not own analytics, Open Data import, or map maintenance.
+Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
+ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
 """
 
 import logging
@@ -169,7 +169,7 @@ async def _fetch_wikipedia_extract(title: str, artist: str = "") -> str:
     headers = {"User-Agent": "MusAI-MuseumGuide/1.0 (https://musai.kappino.me)"}
     try:
         async with httpx.AsyncClient(timeout=5.0, follow_redirects=True, headers=headers) as client:
-            # 1. Tentativo diretto
+            # 1. Prova prima il riepilogo diretto della pagina dell'opera.
             direct_url = f"https://it.wikipedia.org/api/rest_v1/page/summary/{quote(clean.replace(' ', '_'))}"
             resp = await client.get(direct_url)
             if resp.status_code == 200:
@@ -177,7 +177,7 @@ async def _fetch_wikipedia_extract(title: str, artist: str = "") -> str:
                 if data.get("type") != "disambiguation" and (data.get("extract") or "").strip():
                     return data["extract"].strip()[:1200]
 
-            # 2. Fallback: ricerca per titolo (+ autore se presente)
+            # 2. In alternativa cerca per titolo, aggiungendo l'autore quando disponibile.
             query = f"{clean} {artist}".strip() if artist and "anonimo" not in artist.lower() else clean
             search = await client.get(
                 "https://it.wikipedia.org/w/api.php",

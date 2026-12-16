@@ -1,8 +1,14 @@
+/// Modulo: undefined
+///
+/// Le implementazioni specifiche della piattaforma restano isolate; i componenti condivisi
+/// utilizzano queste interfacce senza conoscere i dettagli del dispositivo o del renderer.
+
+
 import 'package:flutter/material.dart';
 
-/// Sistema di identità visiva editoriale ispirato ai siti ufficiali:
+/// Sistema di identità visiva editoriale ispirato alle identità ufficiali dei musei:
 /// - MANN (museoarcheologiconapoli.it): Rosso Pompeiano + alabastro caldo
-/// - Gallerie degli Uffizi (uffizi.it, Compasso d'Oro Carmi e Ubertis): Oro Mediceo + pietra chiara
+/// - Gallerie degli Uffizi: oro mediceo e tonalità di pietra chiara.
 class MuseumTheme {
   static const Color mannAccent = Color(0xFF9B2B23); // Rosso Pompeiano
   static const Color uffiziAccent = Color(0xFF8F6D2E); // Oro Mediceo Uffizi

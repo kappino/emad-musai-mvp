@@ -1,4 +1,9 @@
-// Read-only management report presentation, including its Markdown export.
+/// Modulo: undefined
+///
+/// I componenti presentano dati già elaborati e inoltrano le interazioni tramite callback;
+/// caricamento, autorizzazioni e regole applicative restano nella schermata proprietaria.
+
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -16,8 +21,8 @@ class CuratorReportSheet extends StatelessWidget {
     required this.museumLabel,
   });
 
-  // The export is derived from the same immutable report shown on screen,
-  // so copied Markdown cannot silently diverge from the visible KPIs.
+  // L'esportazione viene generata dallo stesso report immutabile mostrato a schermo,
+  // così il Markdown copiato non può divergere dagli indicatori visualizzati.
   String _toMarkdown() {
     final b = StringBuffer()
       ..writeln('# Report Direzione — $museumLabel')

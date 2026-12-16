@@ -1,4 +1,9 @@
-// Composed sections for the catalogue landing page; navigation is delegated by callbacks.
+/// Modulo: undefined
+///
+/// I widget descrivono e presentano lo stato ricevuto; le modifiche vengono comunicate
+/// al componente proprietario tramite callback, evitando fonti di stato parallele.
+
+
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';
@@ -6,7 +11,7 @@ import '../../services/voice_input_service.dart';
 import '../../theme/museum_theme.dart';
 import 'catalog_cards.dart';
 
-/// Entry point for voice-driven tour planning; recording and planning stay outside this widget.
+/// Punto di accesso alla creazione vocale del percorso; registrazione e pianificazione restano esterne a questo widget.
 class VoiceTourBanner extends StatelessWidget {
   final Color accent;
   final double horizontalPadding;
@@ -83,8 +88,8 @@ class VoiceTourBanner extends StatelessWidget {
   }
 }
 
-/// Builds the museum-specific tour posters from already loaded catalogue data.
-/// The parent supplies callbacks so this component never owns navigation.
+/// Costruisce i poster dei percorsi per il museo usando i dati di catalogo già caricati.
+/// La schermata genitore fornisce le callback, così il componente non gestisce direttamente la navigazione.
 class TourPostersCarousel extends StatelessWidget {
   final bool isUffizi;
   final List<CuratedTour> tours;

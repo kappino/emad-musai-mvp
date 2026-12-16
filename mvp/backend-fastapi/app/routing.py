@@ -1,4 +1,8 @@
-"""Routing topologico museale basato su grafo pesato, Dijkstra e Nearest Neighbor + 2-opt."""
+"""Motore di navigazione museale. Rappresenta i musei come grafi pesati, calcola cammini minimi e ottimizza la sequenza di visita rispettando l'accessibilità.
+
+Confini del modulo: i modelli descrivono i dati, le primitive di sicurezza restano centralizzate
+e il motore di navigazione non dipende dalla presentazione Flutter.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +12,7 @@ from collections import defaultdict
 
 from .database import get_db
 
-# Formato grafo: museum_id -> {node: [(neighbor, weight_seconds, requires_stairs), ...]}
+# Struttura: identificativo museo -> nodi -> (nodo adiacente, peso in secondi, richiede scale).
 GraphType = dict[str, list[tuple[str, float, bool]]]
 
 ENTRY_NODE: dict[str, str] = {
@@ -160,7 +164,7 @@ def room_to_node(museum_id: str, room: str, floor: int) -> str:
         return f"hub_floor_{floor}"
 
     low = (room or "").strip().lower()
-    # Match esatto su label o node_key del grafo DB custom
+    # Cerca prima una corrispondenza esatta con etichetta o chiave del grafo personalizzato nel database.
     if label_meta:
         for key, (lbl, n_floor) in label_meta.items():
             if n_floor == floor and (low == lbl.lower() or low == key.lower() or lbl.lower() in low):
@@ -175,7 +179,7 @@ def room_to_node(museum_id: str, room: str, floor: int) -> str:
     if "meridiana" in low and "salone_meridiana" in graph:
         return "salone_meridiana"
 
-    # Prova prima codici alfanumerici Uffizi (es. A11, D23, E4) poi numerici (es. Sala 11, Sale 10-14)
+    # Cerca prima i codici alfanumerici degli Uffizi (A11, D23, E4), poi i numeri delle sale.
     m_alpha = re.search(r"\b([a-e]\d{1,2})\b", low)
     if m_alpha:
         cand = f"sala_{m_alpha.group(1)}"

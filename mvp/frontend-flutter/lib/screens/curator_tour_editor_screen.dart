@@ -1,3 +1,9 @@
+/// Modulo: undefined
+///
+/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
+/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

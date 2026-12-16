@@ -1,14 +1,19 @@
-// Map markers that summarize the availability and visit state of nearby artworks.
+/// Modulo: undefined
+///
+/// I widget non eseguono operazioni di dominio autonome: ricevono dati e stato già risolti,
+/// quindi notificano le interazioni al componente che governa la visita o la planimetria.
+
+
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';
 
-/// Marker for a group of artworks sharing nearby map coordinates.
-/// A cluster is a visual aggregation only: individual artwork IDs and route
-/// state remain intact, allowing the parent to open the correct room detail.
+/// Indicatore per un gruppo di opere che condividono coordinate cartografiche ravvicinate.
+/// Il raggruppamento è soltanto visivo: gli identificativi delle singole opere e lo stato del percorso
+/// restano invariati, così il genitore può aprire il dettaglio corretto della sala.
 ///
-/// The parent retains route and selection state. This widget translates that
-/// state into a compact marker and forwards taps to the owning screen.
+/// Il genitore conserva lo stato del percorso e della selezione. Questo widget traduce tali dati
+/// in un indicatore compatto e inoltra i tocchi alla schermata proprietaria.
 class RouteArtworkClusterPin extends StatelessWidget {
   final List<Artwork> cluster;
   final Map<int, RouteStop> stopByArtId;

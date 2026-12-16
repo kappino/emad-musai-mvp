@@ -1,3 +1,9 @@
+/// Modulo: undefined
+///
+/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
+/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -363,7 +369,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         onRefresh: _load,
         child: CustomScrollView(
           slivers: [
-            // Search Bar (sempre accessibile per trovare subito qualsiasi opera)
+            // Barra di ricerca: resta sempre accessibile per trovare rapidamente qualsiasi opera.
             SliverToBoxAdapter(
               child: CatalogSearchField(
                 controller: _searchCtrl,
@@ -398,9 +404,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   ),
                 ),
               )
-            // --- MUSA-INSPIRED EDITORIAL MUSEUM HOME (ZERO LISTONE!) ---
+            // --- Home museale editoriale: mette in evidenza i contenuti, senza un elenco interminabile. ---
             else if (_isDashboardHome) ...[
-              // 1. Scegli un percorso (poster deck fotografico full-bleed stile musa.guide)
+              // 1. Scelta del percorso: carosello fotografico a tutta larghezza in stile editoriale.
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(hPad, 2, hPad, 10),
@@ -472,7 +478,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 ),
               ),
 
-              // 2. Dashboard: Percorsi · Planimetria · Collezione · Storia
+              // 2. Accessi rapidi: percorsi, planimetria, collezione e storia.
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 20),
                 sliver: SliverGrid.count(
@@ -520,7 +526,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 ),
               ),
 
-              // 3. Capolavori in sala (carosello orizzontale pulito)
+              // 3. Capolavori in sala, presentati in un carosello orizzontale.
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 10),

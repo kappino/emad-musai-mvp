@@ -1,4 +1,9 @@
-// Presentation panels for artwork narration, visitor questions and player controls.
+/// Modulo: undefined
+///
+/// I widget non eseguono operazioni di dominio autonome: ricevono dati e stato già risolti,
+/// quindi notificano le interazioni al componente che governa la visita o la planimetria.
+
+
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
@@ -9,10 +14,10 @@ import '../../theme/museum_theme.dart';
 import '../common/artwork_photo.dart';
 import '../common/status_badge.dart';
 
-/// Artwork-first view shown before the visitor switches to the transcript.
+/// Vista centrata sull'opera, mostrata prima che il visitatore passi alla trascrizione.
 ///
-/// It deliberately contains no navigation or playback state. The player
-/// decides which artwork is active and selects this presentation mode.
+/// Non contiene intenzionalmente né stato di navigazione né stato di riproduzione: il player
+/// sceglie l'opera attiva e determina quando mostrare questa modalità.
 class TourPlayerArtworkView extends StatelessWidget {
   final Artwork artwork;
 
@@ -64,13 +69,13 @@ class TourPlayerArtworkView extends StatelessWidget {
   }
 }
 
-/// Editorial transcript and conversation for one tour stop.
+/// Trascrizione editoriale e conversazione relative a una tappa del percorso.
 ///
-/// All asynchronous work (narration generation, Q&A and TTS) is orchestrated
-/// by TourPlayerScreen. This widget renders the supplied state and forwards
-/// user actions through callbacks.
-/// Transcript and question/answer presentation for the active artwork.
-/// It receives already prepared conversation data and reports visitor actions.
+/// Tutte le operazioni asincrone (generazione della narrazione, domande e risposte, TTS) sono coordinate
+/// da TourPlayerScreen. Questo widget visualizza lo stato ricevuto e inoltra
+/// le azioni del visitatore tramite callback.
+/// Presentazione della trascrizione e delle domande relative all'opera attiva.
+/// Riceve dati della conversazione già preparati e comunica le azioni del visitatore.
 class TourPlayerConversationView extends StatelessWidget {
   final Artwork artwork;
   final Artwork? nextArtwork;
@@ -328,7 +333,7 @@ class _GuideAnswerCard extends StatelessWidget {
   }
 }
 
-/// Horizontally scrollable mode toggle and contextual question suggestions.
+/// Selettore scorrevole delle modalità e suggerimenti di domande contestuali.
 class TourPlayerQuickActions extends StatelessWidget {
   final bool showText;
   final List<String> hooks;
@@ -384,11 +389,11 @@ class TourPlayerQuickActions extends StatelessWidget {
   }
 }
 
-/// Bottom composer and navigation controls for a tour stop.
+/// Area di inserimento e controlli di navigazione della tappa corrente.
 ///
-/// This widget owns no application state: controllers, audio capture, route
-/// progress and navigation are injected by the parent screen.
-/// Input composer for text and voice questions; request execution is delegated to the player.
+/// Il widget non possiede stato applicativo: controller, acquisizione audio, avanzamento del percorso
+/// e navigazione vengono forniti dalla schermata genitore.
+/// Campo per domande testuali o vocali; l'esecuzione delle richieste è delegata al riproduttore.
 class TourPlayerComposer extends StatelessWidget {
   final TextEditingController controller;
   final Color accent;

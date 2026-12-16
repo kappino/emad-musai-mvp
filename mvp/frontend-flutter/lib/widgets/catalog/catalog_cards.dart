@@ -1,4 +1,9 @@
-// Reusable visual cards for the visitor-facing catalogue and its discovery home.
+/// Modulo: undefined
+///
+/// I widget descrivono e presentano lo stato ricevuto; le modifiche vengono comunicate
+/// al componente proprietario tramite callback, evitando fonti di stato parallele.
+
+
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';
@@ -6,8 +11,8 @@ import '../../theme/museum_theme.dart';
 import '../common/artwork_photo.dart';
 import '../common/status_badge.dart';
 
-/// Immutable data contract consumed by [TourPosterCard].
-/// Keeping content separate from layout makes the carousel easy to reorder.
+/// Contratto dati immutabile utilizzato da [TourPosterCard].
+/// Separare i contenuti dal layout permette di riordinare il carosello senza modificare i dati.
 class TourPosterData {
   final String title;
   final String meta;
@@ -24,7 +29,7 @@ class TourPosterData {
   });
 }
 
-/// Large editorial card used to launch a curated or generated visit.
+/// Scheda editoriale di grandi dimensioni per avviare una visita curata o generata.
 class TourPosterCard extends StatelessWidget {
   final TourPosterData data;
 
@@ -97,7 +102,7 @@ class TourPosterCard extends StatelessWidget {
   }
 }
 
-/// Compact home shortcut. The owner supplies the action instead of navigating here.
+/// Accesso rapido compatto della home. L'azione è fornita dal componente proprietario, senza navigazione interna.
 class DashboardTile extends StatelessWidget {
   final IconData icon;
   final Color accent;
@@ -154,7 +159,7 @@ class DashboardTile extends StatelessWidget {
   }
 }
 
-/// Small reusable tab with selection styling but no internal selection state.
+/// Scheda riutilizzabile con stile di selezione, ma senza uno stato di selezione interno.
 class FilterTab extends StatelessWidget {
   final String label;
   final bool selected;
@@ -193,7 +198,7 @@ class FilterTab extends StatelessWidget {
   }
 }
 
-/// Catalogue item card; selection and detail navigation are delegated to callbacks.
+/// Scheda di un'opera del catalogo; selezione e apertura del dettaglio sono delegate a callback.
 class ArtworkCard extends StatelessWidget {
   final Artwork artwork;
   final Color accent;

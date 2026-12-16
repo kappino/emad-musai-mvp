@@ -1,4 +1,9 @@
-// Reusable KPI, filter and artwork-list components for curator workflows.
+/// Modulo: undefined
+///
+/// I componenti presentano dati già elaborati e inoltrano le interazioni tramite callback;
+/// caricamento, autorizzazioni e regole applicative restano nella schermata proprietaria.
+
+
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';
@@ -6,9 +11,9 @@ import '../../theme/museum_theme.dart';
 import '../common/artwork_photo.dart';
 import '../common/status_badge.dart';
 
-/// Presentation-only KPI strip. The dashboard owns the values and their source.
-/// Keeping the calculations outside the widget avoids duplicating business rules
-/// between the overview and the detailed curator tabs.
+/// Barra dei KPI dedicata alla presentazione. La dashboard possiede i valori e ne determina la fonte.
+/// Mantenere i calcoli fuori dal widget evita di duplicare le regole di business
+/// tra il riepilogo generale e le schede di dettaglio del curatore.
 class CuratorDashboardKpiStrip extends StatelessWidget {
   final int exhibitedCount;
   final int totalArtworks;
@@ -81,7 +86,7 @@ class _KpiCard extends StatelessWidget {
   }
 }
 
-/// Search and filter controls. Search state and filtering remain in the parent.
+/// Controlli di ricerca e filtro. Stato della query e applicazione dei filtri restano nel genitore.
 class CuratorCatalogFilters extends StatelessWidget {
   final TextEditingController searchController;
   final String query;
@@ -165,7 +170,7 @@ class CuratorCatalogFilters extends StatelessWidget {
   }
 }
 
-/// Artwork row with display and quick-action callbacks supplied by the dashboard.
+/// Riga di un'opera con callback di visualizzazione e azioni rapide fornite dalla dashboard.
 class CuratorArtworkCatalogCard extends StatelessWidget {
   final Artwork artwork;
   final bool needsEnrichment;

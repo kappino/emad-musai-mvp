@@ -1,4 +1,9 @@
-// Detail sheets opened from map clusters; route and selection state remain with the map screen.
+/// Modulo: undefined
+///
+/// I widget non eseguono operazioni di dominio autonome: ricevono dati e stato già risolti,
+/// quindi notificano le interazioni al componente che governa la visita o la planimetria.
+
+
 import 'package:flutter/material.dart';
 
 import '../../models/artwork.dart';

@@ -1,3 +1,9 @@
+"""Livello di integrazione multi-LLM. Uniforma le chiamate ai provider remoti e locali, raccoglie metriche e normalizza risposte testuali o JSON.
+
+Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
+ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+"""
+
 import json
 import logging
 import re
@@ -291,7 +297,7 @@ def parse_json_draft(raw_text: str, fallback_title: str) -> tuple[str, str]:
         description = str(obj.get("description", "")).strip()
         if summary and description:
             return summary, description
-    # Fallback pulito se il modello non ha restituito JSON valido
+    # Ripiega su un risultato minimo e valido quando il modello non restituisce JSON.
     lines = [line.strip() for line in raw_text.splitlines() if line.strip()]
     summary = lines[0][:280] if lines else f"Scheda sintetica di {fallback_title}."
     description = raw_text.strip() or summary
