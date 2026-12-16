@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
-/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+/// Schermata di dettaglio dell'opera: presenta le informazioni editoriali e le azioni disponibili per la visita.
 
 
 import 'package:flutter/material.dart';
