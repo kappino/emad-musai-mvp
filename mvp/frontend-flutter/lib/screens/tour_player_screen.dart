@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Le implementazioni specifiche della piattaforma restano isolate; i componenti condivisi
-/// utilizzano queste interfacce senza conoscere i dettagli del dispositivo o del renderer.
+/// Schermata di riproduzione del tour: gestisce la tappa corrente, i contenuti audio e la navigazione sequenziale.
 
 
 import 'dart:async';
