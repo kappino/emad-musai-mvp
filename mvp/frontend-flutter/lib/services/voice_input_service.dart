@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Le implementazioni specifiche della piattaforma restano isolate; i componenti condivisi
-/// utilizzano queste interfacce senza conoscere i dettagli del dispositivo o del renderer.
+/// Servizio di acquisizione vocale: gestisce registrazione, invio dell'audio e trascrizione della richiesta dell'utente.
 
 
 import 'dart:convert';
