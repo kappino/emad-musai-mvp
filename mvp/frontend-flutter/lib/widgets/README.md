@@ -1,29 +1,29 @@
-# Widget architecture
+# Organizzazione dei widget
 
-This directory contains UI components grouped by the visitor or curator workflow they support.
+Questa directory raccoglie i componenti dell'interfaccia, suddivisi per area funzionale dell'esperienza del visitatore e del curatore.
 
-## Feature areas
+## Aree funzionali
 
-- `assistant/`: the global conversational assistant.
-- `catalog/`: catalogue cards, search and floor filters, the visitor home sections, and catalogue-related sheets.
-- `common/`: small components shared across features, such as artwork photos, availability badges and Markdown rendering.
-- `curator/`: dashboard panels, Open Data import and management reports.
-- `route_map/`: map markers, route overlays, search panels and room-detail sheets.
-- `tour_player/`: narration views, player controls, stop selection and tour confirmation.
+- `assistant/`: pannello dell'assistente conversazionale globale.
+- `catalog/`: schede del catalogo, ricerca, filtri per piano, sezioni iniziali e pannelli contestuali.
+- `common/`: componenti riutilizzabili tra più funzionalità, come immagini delle opere, indicatori di disponibilità e visualizzazione Markdown.
+- `curator/`: pannelli del cruscotto, importazione Open Data e report di gestione.
+- `route_map/`: indicatori sulla mappa, percorsi, pannelli di ricerca e schede delle sale.
+- `tour_player/`: contenuti narrati, controlli del riproduttore, selezione delle tappe e riepilogo del tour.
 
-## State and dependency boundaries
+## Stato e responsabilità
 
-A useful rule when adding a widget is to decide which layer owns the state:
+Quando si aggiunge un widget, la prima decisione riguarda il livello che deve possedere lo stato:
 
-1. **Screens** coordinate a user journey. They select the active museum, load data, own navigation and connect providers/repositories.
-2. **Feature widgets** present a part of that journey. Prefer immutable inputs and callbacks so the parent remains the single source of truth.
-3. **Common widgets** contain presentation that is genuinely shared. They should not depend on feature-specific screens.
-4. **Providers and repositories** own application state and data access. UI components should not duplicate HTTP details or persistence rules.
+1. **Schermate**: coordinano un flusso di navigazione. Selezionano il museo attivo, caricano i dati, gestiscono la navigazione e collegano provider e repository.
+2. **Widget funzionali**: presentano una parte specifica del flusso. Preferiscono ricevere dati immutabili e callback, lasciando al componente padre la responsabilità dello stato condiviso.
+3. **Widget comuni**: contengono elementi di presentazione realmente riutilizzati. Non devono dipendere dalle schermate di una singola funzionalità.
+4. **Provider e repository**: gestiscono lo stato applicativo e l'accesso ai dati. I componenti UI non devono duplicare dettagli HTTP o regole di persistenza.
 
-A widget may keep short-lived presentation state (for example, whether a local panel is expanded). It should not create a second owner for domain state such as the active tour, selected artwork IDs or the current museum.
+Un widget può mantenere uno stato di presentazione temporaneo, ad esempio per sapere se un pannello locale è espanso. Non deve invece diventare una seconda fonte di verità per lo stato di dominio, come il tour attivo, gli identificativi delle opere selezionate o il museo corrente.
 
-## Dependency direction
+## Direzione delle dipendenze
 
-Feature folders may reuse `common/` components. Keep dependencies between feature folders to a minimum; move a component to `common/` only when it is truly reusable, not merely because two files happen to import it.
+Le cartelle funzionali possono riutilizzare i componenti di `common/`. È preferibile limitare le dipendenze tra cartelle funzionali; un componente va spostato in `common/` soltanto quando è davvero condiviso, non semplicemente perché due file lo importano.
 
-When adding a file, update imports in both `lib/` and `test/`. Tests should import the same feature path as the application so folder moves remain visible to the compiler.
+Quando si aggiunge un file, occorre aggiornare gli import sia in `lib/` sia in `test/`. I test devono utilizzare lo stesso percorso funzionale dell'applicazione, così gli spostamenti di cartella restano verificabili dal compilatore.
