@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
-/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+/// Editor dei percorsi: consente di comporre e riordinare le tappe dei tour museali.
 
 
 import 'package:flutter/material.dart';
