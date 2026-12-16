@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
-/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+/// Cruscotto del curatore: aggrega riepiloghi, attività recenti e strumenti di gestione del museo.
 
 
 import 'package:flutter/material.dart';
