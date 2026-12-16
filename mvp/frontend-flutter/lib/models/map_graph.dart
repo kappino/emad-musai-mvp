@@ -22,16 +22,16 @@ class MapNode {
   });
 
   factory MapNode.fromJson(Map<String, dynamic> j) => MapNode(
-        id: (j['id'] as num).toInt(),
-        museumId: (j['museum_id'] ?? 'mann').toString(),
-        floor: (j['floor'] as num?)?.toInt() ?? 0,
-        nodeKey: (j['node_key'] ?? '').toString(),
-        label: (j['label'] ?? '').toString(),
-        nodeType: (j['node_type'] ?? 'room').toString(),
-        x: (j['x'] as num?)?.toDouble() ?? 0.5,
-        y: (j['y'] as num?)?.toDouble() ?? 0.5,
-        radius: (j['radius'] as num?)?.toDouble() ?? 0.05,
-      );
+    id: (j['id'] as num).toInt(),
+    museumId: (j['museum_id'] ?? 'mann').toString(),
+    floor: (j['floor'] as num?)?.toInt() ?? 0,
+    nodeKey: (j['node_key'] ?? '').toString(),
+    label: (j['label'] ?? '').toString(),
+    nodeType: (j['node_type'] ?? 'room').toString(),
+    x: (j['x'] as num?)?.toDouble() ?? 0.5,
+    y: (j['y'] as num?)?.toDouble() ?? 0.5,
+    radius: (j['radius'] as num?)?.toDouble() ?? 0.05,
+  );
 }
 
 class MapEdge {
@@ -52,13 +52,13 @@ class MapEdge {
   });
 
   factory MapEdge.fromJson(Map<String, dynamic> j) => MapEdge(
-        id: (j['id'] as num).toInt(),
-        museumId: (j['museum_id'] ?? 'mann').toString(),
-        fromNodeId: (j['from_node_id'] as num).toInt(),
-        toNodeId: (j['to_node_id'] as num).toInt(),
-        weight: (j['weight'] as num?)?.toDouble() ?? 10.0,
-        requiresStairs: j['requires_stairs'] == true,
-      );
+    id: (j['id'] as num).toInt(),
+    museumId: (j['museum_id'] ?? 'mann').toString(),
+    fromNodeId: (j['from_node_id'] as num).toInt(),
+    toNodeId: (j['to_node_id'] as num).toInt(),
+    weight: (j['weight'] as num?)?.toDouble() ?? 10.0,
+    requiresStairs: j['requires_stairs'] == true,
+  );
 }
 
 class MapGraph {
@@ -73,12 +73,12 @@ class MapGraph {
   });
 
   factory MapGraph.fromJson(Map<String, dynamic> j) => MapGraph(
-        museumId: (j['museum_id'] ?? 'mann').toString(),
-        nodes: ((j['nodes'] as List?) ?? const [])
-            .map((e) => MapNode.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(growable: false),
-        edges: ((j['edges'] as List?) ?? const [])
-            .map((e) => MapEdge.fromJson((e as Map).cast<String, dynamic>()))
-            .toList(growable: false),
-      );
+    museumId: (j['museum_id'] ?? 'mann').toString(),
+    nodes: ((j['nodes'] as List?) ?? const [])
+        .map((e) => MapNode.fromJson((e as Map).cast<String, dynamic>()))
+        .toList(growable: false),
+    edges: ((j['edges'] as List?) ?? const [])
+        .map((e) => MapEdge.fromJson((e as Map).cast<String, dynamic>()))
+        .toList(growable: false),
+  );
 }

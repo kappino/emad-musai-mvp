@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/artwork.dart';
-import '../providers/visit_plan_provider.dart';
-import '../repositories/museum_repository.dart';
-import '../services/voice_input_service.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../providers/visit_plan_provider.dart';
+import '../../repositories/museum_repository.dart';
+import '../../services/voice_input_service.dart';
+import '../../theme/museum_theme.dart';
 
 /// Bottom sheet per generare un percorso su misura a voce o testo ("Ho 40 minuti, sono con un bambino...").
 class CustomVoiceTourSheet extends StatefulWidget {

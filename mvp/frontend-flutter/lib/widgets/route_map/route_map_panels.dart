@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../models/map_landmarks.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
+import '../../models/artwork.dart';
+import '../../models/map_landmarks.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
 
 /// Search input and results. Navigation remains owned by RouteMapScreen.
 class RouteMapSearchPanel extends StatelessWidget {
@@ -141,7 +141,10 @@ class RouteMapControls extends StatelessWidget {
               : const [
                   ButtonSegment(
                     value: -1,
-                    label: Text('Liv. -1 · Egitto', style: TextStyle(fontSize: 12)),
+                    label: Text(
+                      'Liv. -1 · Egitto',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ),
                   ButtonSegment(
                     value: 0,
@@ -149,7 +152,10 @@ class RouteMapControls extends StatelessWidget {
                   ),
                   ButtonSegment(
                     value: 1,
-                    label: Text('Liv. 1 · Mosaici', style: TextStyle(fontSize: 12)),
+                    label: Text(
+                      'Liv. 1 · Mosaici',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ),
                   ButtonSegment(
                     value: 2,

@@ -7,12 +7,12 @@ import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
 import '../theme/museum_theme.dart';
 import '../utils/catalog_filter.dart';
-import '../widgets/catalog_cards.dart';
-import '../widgets/catalog_controls.dart';
-import '../widgets/catalog_home_sections.dart';
-import '../widgets/catalog_sheets.dart';
-import '../widgets/custom_voice_tour_sheet.dart';
-import '../widgets/tour_summary_sheet.dart';
+import '../widgets/catalog/catalog_cards.dart';
+import '../widgets/catalog/catalog_controls.dart';
+import '../widgets/catalog/catalog_home_sections.dart';
+import '../widgets/catalog/catalog_sheets.dart';
+import '../widgets/catalog/custom_voice_tour_sheet.dart';
+import '../widgets/tour_player/tour_summary_sheet.dart';
 import 'artwork_detail_screen.dart';
 import 'tour_player_screen.dart';
 
@@ -143,10 +143,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
     if (config == null || !mounted) return;
 
-    plan.setFocusIds(
-      config.stops.map((a) => a.id),
-      preserveSourceOrder: true,
-    );
+    plan.setFocusIds(config.stops.map((a) => a.id), preserveSourceOrder: true);
     _launchTourPlayer(
       title: result.title,
       stops: config.stops,
@@ -165,13 +162,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
     };
     var orderedIds = <int>[];
     if (_loadedMuseumId == 'mann') {
-      final officialTour = _tours.where(
-        (tour) => tour.title == 'Benvenuto al MANN · Giro Completo',
-      ).firstOrNull;
+      final officialTour = _tours
+          .where((tour) => tour.title == 'Benvenuto al MANN · Giro Completo')
+          .firstOrNull;
       if (officialTour == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Sequenza ufficiale MANN non disponibile: impossibile avviare il percorso.'),
+            content: Text(
+              'Sequenza ufficiale MANN non disponibile: impossibile avviare il percorso.',
+            ),
           ),
         );
         return;
@@ -199,7 +198,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ? selectedTours.first.title
         : selectedTours.map((t) => t.title.split('·').first.trim()).join(' + ');
     final isUffizi = _loadedMuseumId == 'uffizi';
-    final isOfficialMaster = !isUffizi &&
+    final isOfficialMaster =
+        !isUffizi &&
         selectedTours.any(
           (tour) => tour.title == 'Benvenuto al MANN · Giro Completo',
         );
@@ -213,7 +213,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ),
       );
     }
-    final hasCompleteGuideDuration = isOfficialMaster &&
+    final hasCompleteGuideDuration =
+        isOfficialMaster &&
         orderedIds.length == 43 &&
         result.stops.length == 43;
     final accent = isUffizi ? MuseumTheme.uffiziAccent : MuseumTheme.mannAccent;
@@ -605,8 +606,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           : 'Livello 2 (${_allArtworks.where((a) => a.floor == 2).length})',
                     ),
                   ],
-                  onSelected: (floor) =>
-                      setState(() => _floorFilter = floor),
+                  onSelected: (floor) => setState(() => _floorFilter = floor),
                 ),
               ),
               if (visible.isEmpty)
@@ -642,4 +642,3 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 }
-

@@ -1,35 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
-import 'package:musai_app/widgets/curator_dashboard_panels.dart';
+import 'package:musai_app/widgets/curator/curator_dashboard_panels.dart';
 
-Artwork _artwork({
-  String room = 'Sala 1',
-  String status = 'exhibited',
-}) => Artwork(
-  id: 1,
-  museumId: 'mann',
-  code: 'MANN-001',
-  title: 'Ercole Farnese',
-  artist: 'Glykon',
-  period: '',
-  floor: 0,
-  floorLabel: 'Piano Terra',
-  room: room,
-  roomOrder: 1,
-  mapX: 0.6,
-  mapY: 0.7,
-  status: status,
-  statusNote: '',
-  summary: '',
-  description: '',
-  imageUrl: '',
-  updatedAt: DateTime.utc(2026),
-);
+Artwork _artwork({String room = 'Sala 1', String status = 'exhibited'}) =>
+    Artwork(
+      id: 1,
+      museumId: 'mann',
+      code: 'MANN-001',
+      title: 'Ercole Farnese',
+      artist: 'Glykon',
+      period: '',
+      floor: 0,
+      floorLabel: 'Piano Terra',
+      room: room,
+      roomOrder: 1,
+      mapX: 0.6,
+      mapY: 0.7,
+      status: status,
+      statusNote: '',
+      summary: '',
+      description: '',
+      imageUrl: '',
+      updatedAt: DateTime.utc(2026),
+    );
 
 void main() {
   group('CuratorDashboardKpiStrip', () {
-    testWidgets('renders dashboard totals without owning their state', (tester) async {
+    testWidgets('renders dashboard totals without owning their state', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -52,7 +52,9 @@ void main() {
   });
 
   group('CuratorCatalogFilters', () {
-    testWidgets('forwards search and filter changes to the parent', (tester) async {
+    testWidgets('forwards search and filter changes to the parent', (
+      tester,
+    ) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);
       String query = '';
@@ -83,7 +85,9 @@ void main() {
       expect(filter, 'enrich');
     });
 
-    testWidgets('clear action clears the controller and notifies the parent', (tester) async {
+    testWidgets('clear action clears the controller and notifies the parent', (
+      tester,
+    ) async {
       final controller = TextEditingController(text: 'Mosaico');
       addTearDown(controller.dispose);
       String query = 'Mosaico';
@@ -113,7 +117,9 @@ void main() {
   });
 
   group('CuratorArtworkCatalogCard', () {
-    testWidgets('renders verified and proposed room labels and forwards taps', (tester) async {
+    testWidgets('renders verified and proposed room labels and forwards taps', (
+      tester,
+    ) async {
       var tapped = false;
       await tester.pumpWidget(
         MaterialApp(
@@ -131,7 +137,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ercole Farnese'), findsOneWidget);
-      expect(find.text('Piano Terra · Da verificare: Sala proposta'), findsOneWidget);
+      expect(
+        find.text('Piano Terra · Da verificare: Sala proposta'),
+        findsOneWidget,
+      );
       expect(find.text('Da arricchire'), findsOneWidget);
 
       await tester.tap(find.text('Ercole Farnese'));

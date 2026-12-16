@@ -5,7 +5,7 @@ import 'package:musai_app/providers/visit_plan_provider.dart';
 import 'package:musai_app/repositories/museum_repository.dart';
 import 'package:musai_app/screens/route_map_screen.dart';
 import 'package:musai_app/screens/tour_player_screen.dart';
-import 'package:musai_app/widgets/route_map_widgets.dart';
+import 'package:musai_app/widgets/route_map/route_map_widgets.dart';
 import 'package:provider/provider.dart';
 
 Artwork _artwork(
@@ -79,65 +79,75 @@ void main() {
     plan.dispose();
   });
 
-  testWidgets('the route map and the player use the same structured tour sequence', (tester) async {
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    final orderedIds = [20, 10, 30];
-    final first = _artwork(20, 'Tappa prima', floor: 2, room: 'Sala 30');
-    final second = _artwork(10, 'Tappa seconda', floor: 0, room: 'Sala 1', status: 'on_loan');
-    final third = _artwork(30, 'Tappa terza', floor: 1, room: 'Sala 15');
-    final repository = _TourMuseumRepository([second, third, first]);
-    final plan = VisitPlanProvider()
-      ..setFocusIds(orderedIds, preserveSourceOrder: true);
-    await plan.refreshCatalog(repository);
-
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          Provider<MuseumRepository>.value(value: repository),
-          ChangeNotifierProvider<VisitPlanProvider>.value(value: plan),
-        ],
-        child: const MaterialApp(home: RouteMapScreen()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final mainScrollable = find.byWidgetPredicate(
-      (widget) =>
-          widget is Scrollable &&
-          widget.axisDirection == AxisDirection.down,
-    );
-    expect(mainScrollable, findsOneWidget);
-    final mapSequence = <int>[];
-    for (final title in ['Tappa prima', 'Tappa seconda', 'Tappa terza']) {
-      final rowFinder = find.ancestor(
-        of: find.text(title),
-        matching: find.byType(RouteStopRow),
+  testWidgets(
+    'the route map and the player use the same structured tour sequence',
+    (tester) async {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final orderedIds = [20, 10, 30];
+      final first = _artwork(20, 'Tappa prima', floor: 2, room: 'Sala 30');
+      final second = _artwork(
+        10,
+        'Tappa seconda',
+        floor: 0,
+        room: 'Sala 1',
+        status: 'on_loan',
       );
-      await tester.scrollUntilVisible(
-        rowFinder,
-        220,
-        scrollable: mainScrollable,
+      final third = _artwork(30, 'Tappa terza', floor: 1, room: 'Sala 15');
+      final repository = _TourMuseumRepository([second, third, first]);
+      final plan = VisitPlanProvider()
+        ..setFocusIds(orderedIds, preserveSourceOrder: true);
+      await plan.refreshCatalog(repository);
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<MuseumRepository>.value(value: repository),
+            ChangeNotifierProvider<VisitPlanProvider>.value(value: plan),
+          ],
+          child: const MaterialApp(home: RouteMapScreen()),
+        ),
       );
       await tester.pumpAndSettle();
-      final row = tester.widget<RouteStopRow>(rowFinder);
-      mapSequence.add(row.stop.artwork.id);
-      if (title == 'Tappa seconda') {
-        expect(row.stop.available, isFalse);
+
+      final mainScrollable = find.byWidgetPredicate(
+        (widget) =>
+            widget is Scrollable && widget.axisDirection == AxisDirection.down,
+      );
+      expect(mainScrollable, findsOneWidget);
+      final mapSequence = <int>[];
+      for (final title in ['Tappa prima', 'Tappa seconda', 'Tappa terza']) {
+        final rowFinder = find.ancestor(
+          of: find.text(title),
+          matching: find.byType(RouteStopRow),
+        );
+        await tester.scrollUntilVisible(
+          rowFinder,
+          220,
+          scrollable: mainScrollable,
+        );
+        await tester.pumpAndSettle();
+        final row = tester.widget<RouteStopRow>(rowFinder);
+        mapSequence.add(row.stop.artwork.id);
+        if (title == 'Tappa seconda') {
+          expect(row.stop.available, isFalse);
+        }
       }
-    }
-    expect(mapSequence, orderedIds);
+      expect(mapSequence, orderedIds);
 
-    await tester.ensureVisible(find.text('Avvia guida passo-passo'));
-    await tester.tap(find.text('Avvia guida passo-passo'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Avvia guida passo-passo'));
+      await tester.tap(find.text('Avvia guida passo-passo'));
+      await tester.pumpAndSettle();
 
-    final player = tester.widget<TourPlayerScreen>(find.byType(TourPlayerScreen));
-    expect(player.stops.map((art) => art.id).toList(), orderedIds);
-    expect(player.stops[1].isExhibited, isFalse);
+      final player = tester.widget<TourPlayerScreen>(
+        find.byType(TourPlayerScreen),
+      );
+      expect(player.stops.map((art) => art.id).toList(), orderedIds);
+      expect(player.stops[1].isExhibited, isFalse);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    plan.dispose();
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      plan.dispose();
+    },
+  );
 
   test('a structured plan can contain more than twenty stops', () {
     final ids = List<int>.generate(25, (index) => index + 1);

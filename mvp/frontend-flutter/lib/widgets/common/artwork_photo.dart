@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../config/app_config.dart';
-import '../models/artwork.dart';
+import '../../config/app_config.dart';
+import '../../models/artwork.dart';
 
 /// Mostra la foto dell'opera provando prima il bundle locale (`assets/images/artworks/<code>.jpg`),
 /// poi l'eventuale `imageUrl` remoto, e infine un placeholder pulito.
@@ -65,8 +65,8 @@ class ArtworkPhoto extends StatelessWidget {
   }
 
   Widget _fallback() {
-    final isCompact = (width != null && width! < 56) ||
-        (height != null && height! < 56);
+    final isCompact =
+        (width != null && width! < 56) || (height != null && height! < 56);
 
     return Container(
       width: width,

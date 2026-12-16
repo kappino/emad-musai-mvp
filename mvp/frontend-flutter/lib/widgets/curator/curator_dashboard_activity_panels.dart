@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
+import '../../models/artwork.dart';
 
 /// Curated tours list. Data loading and deletion remain owned by the dashboard.
 class CuratorToursPanel extends StatelessWidget {
@@ -162,10 +162,7 @@ class CuratorDoubtsPanel extends StatelessWidget {
               ),
               subtitle: Text(
                 _metaLine(doubt),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF78716C),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF78716C)),
               ),
               trailing: Wrap(
                 spacing: 6,

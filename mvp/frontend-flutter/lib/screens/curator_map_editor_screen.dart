@@ -90,7 +90,8 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
     final current = _txCtrl.value.getMaxScaleOnAxis();
     final next = (current * factor).clamp(1.0, 4.0);
     final ratio = next / current;
-    _txCtrl.value = _txCtrl.value.clone()..scaleByDouble(ratio, ratio, ratio, 1.0);
+    _txCtrl.value = _txCtrl.value.clone()
+      ..scaleByDouble(ratio, ratio, ratio, 1.0);
   }
 
   MapNode? _hitNode(double nx, double ny) {
@@ -137,7 +138,9 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
       }
       if (_selectedFromNodeId == null) {
         setState(() => _selectedFromNodeId = hit.id);
-        _snack('Nodo sorgente: ${hit.label}. Tocca il secondo nodo per collegare.');
+        _snack(
+          'Nodo sorgente: ${hit.label}. Tocca il secondo nodo per collegare.',
+        );
       } else if (_selectedFromNodeId == hit.id) {
         setState(() => _selectedFromNodeId = null);
       } else {
@@ -150,7 +153,8 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
           fromNodeId: fromNode.id,
           toNodeId: hit.id,
           weight: weight,
-          requiresStairs: fromNode.nodeType == 'stairs' || hit.nodeType == 'stairs',
+          requiresStairs:
+              fromNode.nodeType == 'stairs' || hit.nodeType == 'stairs',
         );
         setState(() => _selectedFromNodeId = null);
       }
@@ -177,7 +181,10 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('Nuovo nodo planimetria', style: TextStyle(fontSize: 16)),
+          title: const Text(
+            'Nuovo nodo planimetria',
+            style: TextStyle(fontSize: 16),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -185,10 +192,22 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
                 initialValue: nodeType,
                 decoration: const InputDecoration(labelText: 'Tipo nodo'),
                 items: const [
-                  DropdownMenuItem(value: 'room', child: Text('Sala (area circolare)')),
-                  DropdownMenuItem(value: 'entrance', child: Text('Ingresso / Atrio')),
-                  DropdownMenuItem(value: 'stairs', child: Text('Scale / Scalone')),
-                  DropdownMenuItem(value: 'elevator', child: Text('Ascensore (accessibile)')),
+                  DropdownMenuItem(
+                    value: 'room',
+                    child: Text('Sala (area circolare)'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'entrance',
+                    child: Text('Ingresso / Atrio'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'stairs',
+                    child: Text('Scale / Scalone'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'elevator',
+                    child: Text('Ascensore (accessibile)'),
+                  ),
                 ],
                 onChanged: (v) => setDlg(() => nodeType = v ?? 'room'),
               ),
@@ -213,15 +232,24 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
                         onChanged: (v) => setDlg(() => radius = v),
                       ),
                     ),
-                    Text('${(radius * 100).round()}%', style: const TextStyle(fontSize: 12)),
+                    Text(
+                      '${(radius * 100).round()}%',
+                      style: const TextStyle(fontSize: 12),
+                    ),
                   ],
                 ),
               ],
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annulla')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salva nodo')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Annulla'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Salva nodo'),
+            ),
           ],
         ),
       ),
@@ -232,13 +260,13 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
     setState(() => _busy = true);
     try {
       final created = await context.read<MuseumRepository>().createMapNode(
-            floor: _floor,
-            label: label,
-            nodeType: nodeType,
-            x: nx,
-            y: ny,
-            radius: radius,
-          );
+        floor: _floor,
+        label: label,
+        nodeType: nodeType,
+        x: nx,
+        y: ny,
+        radius: radius,
+      );
       if (!mounted) return;
       setState(() {
         _nodes = [..._nodes, created];
@@ -260,11 +288,11 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
     setState(() => _busy = true);
     try {
       final created = await context.read<MuseumRepository>().createMapEdge(
-            fromNodeId: fromNodeId,
-            toNodeId: toNodeId,
-            weight: weight,
-            requiresStairs: requiresStairs,
-          );
+        fromNodeId: fromNodeId,
+        toNodeId: toNodeId,
+        weight: weight,
+        requiresStairs: requiresStairs,
+      );
       if (!mounted) return;
       setState(() {
         _edges = [..._edges, created];
@@ -317,13 +345,23 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
 
   Future<void> _promptCrossFloorLink() async {
     final currentVerticals = _nodes
-        .where((n) => n.floor == _floor && (n.nodeType == 'stairs' || n.nodeType == 'elevator'))
+        .where(
+          (n) =>
+              n.floor == _floor &&
+              (n.nodeType == 'stairs' || n.nodeType == 'elevator'),
+        )
         .toList();
     final otherVerticals = _nodes
-        .where((n) => n.floor != _floor && (n.nodeType == 'stairs' || n.nodeType == 'elevator'))
+        .where(
+          (n) =>
+              n.floor != _floor &&
+              (n.nodeType == 'stairs' || n.nodeType == 'elevator'),
+        )
         .toList();
     if (currentVerticals.isEmpty || otherVerticals.isEmpty) {
-      _snack('Aggiungi almeno un nodo Scale o Ascensore su questo piano e su un altro piano.');
+      _snack(
+        'Aggiungi almeno un nodo Scale o Ascensore su questo piano e su un altro piano.',
+      );
       return;
     }
     var fromId = currentVerticals.first.id;
@@ -332,7 +370,10 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('Collega tra piani diversi', style: TextStyle(fontSize: 16)),
+          title: const Text(
+            'Collega tra piani diversi',
+            style: TextStyle(fontSize: 16),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -341,19 +382,26 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
                 decoration: InputDecoration(labelText: 'Da piano $_floor'),
                 items: [
                   for (final n in currentVerticals)
-                    DropdownMenuItem(value: n.id, child: Text('${n.label} (${n.nodeType})')),
+                    DropdownMenuItem(
+                      value: n.id,
+                      child: Text('${n.label} (${n.nodeType})'),
+                    ),
                 ],
                 onChanged: (v) => setDlg(() => fromId = v ?? fromId),
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<int>(
                 initialValue: toId,
-                decoration: const InputDecoration(labelText: 'A nodo su altro piano'),
+                decoration: const InputDecoration(
+                  labelText: 'A nodo su altro piano',
+                ),
                 items: [
                   for (final n in otherVerticals)
                     DropdownMenuItem(
                       value: n.id,
-                      child: Text('Liv. ${n.floor} · ${n.label} (${n.nodeType})'),
+                      child: Text(
+                        'Liv. ${n.floor} · ${n.label} (${n.nodeType})',
+                      ),
                     ),
                 ],
                 onChanged: (v) => setDlg(() => toId = v ?? toId),
@@ -361,8 +409,14 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annulla')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Collega')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Annulla'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Collega'),
+            ),
           ],
         ),
       ),
@@ -390,7 +444,9 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
         _edges = graph.edges;
         _busy = false;
       });
-      _snack('Pre-caricati ${graph.nodes.length} nodi e ${graph.edges.length} collegamenti dal catalogo.');
+      _snack(
+        'Pre-caricati ${graph.nodes.length} nodi e ${graph.edges.length} collegamenti dal catalogo.',
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -401,7 +457,9 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final isUffizi = widget.museumId == 'uffizi';
-    final floorNodes = _nodes.where((n) => n.floor == _floor).toList(growable: false);
+    final floorNodes = _nodes
+        .where((n) => n.floor == _floor)
+        .toList(growable: false);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Editor Mappa & Nodi'),
@@ -416,8 +474,16 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
             onPressed: _promptCrossFloorLink,
             icon: const Icon(Icons.elevator_outlined),
           ),
-          IconButton(tooltip: 'Zoom +', onPressed: () => _zoomBy(1.4), icon: const Icon(Icons.zoom_in)),
-          IconButton(tooltip: 'Zoom -', onPressed: () => _zoomBy(1 / 1.4), icon: const Icon(Icons.zoom_out)),
+          IconButton(
+            tooltip: 'Zoom +',
+            onPressed: () => _zoomBy(1.4),
+            icon: const Icon(Icons.zoom_in),
+          ),
+          IconButton(
+            tooltip: 'Zoom -',
+            onPressed: () => _zoomBy(1 / 1.4),
+            icon: const Icon(Icons.zoom_out),
+          ),
           IconButton(
             tooltip: 'Reset zoom',
             onPressed: () => _txCtrl.value = Matrix4.identity(),
@@ -482,18 +548,15 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-            child: Text(
-              switch (_mode) {
-                _MapEditMode.addNode =>
-                  'Tocca un punto sulla planimetria per creare una Sala, Ingresso, Scale o Ascensore (${floorNodes.length} nodi su questo piano).',
-                _MapEditMode.linkNodes => _selectedFromNodeId == null
+            child: Text(switch (_mode) {
+              _MapEditMode.addNode =>
+                'Tocca un punto sulla planimetria per creare una Sala, Ingresso, Scale o Ascensore (${floorNodes.length} nodi su questo piano).',
+              _MapEditMode.linkNodes =>
+                _selectedFromNodeId == null
                     ? 'Tocca il primo nodo e poi il secondo per collegarli (o usa l\'icona Ascensore in alto per collegare tra piani).'
                     : 'Ora tocca il nodo di destinazione per completare il collegamento.',
-                _MapEditMode.deleteItem =>
-                  'Tocca un nodo o il punto medio di un collegamento per eliminarlo.',
-              },
-              style: const TextStyle(fontSize: 12, color: MuseumTheme.mutedInk),
-            ),
+              _MapEditMode.deleteItem => 'Tocca un nodo o il punto medio di un collegamento per eliminarlo.',
+            }, style: const TextStyle(fontSize: 12, color: MuseumTheme.mutedInk)),
           ),
           Expanded(
             child: _loading
@@ -515,14 +578,23 @@ class _CuratorMapEditorScreenState extends State<CuratorMapEditorScreen> {
                                 maxScale: 4.0,
                                 child: GestureDetector(
                                   onTapDown: (d) {
-                                    final nx = (d.localPosition.dx / w).clamp(0.01, 0.99);
-                                    final ny = (d.localPosition.dy / h).clamp(0.01, 0.99);
+                                    final nx = (d.localPosition.dx / w).clamp(
+                                      0.01,
+                                      0.99,
+                                    );
+                                    final ny = (d.localPosition.dy / h).clamp(
+                                      0.01,
+                                      0.99,
+                                    );
                                     _handleMapTap(nx, ny);
                                   },
                                   child: Stack(
                                     fit: StackFit.expand,
                                     children: [
-                                      Image.asset(_floorAsset(), fit: BoxFit.fill),
+                                      Image.asset(
+                                        _floorAsset(),
+                                        fit: BoxFit.fill,
+                                      ),
                                       CustomPaint(
                                         painter: _MapGraphPainter(
                                           nodes: _nodes,
@@ -569,11 +641,14 @@ class _MapGraphPainter extends CustomPainter {
     for (final e in edges) {
       final a = byId[e.fromNodeId];
       final b = byId[e.toNodeId];
-      if (a == null || b == null || a.floor != floor || b.floor != floor) continue;
+      if (a == null || b == null || a.floor != floor || b.floor != floor)
+        continue;
       final p1 = Offset(a.x * size.width, a.y * size.height);
       final p2 = Offset(b.x * size.width, b.y * size.height);
       final paint = Paint()
-        ..color = e.requiresStairs ? const Color(0xFFE65100) : const Color(0xFF1565C0)
+        ..color = e.requiresStairs
+            ? const Color(0xFFE65100)
+            : const Color(0xFF1565C0)
         ..strokeWidth = 2.4;
       canvas.drawLine(p1, p2, paint);
     }

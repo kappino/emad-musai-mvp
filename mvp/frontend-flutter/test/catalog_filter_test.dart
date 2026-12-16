@@ -61,10 +61,7 @@ void main() {
 
   group('CatalogFilter.apply', () {
     test('scopes results to the active museum and preserves source order', () {
-      final result = CatalogFilter.apply(
-        artworks: catalog,
-        museumId: 'mann',
-      );
+      final result = CatalogFilter.apply(artworks: catalog, museumId: 'mann');
 
       expect(result.map((artwork) => artwork.id), [1, 2, 3]);
     });

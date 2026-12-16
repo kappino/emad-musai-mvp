@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
 import 'package:musai_app/services/voice_guide_service.dart';
-import 'package:musai_app/widgets/tour_player_panels.dart';
-import 'package:musai_app/widgets/tour_player_sheets.dart';
+import 'package:musai_app/widgets/tour_player/tour_player_panels.dart';
+import 'package:musai_app/widgets/tour_player/tour_player_sheets.dart';
 
 Artwork _artwork(
   int id,
@@ -45,9 +45,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: TourPlayerArtworkView(artwork: artwork),
-          ),
+          home: Scaffold(body: TourPlayerArtworkView(artwork: artwork)),
         ),
       );
 
@@ -97,7 +95,10 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('Prossima tappa: Toro Farnese'), findsOneWidget);
+      expect(
+        find.textContaining('Prossima tappa: Toro Farnese'),
+        findsOneWidget,
+      );
       expect(find.text('Perché è importante?'), findsOneWidget);
 
       await tester.tap(find.textContaining('Prossima tappa: Toro Farnese'));
@@ -189,19 +190,19 @@ void main() {
             body: StatefulBuilder(
               builder: (context, setState) => TourPlayerComposer(
                 controller: controller,
-              accent: Colors.blue,
-              isListening: false,
-              isAsking: false,
-              currentStep: 1,
-              totalSteps: 3,
-              nextArtwork: _artwork(2, 'Toro Farnese'),
-              isLastStep: false,
-              onToggleDictation: () {},
-              onSend: () => sent = true,
+                accent: Colors.blue,
+                isListening: false,
+                isAsking: false,
+                currentStep: 1,
+                totalSteps: 3,
+                nextArtwork: _artwork(2, 'Toro Farnese'),
+                isLastStep: false,
+                onToggleDictation: () {},
+                onSend: () => sent = true,
                 onInputChanged: () => setState(() {}),
-              onSubmit: (_) {},
-              onOpenStops: () => openedStops = true,
-              onOpenMap: () => openedMap = true,
+                onSubmit: (_) {},
+                onOpenStops: () => openedStops = true,
+                onOpenMap: () => openedMap = true,
                 onAdvance: () => advanced = true,
               ),
             ),
@@ -301,5 +302,4 @@ void main() {
       expect(selectedTone, 'kids');
     });
   });
-
 }

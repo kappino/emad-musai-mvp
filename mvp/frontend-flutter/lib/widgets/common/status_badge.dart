@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
+import '../../models/artwork.dart';
 
 class StatusBadge extends StatelessWidget {
   final Artwork? artwork;

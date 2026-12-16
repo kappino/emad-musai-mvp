@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
-import 'status_badge.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
+import '../common/status_badge.dart';
 
 /// Presentation-only KPI strip. The dashboard owns the values and their source.
 class CuratorDashboardKpiStrip extends StatelessWidget {
@@ -183,8 +183,8 @@ class CuratorArtworkCatalogCard extends StatelessWidget {
     final room = artwork.room.replaceAll(' (Open Data)', '');
     if (artwork.hasVerifiedRoom) return '${artwork.floorLabel} · $room';
 
-    final label = artwork.room.isEmpty ||
-            artwork.room.startsWith('Da posizionare')
+    final label =
+        artwork.room.isEmpty || artwork.room.startsWith('Da posizionare')
         ? 'Sala da assegnare'
         : 'Da verificare: $room';
     return '${artwork.floorLabel} · $label';
@@ -278,10 +278,7 @@ class CuratorArtworkCatalogCard extends StatelessWidget {
                     child: Text('Segna In restauro'),
                   ),
                   PopupMenuDivider(),
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Text('Modifica scheda'),
-                  ),
+                  PopupMenuItem(value: 'edit', child: Text('Modifica scheda')),
                 ],
               ),
             ],

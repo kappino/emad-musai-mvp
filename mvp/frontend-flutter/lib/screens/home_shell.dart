@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/curator_auth_provider.dart';
 import '../providers/visit_plan_provider.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/museum_assistant_sheet.dart';
+import '../widgets/assistant/museum_assistant_sheet.dart';
 import 'catalog_screen.dart';
 import 'curator_dashboard_screen.dart';
 import 'curator_login_screen.dart';

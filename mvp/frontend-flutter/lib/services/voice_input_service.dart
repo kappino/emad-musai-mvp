@@ -77,7 +77,8 @@ class VoiceInputService {
         return null;
       } catch (_) {
         _transcribing = false;
-        const err = 'Impossibile trascrivere l\'audio. Controlla la connessione.';
+        const err =
+            'Impossibile trascrivere l\'audio. Controlla la connessione.';
         onError?.call(err);
         return err;
       }

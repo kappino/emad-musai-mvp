@@ -5,7 +5,7 @@ import '../models/artwork.dart';
 import '../providers/curator_auth_provider.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
-import '../widgets/artwork_photo.dart';
+import '../widgets/common/artwork_photo.dart';
 
 class CuratorTourEditorScreen extends StatefulWidget {
   final List<Artwork> allArtworks;
@@ -60,9 +60,8 @@ class _CuratorTourEditorScreenState extends State<CuratorTourEditorScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _generatingAi = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Errore AI: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Errore AI: $e')));
     }
   }
 
@@ -230,8 +229,7 @@ class _CuratorTourEditorScreenState extends State<CuratorTourEditorScreen> {
                   controller: _searchCtrl,
                   onChanged: (v) => setState(() => _query = v),
                   decoration: const InputDecoration(
-                    hintText:
-                        'Filtra opere da includere (es. Pompei, Bronzo, Sala 11)...',
+                    hintText: 'Filtra opere da includere (es. Pompei, Bronzo, Sala 11)...',
                     prefixIcon: Icon(Icons.search, size: 19),
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(

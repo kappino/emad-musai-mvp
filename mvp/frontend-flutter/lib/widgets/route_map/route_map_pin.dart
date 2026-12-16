@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
+import '../../models/artwork.dart';
 
 /// Marker for a group of artworks sharing nearby map coordinates.
 ///
@@ -28,7 +28,6 @@ class RouteArtworkClusterPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     final anchor = cluster.first;
     final focusStop = cluster
         .map((a) => stopByArtId[a.id])

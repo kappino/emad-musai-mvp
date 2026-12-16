@@ -6,12 +6,12 @@ import '../providers/curator_auth_provider.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/curator_opendata_sheet.dart';
-import '../widgets/curator_report_sheet.dart';
-import '../widgets/curator_dashboard_panels.dart';
-import '../widgets/curator_dashboard_activity_panels.dart';
-import '../widgets/curator_dashboard_overview.dart';
-import '../widgets/simple_markdown_text.dart';
+import '../widgets/curator/curator_opendata_sheet.dart';
+import '../widgets/curator/curator_report_sheet.dart';
+import '../widgets/curator/curator_dashboard_panels.dart';
+import '../widgets/curator/curator_dashboard_activity_panels.dart';
+import '../widgets/curator/curator_dashboard_overview.dart';
+import '../widgets/common/simple_markdown_text.dart';
 import '../utils/curator_catalog.dart';
 import 'admin_settings_screen.dart';
 import 'curator_artwork_editor_screen.dart';
@@ -131,10 +131,8 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
         backgroundColor: Colors.white,
         isScrollControlled: true,
         shape: MuseumTheme.sheetShape,
-        builder: (_) => CuratorReportSheet(
-          report: report,
-          museumLabel: auth.museumLabel,
-        ),
+        builder: (_) =>
+            CuratorReportSheet(report: report, museumLabel: auth.museumLabel),
       );
     } catch (e) {
       if (!mounted) return;
@@ -320,7 +318,8 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
               await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => CuratorMapEditorScreen(museumId: curatorMuseumId),
+                  builder: (_) =>
+                      CuratorMapEditorScreen(museumId: curatorMuseumId),
                 ),
               );
               if (mounted) _load();
@@ -463,8 +462,7 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
             unavailableCount: unavailCount,
             unmappedCount: unmappedCount,
             onQueryChanged: (value) => setState(() => _catalogQuery = value),
-            onFilterChanged: (value) =>
-                setState(() => _catalogFilter = value),
+            onFilterChanged: (value) => setState(() => _catalogFilter = value),
           ),
           Expanded(
             child: filtered.isEmpty
@@ -495,6 +493,4 @@ class _CuratorDashboardScreenState extends State<CuratorDashboardScreen> {
       ),
     );
   }
-
-
 }

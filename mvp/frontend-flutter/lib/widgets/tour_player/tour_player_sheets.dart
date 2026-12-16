@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
 
 /// Displays the complete stop sequence and returns the selected page index.
 ///
@@ -65,9 +65,9 @@ void showTourStopsSheet({
                   subtitle: Text(
                     artwork.isExhibited
                         ? '${artwork.floorLabel} · '
-                            '${artwork.room.split('·').first.trim()}'
+                              '${artwork.room.split('·').first.trim()}'
                         : '${artwork.statusLabel}'
-                            '${artwork.statusNote.isEmpty ? '' : ' · ${artwork.statusNote}'}',
+                              '${artwork.statusNote.isEmpty ? '' : ' · ${artwork.statusNote}'}',
                     style: TextStyle(
                       fontSize: 11.5,
                       color: artwork.isExhibited
@@ -117,10 +117,7 @@ void showTourStyleSheet({
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Lingua e stile',
-              style: MuseumTheme.serifTitle(size: 17),
-            ),
+            Text('Lingua e stile', style: MuseumTheme.serifTitle(size: 17)),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,

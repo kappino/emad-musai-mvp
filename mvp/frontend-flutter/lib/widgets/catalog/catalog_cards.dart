@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
-import 'status_badge.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
+import '../common/status_badge.dart';
 
 class TourPosterData {
   final String title;

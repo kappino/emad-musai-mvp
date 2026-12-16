@@ -10,10 +10,10 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/route_map_panels.dart';
-import '../widgets/route_map_pin.dart';
-import '../widgets/route_map_sheets.dart';
-import '../widgets/route_map_widgets.dart';
+import '../widgets/route_map/route_map_panels.dart';
+import '../widgets/route_map/route_map_pin.dart';
+import '../widgets/route_map/route_map_sheets.dart';
+import '../widgets/route_map/route_map_widgets.dart';
 import 'artwork_detail_screen.dart';
 import 'tour_player_screen.dart';
 
@@ -300,17 +300,16 @@ class _RouteMapScreenState extends State<RouteMapScreen>
         catalog: all,
       );
     } else {
-      focusArtworks = all
-          .where((artwork) => plan.focusIds.contains(artwork.id))
-          .toList()
-        ..sort((a, b) {
-          final floorOrder = isUffizi
-              ? b.floor.compareTo(a.floor)
-              : a.floor.compareTo(b.floor);
-          return floorOrder != 0
-              ? floorOrder
-              : a.roomOrder.compareTo(b.roomOrder);
-        });
+      focusArtworks =
+          all.where((artwork) => plan.focusIds.contains(artwork.id)).toList()
+            ..sort((a, b) {
+              final floorOrder = isUffizi
+                  ? b.floor.compareTo(a.floor)
+                  : a.floor.compareTo(b.floor);
+              return floorOrder != 0
+                  ? floorOrder
+                  : a.roomOrder.compareTo(b.roomOrder);
+            });
     }
 
     final stops = <RouteStop>[];
@@ -335,14 +334,15 @@ class _RouteMapScreenState extends State<RouteMapScreen>
     }
 
     final availableStops = stops.where((s) => s.available).toList();
-    final needsAttention = focusArtworks
-        .where(
-          (art) =>
-              (!art.isExhibited || !art.hasMappedLocation) &&
-              !plan.isVisited(art.id),
-        )
-        .toList()
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final needsAttention =
+        focusArtworks
+            .where(
+              (art) =>
+                  (!art.isExhibited || !art.hasMappedLocation) &&
+                  !plan.isVisited(art.id),
+            )
+            .toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     final excludedIds = {...plan.focusIds, ...plan.visitedIds};
     Artwork? missingArtwork;
     Artwork? replacement;
@@ -597,8 +597,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                     int? nextRouteFloor;
                                     int? prevRouteFloor;
                                     if (floorAvailable.isNotEmpty) {
-                                      final lastStep =
-                                          floorAvailable.last.step;
+                                      final lastStep = floorAvailable.last.step;
                                       final firstStep =
                                           floorAvailable.first.step;
                                       final after = availableAll
@@ -653,25 +652,23 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                                   Positioned.fill(
                                                     child: IgnorePointer(
                                                       child: CustomPaint(
-                                                        painter:
-                                                            RouteOverlayPainter(
-                                                              floor:
-                                                                  _activeFloor,
-                                                              routeStops:
-                                                                  floorStops,
-                                                              startLandmark:
-                                                                  currentStart,
-                                                              exitTransition:
-                                                                  nextRouteFloor !=
-                                                                      null
-                                                                  ? transitionOffset
-                                                                  : null,
-                                                              entryTransition:
-                                                                  prevRouteFloor !=
-                                                                      null
-                                                                  ? transitionOffset
-                                                                  : null,
-                                                            ),
+                                                        painter: RouteOverlayPainter(
+                                                          floor: _activeFloor,
+                                                          routeStops:
+                                                              floorStops,
+                                                          startLandmark:
+                                                              currentStart,
+                                                          exitTransition:
+                                                              nextRouteFloor !=
+                                                                  null
+                                                              ? transitionOffset
+                                                              : null,
+                                                          entryTransition:
+                                                              prevRouteFloor !=
+                                                                  null
+                                                              ? transitionOffset
+                                                              : null,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
@@ -713,7 +710,8 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                                       cluster: cluster,
                                                       stopByArtId: stopByArtId,
                                                       isVisited: plan.isVisited,
-                                                      selectedArtworkId: _selectedArtworkId,
+                                                      selectedArtworkId:
+                                                          _selectedArtworkId,
                                                       width: contentW,
                                                       height: contentH,
                                                       onTap: () =>
@@ -1155,5 +1153,4 @@ class _RouteMapScreenState extends State<RouteMapScreen>
             ),
     );
   }
-
 }

@@ -8,7 +8,7 @@ import '../models/map_graph.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/simple_markdown_text.dart';
+import '../widgets/common/simple_markdown_text.dart';
 
 class CuratorArtworkEditorScreen extends StatefulWidget {
   final Artwork? existing;
@@ -198,7 +198,12 @@ class _CuratorArtworkEditorScreenState
     final floorArtworks = context
         .read<VisitPlanProvider>()
         .allArtworks
-        .where((a) => a.floor == _floor && a.id != widget.existing?.id && !a.room.contains('(Open Data)'))
+        .where(
+          (a) =>
+              a.floor == _floor &&
+              a.id != widget.existing?.id &&
+              !a.room.contains('(Open Data)'),
+        )
         .toList();
     List<MapNode> roomNodes = const [];
     try {
@@ -214,7 +219,8 @@ class _CuratorArtworkEditorScreenState
       final current = txCtrl.value.getMaxScaleOnAxis();
       final next = (current * factor).clamp(1.0, 4.0);
       final ratio = next / current;
-      txCtrl.value = txCtrl.value.clone()..scaleByDouble(ratio, ratio, ratio, 1.0);
+      txCtrl.value = txCtrl.value.clone()
+        ..scaleByDouble(ratio, ratio, ratio, 1.0);
     }
 
     final confirmed = await showDialog<bool>(
@@ -226,7 +232,10 @@ class _CuratorArtworkEditorScreenState
               Expanded(
                 child: Text(
                   'Tocca la planimetria (${_floorLabel(_floor)})',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               IconButton(
@@ -270,8 +279,14 @@ class _CuratorArtworkEditorScreenState
                           maxScale: 4.0,
                           child: GestureDetector(
                             onTapDown: (details) {
-                              final nx = (details.localPosition.dx / w).clamp(0.02, 0.98);
-                              final ny = (details.localPosition.dy / h).clamp(0.02, 0.98);
+                              final nx = (details.localPosition.dx / w).clamp(
+                                0.02,
+                                0.98,
+                              );
+                              final ny = (details.localPosition.dy / h).clamp(
+                                0.02,
+                                0.98,
+                              );
                               Artwork? nearest;
                               var bestDistSq = 0.04 * 0.04;
                               for (final a in floorArtworks) {
@@ -287,7 +302,8 @@ class _CuratorArtworkEditorScreenState
                                 if (nearest != null) {
                                   tempX = nearest.mapX;
                                   tempY = nearest.mapY;
-                                  snappedRoom = !nearest.room.contains('(Open Data)')
+                                  snappedRoom =
+                                      !nearest.room.contains('(Open Data)')
                                       ? nearest.room
                                       : null;
                                 } else {
@@ -297,7 +313,8 @@ class _CuratorArtworkEditorScreenState
                                   var bestZoneDist = double.infinity;
                                   for (final zn in roomNodes) {
                                     final d = math.sqrt(
-                                      math.pow(zn.x - nx, 2) + math.pow(zn.y - ny, 2),
+                                      math.pow(zn.x - nx, 2) +
+                                          math.pow(zn.y - ny, 2),
                                     );
                                     if (d <= zn.radius && d < bestZoneDist) {
                                       bestZoneDist = d;
@@ -311,7 +328,10 @@ class _CuratorArtworkEditorScreenState
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
-                                Image.asset(_mapAssetForFloor(), fit: BoxFit.fill),
+                                Image.asset(
+                                  _mapAssetForFloor(),
+                                  fit: BoxFit.fill,
+                                ),
                                 for (final zn in roomNodes)
                                   Positioned(
                                     left: (zn.x - zn.radius) * w,
@@ -321,10 +341,12 @@ class _CuratorArtworkEditorScreenState
                                         width: zn.radius * 2 * w,
                                         height: zn.radius * 2 * w,
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF9B2B23).withValues(alpha: 0.12),
+                                          color: const Color(0xFF9B2B23)
+                                              .withValues(alpha: 0.12),
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: const Color(0xFF9B2B23).withValues(alpha: 0.45),
+                                            color: const Color(0xFF9B2B23)
+                                                .withValues(alpha: 0.45),
                                             width: 1,
                                           ),
                                         ),
@@ -339,9 +361,14 @@ class _CuratorArtworkEditorScreenState
                                       width: 8,
                                       height: 8,
                                       decoration: BoxDecoration(
-                                        color: Colors.black.withValues(alpha: 0.45),
+                                        color: Colors.black.withValues(
+                                          alpha: 0.45,
+                                        ),
                                         shape: BoxShape.circle,
-                                        border: Border.all(color: Colors.white, width: 1),
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 1,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -369,8 +396,12 @@ class _CuratorArtworkEditorScreenState
                       : 'Nuovo pin libero (${(tempX * 100).round()}%, ${(tempY * 100).round()}%) · Pizzica o usa +/- per zoomare',
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: snappedRoom != null ? FontWeight.w600 : FontWeight.normal,
-                    color: snappedRoom != null ? const Color(0xFF2E7D32) : Colors.black54,
+                    fontWeight: snappedRoom != null
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                    color: snappedRoom != null
+                        ? const Color(0xFF2E7D32)
+                        : Colors.black54,
                   ),
                 ),
               ],
@@ -514,8 +545,7 @@ class _CuratorArtworkEditorScreenState
             controller: _rawNotes,
             maxLines: 3,
             decoration: const InputDecoration(
-              labelText:
-                  'Appunti grezzi o dubbi da integrare (facoltativo su opere Open Data)',
+              labelText: 'Appunti grezzi o dubbi da integrare (facoltativo su opere Open Data)',
               alignLabelWithHint: true,
             ),
           ),

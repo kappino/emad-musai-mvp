@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
 
 Future<void> showToursSelectionSheet({
   required BuildContext context,

@@ -356,9 +356,13 @@ class CuratorReport {
   final int unaskedExhibitedArtworks;
   final Map<String, int> languagesBreakdown;
   final Map<String, int> tonesBreakdown;
-  final List<({int artworkId, String title, String room, int questions, int gaps})>
+  final List<
+    ({int artworkId, String title, String room, int questions, int gaps})
+  >
   topArtworks;
-  final List<({int artworkId, String title, String room, String question, String lang})>
+  final List<
+    ({int artworkId, String title, String room, String question, String lang})
+  >
   topGaps;
 
   const CuratorReport({

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../repositories/museum_repository.dart';
-import '../theme/museum_theme.dart';
+import '../../repositories/museum_repository.dart';
+import '../../theme/museum_theme.dart';
 
 /// Foglio modale per il curatore: interroga in tempo reale il portale Open Data
 /// Wikidata (SPARQL) per il museo attivo e consente di importare nuove opere
@@ -64,7 +64,10 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
     });
     try {
       final repo = context.read<MuseumRepository>();
-      final res = await repo.previewOpenData(qid: _qidCtrl.text.trim(), limit: 500);
+      final res = await repo.previewOpenData(
+        qid: _qidCtrl.text.trim(),
+        limit: 500,
+      );
       final raw = (res['candidates'] as List?) ?? const [];
       final list = raw
           .map((e) => (e as Map).cast<String, dynamic>())
@@ -116,16 +119,16 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _importing = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Errore importazione: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Errore importazione: $e')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final newCount =
-        _candidates.where((c) => c['already_imported'] != true).length;
+    final newCount = _candidates
+        .where((c) => c['already_imported'] != true)
+        .length;
 
     return SafeArea(
       child: DraggableScrollableSheet(
@@ -176,7 +179,8 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
               const SizedBox(height: 10),
               TextField(
                 controller: _searchCtrl,
-                onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+                onChanged: (v) =>
+                    setState(() => _query = v.trim().toLowerCase()),
                 decoration: const InputDecoration(
                   hintText: 'Cerca per nome o autore...',
                   prefixIcon: Icon(Icons.search_rounded, size: 18),
@@ -214,57 +218,64 @@ class _CuratorOpenDataSheetState extends State<_CuratorOpenDataSheet> {
                     builder: (_) {
                       final filtered = _query.isEmpty
                           ? _candidates
-                          : _candidates.where((c) {
-                              final t = (c['title'] ?? '').toString().toLowerCase();
-                              final a = (c['artist'] ?? '').toString().toLowerCase();
-                              return t.contains(_query) || a.contains(_query);
-                            }).toList(growable: false);
+                          : _candidates
+                                .where((c) {
+                                  final t = (c['title'] ?? '')
+                                      .toString()
+                                      .toLowerCase();
+                                  final a = (c['artist'] ?? '')
+                                      .toString()
+                                      .toLowerCase();
+                                  return t.contains(_query) ||
+                                      a.contains(_query);
+                                })
+                                .toList(growable: false);
                       return ListView.separated(
                         controller: scrollCtrl,
                         itemCount: filtered.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (_, i) {
                           final c = filtered[i];
-                      final qid = (c['qid'] ?? '').toString();
-                      final already = c['already_imported'] == true;
-                      final checked = _selectedQids.contains(qid);
-                      return CheckboxListTile(
-                        dense: true,
-                        value: already ? true : checked,
-                        onChanged: already
-                            ? null
-                            : (v) => setState(() {
-                                if (v == true) {
-                                  _selectedQids.add(qid);
-                                } else {
-                                  _selectedQids.remove(qid);
-                                }
-                              }),
-                        title: Text(
-                          (c['title'] ?? '').toString(),
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          '${c['artist']} · ${c['period']} · $qid',
-                          style: const TextStyle(fontSize: 11.5),
-                        ),
-                        secondary: already
-                            ? const Chip(
-                                label: Text(
-                                  'In catalogo',
-                                  style: TextStyle(fontSize: 10.5),
-                                ),
-                              )
-                            : null,
+                          final qid = (c['qid'] ?? '').toString();
+                          final already = c['already_imported'] == true;
+                          final checked = _selectedQids.contains(qid);
+                          return CheckboxListTile(
+                            dense: true,
+                            value: already ? true : checked,
+                            onChanged: already
+                                ? null
+                                : (v) => setState(() {
+                                    if (v == true) {
+                                      _selectedQids.add(qid);
+                                    } else {
+                                      _selectedQids.remove(qid);
+                                    }
+                                  }),
+                            title: Text(
+                              (c['title'] ?? '').toString(),
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${c['artist']} · ${c['period']} · $qid',
+                              style: const TextStyle(fontSize: 11.5),
+                            ),
+                            secondary: already
+                                ? const Chip(
+                                    label: Text(
+                                      'In catalogo',
+                                      style: TextStyle(fontSize: 10.5),
+                                    ),
+                                  )
+                                : null,
+                          );
+                        },
                       );
                     },
-                  );
-                },
-              ),
-            ),
+                  ),
+                ),
                 const SizedBox(height: 10),
                 FilledButton(
                   onPressed: (_selectedQids.isEmpty || _importing)

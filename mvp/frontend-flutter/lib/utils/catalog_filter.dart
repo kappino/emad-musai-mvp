@@ -11,15 +11,17 @@ abstract final class CatalogFilter {
   }) {
     final normalizedQuery = query.trim().toLowerCase();
 
-    return artworks.where((artwork) {
-      if (artwork.museumId != museumId) return false;
-      if (floor != null && artwork.floor != floor) return false;
-      if (normalizedQuery.isEmpty) return true;
+    return artworks
+        .where((artwork) {
+          if (artwork.museumId != museumId) return false;
+          if (floor != null && artwork.floor != floor) return false;
+          if (normalizedQuery.isEmpty) return true;
 
-      return artwork.title.toLowerCase().contains(normalizedQuery) ||
-          artwork.artist.toLowerCase().contains(normalizedQuery) ||
-          artwork.room.toLowerCase().contains(normalizedQuery) ||
-          artwork.code.toLowerCase().contains(normalizedQuery);
-    }).toList(growable: false);
+          return artwork.title.toLowerCase().contains(normalizedQuery) ||
+              artwork.artist.toLowerCase().contains(normalizedQuery) ||
+              artwork.room.toLowerCase().contains(normalizedQuery) ||
+              artwork.code.toLowerCase().contains(normalizedQuery);
+        })
+        .toList(growable: false);
   }
 }

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../providers/visit_plan_provider.dart';
-import '../screens/artwork_detail_screen.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
-import 'status_badge.dart';
+import '../../models/artwork.dart';
+import '../../providers/visit_plan_provider.dart';
+import '../../screens/artwork_detail_screen.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
+import '../common/status_badge.dart';
 
 /// Mostra la lista di opere raggruppate nello stesso pin/sala sulla planimetria.
 void showRoomClusterSheet({

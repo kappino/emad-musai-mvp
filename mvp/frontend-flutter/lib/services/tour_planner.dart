@@ -178,7 +178,9 @@ class TourPlanner {
     required List<int> orderedIds,
     required Iterable<Artwork> catalog,
   }) {
-    final byId = <int, Artwork>{for (final artwork in catalog) artwork.id: artwork};
+    final byId = <int, Artwork>{
+      for (final artwork in catalog) artwork.id: artwork,
+    };
     final seen = <int>{};
     return [
       for (final id in orderedIds)
@@ -195,7 +197,9 @@ class TourPlanner {
     required int? minutesBudget,
     Set<int> mustIncludeIds = const {},
   }) {
-    final byId = <int, Artwork>{for (final artwork in allArtworks) artwork.id: artwork};
+    final byId = <int, Artwork>{
+      for (final artwork in allArtworks) artwork.id: artwork,
+    };
     final targetCount = switch (minutesBudget) {
       null => orderedArtworkIds.length,
       <= 30 => 5,
@@ -208,14 +212,20 @@ class TourPlanner {
     // lontani tra loro, perché questo creerebbe salti narrativi non dichiarati.
     final boundedCount = targetCount.clamp(0, orderedArtworkIds.length).toInt();
     var windowStart = 0;
-    if (boundedCount > 0 && mustIncludeIds.isNotEmpty &&
+    if (boundedCount > 0 &&
+        mustIncludeIds.isNotEmpty &&
         minutesBudget != null) {
       var bestMatches = -1;
       var bestCenterDistance = double.infinity;
-      for (var start = 0;
-          start <= orderedArtworkIds.length - boundedCount;
-          start++) {
-        final window = orderedArtworkIds.skip(start).take(boundedCount).toList();
+      for (
+        var start = 0;
+        start <= orderedArtworkIds.length - boundedCount;
+        start++
+      ) {
+        final window = orderedArtworkIds
+            .skip(start)
+            .take(boundedCount)
+            .toList();
         final matches = window.where(mustIncludeIds.contains).length;
         final center = start + (boundedCount - 1) / 2;
         final centerDistance = window
@@ -249,8 +259,8 @@ class TourPlanner {
       }
     }
 
-    final estimated = minutesBudget ??
-        math.max(180, (stops.length - unavailable.length) * 4);
+    final estimated =
+        minutesBudget ?? math.max(180, (stops.length - unavailable.length) * 4);
     final title = minutesBudget == null
         ? 'Audioguida ufficiale MANN · completa'
         : 'Audioguida ufficiale MANN · $minutesBudget min';
@@ -262,5 +272,4 @@ class TourPlanner {
       estimatedMinutes: estimated,
     );
   }
-
 }

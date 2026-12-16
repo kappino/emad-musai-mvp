@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
 
 /// Bottom sheet Report Direzione Museale (KPI, lingue, registri, top opere, lacune schede + copia Markdown).
 class CuratorReportSheet extends StatelessWidget {
@@ -19,11 +19,19 @@ class CuratorReportSheet extends StatelessWidget {
     final b = StringBuffer()
       ..writeln('# Report Direzione — $museumLabel')
       ..writeln()
-      ..writeln('- **Opere esposte:** ${report.exhibitedArtworks}/${report.totalArtworks} (${report.unavailableArtworks} in prestito/restauro)')
-      ..writeln('- **Schede approfondite:** ${report.enrichedArtworks}/${report.totalArtworks}')
+      ..writeln(
+        '- **Opere esposte:** ${report.exhibitedArtworks}/${report.totalArtworks} (${report.unavailableArtworks} in prestito/restauro)',
+      )
+      ..writeln(
+        '- **Schede approfondite:** ${report.enrichedArtworks}/${report.totalArtworks}',
+      )
       ..writeln('- **Domande raccolte in sala:** ${report.totalQuestions}')
-      ..writeln('- **Lacune schede rilevate:** ${report.totalGaps} (${report.gapRatePct}%)')
-      ..writeln('- **Opere esposte senza domande:** ${report.unaskedExhibitedArtworks}');
+      ..writeln(
+        '- **Lacune schede rilevate:** ${report.totalGaps} (${report.gapRatePct}%)',
+      )
+      ..writeln(
+        '- **Opere esposte senza domande:** ${report.unaskedExhibitedArtworks}',
+      );
     if (report.languagesBreakdown.isNotEmpty) {
       b.writeln(
         '- **Lingue visitatori:** ${report.languagesBreakdown.entries.map((e) => '${e.key.toUpperCase()} ${e.value}').join(' · ')}',
@@ -32,13 +40,17 @@ class CuratorReportSheet extends StatelessWidget {
     if (report.topArtworks.isNotEmpty) {
       b.writeln('\n## Opere più interrogate');
       for (final a in report.topArtworks) {
-        b.writeln('- **${a.title}** (${a.room}): ${a.questions} domande (${a.gaps} lacune)');
+        b.writeln(
+          '- **${a.title}** (${a.room}): ${a.questions} domande (${a.gaps} lacune)',
+        );
       }
     }
     if (report.topGaps.isNotEmpty) {
       b.writeln('\n## Lacune prioritarie da integrare');
       for (final g in report.topGaps) {
-        b.writeln('- **${g.title}** [${g.lang.toUpperCase()}]: "${g.question}"');
+        b.writeln(
+          '- **${g.title}** [${g.lang.toUpperCase()}]: "${g.question}"',
+        );
       }
     }
     return b.toString();
@@ -126,7 +138,10 @@ class CuratorReportSheet extends StatelessWidget {
                 ),
                 if (report.languagesBreakdown.isNotEmpty) ...[
                   const SizedBox(height: 18),
-                  Text('Lingue e registri', style: MuseumTheme.serifTitle(size: 15.5)),
+                  Text(
+                    'Lingue e registri',
+                    style: MuseumTheme.serifTitle(size: 15.5),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -292,10 +307,7 @@ class _MiniStat extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11,
-                color: MuseumTheme.mutedInk,
-              ),
+              style: const TextStyle(fontSize: 11, color: MuseumTheme.mutedInk),
             ),
           ],
         ),

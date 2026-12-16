@@ -63,10 +63,7 @@ class CuratorDashboardOverview extends StatelessWidget {
               segments: [
                 const ButtonSegment(
                   value: 0,
-                  label: Text(
-                    'Opere',
-                    style: TextStyle(fontSize: 12.5),
-                  ),
+                  label: Text('Opere', style: TextStyle(fontSize: 12.5)),
                 ),
                 ButtonSegment(
                   value: 1,
@@ -77,15 +74,11 @@ class CuratorDashboardOverview extends StatelessWidget {
                 ),
                 const ButtonSegment(
                   value: 2,
-                  label: Text(
-                    'Dubbi',
-                    style: TextStyle(fontSize: 12.5),
-                  ),
+                  label: Text('Dubbi', style: TextStyle(fontSize: 12.5)),
                 ),
               ],
               selected: {selectedTab},
-              onSelectionChanged: (selection) =>
-                  onTabSelected(selection.first),
+              onSelectionChanged: (selection) => onTabSelected(selection.first),
             ),
           ),
         ],

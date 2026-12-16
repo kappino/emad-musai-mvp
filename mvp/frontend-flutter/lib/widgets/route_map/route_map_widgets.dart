@@ -2,10 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../models/map_landmarks.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
+import '../../models/artwork.dart';
+import '../../models/map_landmarks.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
 
 class MapZoomButton extends StatelessWidget {
   final IconData icon;
@@ -328,7 +328,11 @@ class RouteOverlayPainter extends CustomPainter {
         8.5,
         Paint()..color = const Color(0xFF1F5C4E).withValues(alpha: 0.22),
       );
-      canvas.drawCircle(startPoint, 5, Paint()..color = const Color(0xFF1F5C4E));
+      canvas.drawCircle(
+        startPoint,
+        5,
+        Paint()..color = const Color(0xFF1F5C4E),
+      );
       canvas.drawCircle(
         startPoint,
         5,

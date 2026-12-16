@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musai_app/widgets/catalog_cards.dart';
-import 'package:musai_app/widgets/catalog_controls.dart';
+import 'package:musai_app/widgets/catalog/catalog_cards.dart';
+import 'package:musai_app/widgets/catalog/catalog_controls.dart';
 
 void main() {
   group('CatalogSearchField', () {
@@ -47,7 +47,9 @@ void main() {
   });
 
   group('CatalogFloorFilterStrip', () {
-    testWidgets('renders selected floor and forwards selection', (tester) async {
+    testWidgets('renders selected floor and forwards selection', (
+      tester,
+    ) async {
       int? selectedFloor = 0;
       final options = <CatalogFloorOption>[
         (floor: null, label: 'Tutte (3)'),
@@ -68,7 +70,9 @@ void main() {
         ),
       );
 
-      final tabs = tester.widgetList<FilterTab>(find.byType(FilterTab)).toList();
+      final tabs = tester
+          .widgetList<FilterTab>(find.byType(FilterTab))
+          .toList();
       expect(tabs.map((tab) => tab.selected), [false, true, false]);
 
       await tester.tap(find.text('Livello 1 (1)'));

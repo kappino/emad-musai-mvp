@@ -9,7 +9,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
-import '../widgets/simple_markdown_text.dart';
+import '../widgets/common/simple_markdown_text.dart';
 
 String voiceLocaleForLanguage(String language) {
   final code = language.trim().toLowerCase().split(RegExp(r'[-_]')).first;
@@ -38,9 +38,10 @@ Map<String, String>? selectVoiceForLocale(
     final voiceLocale = item['locale']?.toString().trim() ?? '';
     if (name.isEmpty || voiceLocale.isEmpty) continue;
 
-    final normalizedVoiceLocale = voiceLocale
-        .toLowerCase()
-        .replaceAll('_', '-');
+    final normalizedVoiceLocale = voiceLocale.toLowerCase().replaceAll(
+      '_',
+      '-',
+    );
     final selected = {'name': name, 'locale': voiceLocale};
 
     if (normalizedVoiceLocale == normalizedLocale) return selected;
@@ -110,7 +111,9 @@ class VoiceGuideService {
     String language,
   ) async {
     final base = AppConfig.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
-    final uri = base.isEmpty ? Uri.parse('/api/tts') : Uri.parse('$base/api/tts');
+    final uri = base.isEmpty
+        ? Uri.parse('/api/tts')
+        : Uri.parse('$base/api/tts');
     try {
       final res = await http
           .post(
@@ -158,10 +161,10 @@ class VoiceGuideService {
 
     // Future.timeout does not cancel the underlying request: if neural TTS is
     // merely slow, its result is still cached and available on the next play.
-    final mp3 = await _fetchNeuralMp3(clean, language).timeout(
-      _neuralStartupBudget,
-      onTimeout: () => null,
-    );
+    final mp3 = await _fetchNeuralMp3(
+      clean,
+      language,
+    ).timeout(_neuralStartupBudget, onTimeout: () => null);
     if (mySession != _sessionId || !_speaking) return;
 
     if (mp3 != null) {
@@ -193,7 +196,9 @@ class VoiceGuideService {
           }
         });
         await _player.play(BytesSource(mp3, mimeType: 'audio/mpeg'));
-        _pollTimer = Timer.periodic(const Duration(milliseconds: 140), (_) async {
+        _pollTimer = Timer.periodic(const Duration(milliseconds: 140), (
+          _,
+        ) async {
           if (mySession != _sessionId || !_speaking) return;
           try {
             if (_totalDuration.inMilliseconds <= 0) {
@@ -410,9 +415,7 @@ class SpokenHighlightText extends StatelessWidget {
           return Text(clean, style: style);
         }
 
-        final weights = <double>[
-          for (final tok in tokens) _tokenWeight(tok),
-        ];
+        final weights = <double>[for (final tok in tokens) _tokenWeight(tok)];
         final totalWeight = weights.fold<double>(0.0, (a, b) => a + b);
         final target = ratio.clamp(0.0, 1.0) * totalWeight;
 
@@ -444,7 +447,8 @@ class SpokenHighlightText extends StatelessWidget {
           sentStart++;
         }
         var sentEnd = activeIdx;
-        while (sentEnd < tokens.length - 1 && !_isSentenceEnd(tokens[sentEnd])) {
+        while (sentEnd < tokens.length - 1 &&
+            !_isSentenceEnd(tokens[sentEnd])) {
           sentEnd++;
         }
 
@@ -460,10 +464,7 @@ class SpokenHighlightText extends StatelessWidget {
         final spans = <TextSpan>[];
         if (sentStart > 0) {
           spans.add(
-            TextSpan(
-              text: tokens.sublist(0, sentStart).join(),
-              style: style,
-            ),
+            TextSpan(text: tokens.sublist(0, sentStart).join(), style: style),
           );
         }
         spans.add(

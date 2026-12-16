@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
-import 'package:musai_app/widgets/artwork_photo.dart';
+import 'package:musai_app/widgets/common/artwork_photo.dart';
 
 Artwork _artwork(int id) => Artwork.fromJson({
   'id': id,
@@ -24,21 +24,9 @@ void main() {
         home: Scaffold(
           body: Row(
             children: [
-              ArtworkPhoto(
-                artwork: _artwork(1),
-                width: 26,
-                height: 26,
-              ),
-              ArtworkPhoto(
-                artwork: _artwork(2),
-                width: 42,
-                height: 42,
-              ),
-              ArtworkPhoto(
-                artwork: _artwork(3),
-                width: 80,
-                height: 80,
-              ),
+              ArtworkPhoto(artwork: _artwork(1), width: 26, height: 26),
+              ArtworkPhoto(artwork: _artwork(2), width: 42, height: 42),
+              ArtworkPhoto(artwork: _artwork(3), width: 80, height: 80),
             ],
           ),
         ),

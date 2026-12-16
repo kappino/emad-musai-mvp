@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../services/voice_input_service.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../services/voice_input_service.dart';
+import '../../theme/museum_theme.dart';
 import 'catalog_cards.dart';
 
 class VoiceTourBanner extends StatelessWidget {

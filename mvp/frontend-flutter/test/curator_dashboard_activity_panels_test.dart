@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
-import 'package:musai_app/widgets/curator_dashboard_activity_panels.dart';
+import 'package:musai_app/widgets/curator/curator_dashboard_activity_panels.dart';
 
 CuratedTour _tour() => const CuratedTour(
   id: 7,
@@ -82,7 +82,10 @@ void main() {
       expect(find.text('Percorso Farnese'), findsOneWidget);
       expect(find.text('Collezione'), findsOneWidget);
       expect(find.text('3 opere · ~25 min'), findsOneWidget);
-      expect(find.text('Un itinerario nella Collezione Farnese.'), findsOneWidget);
+      expect(
+        find.text('Un itinerario nella Collezione Farnese.'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byTooltip('Elimina percorso'));
       expect(deleted?.id, 7);
@@ -90,7 +93,9 @@ void main() {
   });
 
   group('CuratorDoubtsPanel', () {
-    testWidgets('renders an empty list without creating doubt cards', (tester) async {
+    testWidgets('renders an empty list without creating doubt cards', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -106,7 +111,9 @@ void main() {
       expect(find.byType(ExpansionTile), findsNothing);
     });
 
-    testWidgets('renders visitor questions and forwards synthesis', (tester) async {
+    testWidgets('renders visitor questions and forwards synthesis', (
+      tester,
+    ) async {
       ArtworkDoubts? summarized;
       await tester.pumpWidget(
         MaterialApp(
@@ -130,7 +137,9 @@ void main() {
       expect(find.text('Ercole è in restauro?'), findsOneWidget);
       expect(find.text('When will it return?'), findsOneWidget);
 
-      await tester.tap(find.text('Sintetizza dubbi e suggerisci aggiornamenti'));
+      await tester.tap(
+        find.text('Sintetizza dubbi e suggerisci aggiornamenti'),
+      );
       expect(summarized?.artworkId, 12);
     });
   });

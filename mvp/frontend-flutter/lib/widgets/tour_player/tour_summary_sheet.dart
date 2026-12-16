@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
 
 class TourSummaryConfig {
   final String tone;
@@ -89,13 +89,14 @@ class _TourSummarySheetState extends State<_TourSummarySheet> {
             children: [
               Center(child: MuseumTheme.sheetHandle()),
               const SizedBox(height: 14),
-              Text(
-                widget.title,
-                style: MuseumTheme.serifTitle(size: 20),
-              ),
+              Text(widget.title, style: MuseumTheme.serifTitle(size: 20)),
               const SizedBox(height: 6),
               Text(
-                '${effectiveStops.length} tappe · ${widget.durationNote != null && effectiveStops.length == totalStops ? widget.durationNote : widget.durationNote != null ? 'durata da stimare' : '~${(effectiveStops.length * 4).clamp(10, 180)} min'} · ${floors.join(', ')}',
+                '${effectiveStops.length} tappe · ${widget.durationNote != null && effectiveStops.length == totalStops
+                    ? widget.durationNote
+                    : widget.durationNote != null
+                    ? 'durata da stimare'
+                    : '~${(effectiveStops.length * 4).clamp(10, 180)} min'} · ${floors.join(', ')}',
                 style: const TextStyle(
                   fontSize: 12.5,
                   color: MuseumTheme.mutedInk,
@@ -236,8 +237,7 @@ class _TourSummarySheetState extends State<_TourSummarySheet> {
                 controlAffinity: ListTileControlAffinity.leading,
                 activeColor: widget.accent,
                 value: _focusCuriosity,
-                onChanged: (v) =>
-                    setState(() => _focusCuriosity = v ?? true),
+                onChanged: (v) => setState(() => _focusCuriosity = v ?? true),
                 title: const Text(
                   'Privilegia curiosità e dettagli visivi',
                   style: TextStyle(fontSize: 13),
@@ -308,9 +308,7 @@ class _TourSummarySheetState extends State<_TourSummarySheet> {
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         color: selected ? widget.accent : MuseumTheme.ink,
       ),
-      side: BorderSide(
-        color: selected ? widget.accent : MuseumTheme.border,
-      ),
+      side: BorderSide(color: selected ? widget.accent : MuseumTheme.border),
       onSelected: (_) => setState(() => _tone = value),
     );
   }

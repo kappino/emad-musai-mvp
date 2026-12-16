@@ -182,8 +182,7 @@ class FastApiMuseumRepository implements MuseumRepository {
     required String language,
     required String tone,
   }) async {
-    final cacheKey =
-        '${artwork.id}_${nextArtwork?.id ?? 0}_${language}_$tone';
+    final cacheKey = '${artwork.id}_${nextArtwork?.id ?? 0}_${language}_$tone';
     final cached = _narrationCache[cacheKey];
     if (cached != null) return cached;
 
@@ -220,7 +219,8 @@ class FastApiMuseumRepository implements MuseumRepository {
     try {
       final data =
           await _request('GET', '/api/auth/me') as Map<String, dynamic>;
-      _curatorMuseumId = (data['museum_id'] as String?)?.toLowerCase() ?? 'mann';
+      _curatorMuseumId =
+          (data['museum_id'] as String?)?.toLowerCase() ?? 'mann';
       return data['email'] as String?;
     } on RepositoryException catch (e) {
       if (e.statusCode == 401) {
@@ -341,21 +341,19 @@ class FastApiMuseumRepository implements MuseumRepository {
     required String requestText,
     String language = 'it',
   }) async {
-    final data =
-        await _request(
-              'POST',
-              '/api/tours/custom-plan',
-              body: {
-                'museum_id': museumId,
-                'request_text': requestText,
-                'language': language,
-                if (AppConfig.llmProviderOverride != null)
-                  'provider': AppConfig.llmProviderOverride,
-                if (AppConfig.llmModelOverride != null)
-                  'model': AppConfig.llmModelOverride,
-              },
-            )
-            as Map<String, dynamic>;
+    final data = await _request(
+      'POST',
+      '/api/tours/custom-plan',
+      body: {
+        'museum_id': museumId,
+        'request_text': requestText,
+        'language': language,
+        if (AppConfig.llmProviderOverride != null)
+          'provider': AppConfig.llmProviderOverride,
+        if (AppConfig.llmModelOverride != null)
+          'model': AppConfig.llmModelOverride,
+      },
+    ) as Map<String, dynamic>;
     return CustomTourPlan.fromJson(data);
   }
 
@@ -455,11 +453,10 @@ class FastApiMuseumRepository implements MuseumRepository {
     int limit = 30,
   }) async {
     return await _request(
-          'POST',
-          '/api/curator/opendata/preview',
-          body: {'qid': qid, 'limit': limit},
-        )
-        as Map<String, dynamic>;
+      'POST',
+      '/api/curator/opendata/preview',
+      body: {'qid': qid, 'limit': limit},
+    ) as Map<String, dynamic>;
   }
 
   @override
@@ -467,27 +464,25 @@ class FastApiMuseumRepository implements MuseumRepository {
     List<Map<String, dynamic>> items,
   ) async {
     return await _request(
-          'POST',
-          '/api/curator/opendata/import',
-          body: {'items': items},
-        )
-        as Map<String, dynamic>;
+      'POST',
+      '/api/curator/opendata/import',
+      body: {'items': items},
+    ) as Map<String, dynamic>;
   }
 
   @override
   Future<Map<String, dynamic>> aiDraftTour(String prompt) async {
     return await _request(
-          'POST',
-          '/api/tours/ai-draft',
-          body: {'prompt': prompt},
-        )
-        as Map<String, dynamic>;
+      'POST',
+      '/api/tours/ai-draft',
+      body: {'prompt': prompt},
+    ) as Map<String, dynamic>;
   }
 
   @override
   Future<MapGraph> getCuratorMapGraph() async {
-    final data = await _request('GET', '/api/curator/map/graph')
-        as Map<String, dynamic>;
+    final data =
+        await _request('GET', '/api/curator/map/graph') as Map<String, dynamic>;
     return MapGraph.fromJson(data);
   }
 
@@ -502,19 +497,18 @@ class FastApiMuseumRepository implements MuseumRepository {
     String nodeKey = '',
   }) async {
     final data = await _request(
-          'POST',
-          '/api/curator/map/nodes',
-          body: {
-            'floor': floor,
-            'node_key': nodeKey,
-            'label': label,
-            'node_type': nodeType,
-            'x': x,
-            'y': y,
-            'radius': radius,
-          },
-        )
-        as Map<String, dynamic>;
+      'POST',
+      '/api/curator/map/nodes',
+      body: {
+        'floor': floor,
+        'node_key': nodeKey,
+        'label': label,
+        'node_type': nodeType,
+        'x': x,
+        'y': y,
+        'radius': radius,
+      },
+    ) as Map<String, dynamic>;
     return MapNode.fromJson(data);
   }
 
@@ -531,16 +525,15 @@ class FastApiMuseumRepository implements MuseumRepository {
     bool requiresStairs = false,
   }) async {
     final data = await _request(
-          'POST',
-          '/api/curator/map/edges',
-          body: {
-            'from_node_id': fromNodeId,
-            'to_node_id': toNodeId,
-            'weight': weight,
-            'requires_stairs': requiresStairs,
-          },
-        )
-        as Map<String, dynamic>;
+      'POST',
+      '/api/curator/map/edges',
+      body: {
+        'from_node_id': fromNodeId,
+        'to_node_id': toNodeId,
+        'weight': weight,
+        'requires_stairs': requiresStairs,
+      },
+    ) as Map<String, dynamic>;
     return MapEdge.fromJson(data);
   }
 
@@ -551,8 +544,10 @@ class FastApiMuseumRepository implements MuseumRepository {
 
   @override
   Future<MapGraph> seedMapFromCatalog() async {
-    final data = await _request('POST', '/api/curator/map/seed-from-catalog')
-        as Map<String, dynamic>;
+    final data = await _request(
+      'POST',
+      '/api/curator/map/seed-from-catalog',
+    ) as Map<String, dynamic>;
     return MapGraph.fromJson(data);
   }
 }

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/artwork.dart';
-import '../providers/visit_plan_provider.dart';
-import '../repositories/museum_repository.dart';
-import '../screens/artwork_detail_screen.dart';
-import '../services/voice_guide_service.dart';
-import '../services/voice_input_service.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../providers/visit_plan_provider.dart';
+import '../../repositories/museum_repository.dart';
+import '../../screens/artwork_detail_screen.dart';
+import '../../services/voice_guide_service.dart';
+import '../../services/voice_input_service.dart';
+import '../../theme/museum_theme.dart';
 
 /// Assistente conversazionale globale in-app (bolla + chat sheet).
 class MuseumAssistantSheet extends StatefulWidget {
@@ -69,9 +69,8 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
       },
       onError: (msg) {
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(msg)));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(msg)));
         }
       },
     );
@@ -429,9 +428,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          color: _listening
-                              ? accent
-                              : const Color(0xFFF3F2EE),
+                          color: _listening ? accent : const Color(0xFFF3F2EE),
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: _listening ? accent : MuseumTheme.border,

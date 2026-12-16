@@ -48,13 +48,7 @@ void main() {
       status: 'on_loan',
       description: 'Descrizione breve',
     ),
-    _artwork(
-      id: 4,
-      title: 'Affresco',
-      room: 'Sala 4',
-      mapX: 0.5,
-      mapY: 0.5,
-    ),
+    _artwork(id: 4, title: 'Affresco', room: 'Sala 4', mapX: 0.5, mapY: 0.5),
   ];
 
   group('CuratorCatalog.filter', () {
@@ -85,15 +79,18 @@ void main() {
       expect(result.map((artwork) => artwork.id), [3]);
     });
 
-    test('unmapped uses the Artwork placement invariant, not coordinates alone', () {
-      final result = CuratorCatalog.filter(
-        artworks: artworks,
-        filter: CuratorCatalog.unmapped,
-      );
+    test(
+      'unmapped uses the Artwork placement invariant, not coordinates alone',
+      () {
+        final result = CuratorCatalog.filter(
+          artworks: artworks,
+          filter: CuratorCatalog.unmapped,
+        );
 
-      // Open Data is not a verified room even when its coordinates are set.
-      expect(result.map((artwork) => artwork.id), [2, 4]);
-    });
+        // Open Data is not a verified room even when its coordinates are set.
+        expect(result.map((artwork) => artwork.id), [2, 4]);
+      },
+    );
 
     test('search matches title, room, code and artist case-insensitively', () {
       expect(

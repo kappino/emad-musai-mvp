@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../services/voice_guide_service.dart';
-import '../services/voice_input_service.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
-import 'status_badge.dart';
+import '../../models/artwork.dart';
+import '../../services/voice_guide_service.dart';
+import '../../services/voice_input_service.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
+import '../common/status_badge.dart';
 
 /// Artwork-first view shown before the visitor switches to the transcript.
 ///
@@ -35,10 +35,7 @@ class TourPlayerArtworkView extends StatelessWidget {
             child: Center(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: ArtworkPhoto(
-                  artwork: artwork,
-                  fit: BoxFit.contain,
-                ),
+                child: ArtworkPhoto(artwork: artwork, fit: BoxFit.contain),
               ),
             ),
           ),
@@ -52,10 +49,7 @@ class TourPlayerArtworkView extends StatelessWidget {
           Text(
             '${artwork.artist} · ${artwork.period}',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: MuseumTheme.mutedInk,
-            ),
+            style: const TextStyle(fontSize: 12.5, color: MuseumTheme.mutedInk),
           ),
         ],
       ),
@@ -166,10 +160,7 @@ class TourPlayerConversationView extends StatelessWidget {
                 icon: const Icon(Icons.refresh_rounded, size: 15),
                 label: const Text(
                   'Genera racconto guidato AI',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -191,10 +182,7 @@ class TourPlayerConversationView extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             onTap: onOpenNext,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: const Color(0xFFF6F5F1),
                 borderRadius: BorderRadius.circular(10),
@@ -258,10 +246,7 @@ class TourPlayerConversationView extends StatelessWidget {
                 SizedBox(width: 10),
                 Text(
                   'Sto rispondendo...',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: MuseumTheme.mutedInk,
-                  ),
+                  style: TextStyle(fontSize: 13.5, color: MuseumTheme.mutedInk),
                 ),
               ],
             ),
@@ -358,10 +343,7 @@ class TourPlayerQuickActions extends StatelessWidget {
             ),
             label: Text(
               showText ? 'Mostra opera' : 'Leggi testo',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
             backgroundColor: const Color(0xFFF3F2EE),
             onPressed: onToggleText,
@@ -479,18 +461,14 @@ class TourPlayerComposer extends StatelessWidget {
                         width: 30,
                         height: 30,
                         decoration: BoxDecoration(
-                          color: isListening
-                              ? accent
-                              : const Color(0xFFEBE9E3),
+                          color: isListening ? accent : const Color(0xFFEBE9E3),
                           shape: BoxShape.circle,
                         ),
                         child: Center(
                           child: MicGlyphIcon(
                             listening: isListening,
                             size: 16,
-                            color: isListening
-                                ? Colors.white
-                                : MuseumTheme.ink,
+                            color: isListening ? Colors.white : MuseumTheme.ink,
                           ),
                         ),
                       ),
@@ -549,10 +527,7 @@ class TourPlayerComposer extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.map_outlined, size: 17),
-                  label: const Text(
-                    'Mappa',
-                    style: TextStyle(fontSize: 12.5),
-                  ),
+                  label: const Text('Mappa', style: TextStyle(fontSize: 12.5)),
                 ),
                 const Spacer(),
                 FilledButton(

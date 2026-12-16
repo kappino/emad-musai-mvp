@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
 import 'package:musai_app/models/map_landmarks.dart';
-import 'package:musai_app/widgets/route_map_panels.dart';
-import 'package:musai_app/widgets/route_map_pin.dart';
+import 'package:musai_app/widgets/route_map/route_map_panels.dart';
+import 'package:musai_app/widgets/route_map/route_map_pin.dart';
 
 Artwork _artwork(int id, String title) => Artwork.fromJson({
   'id': id,
@@ -131,23 +131,24 @@ void main() {
       expect(selectedArtwork?.id, artwork.id);
     });
 
-    testWidgets('renders no carousel when the active floor has no mapped works', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: FloorArtworkStrip(
-              artworks: [],
-              selectedArtworkId: null,
-              onArtworkSelected: _ignoreArtwork,
+    testWidgets(
+      'renders no carousel when the active floor has no mapped works',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: FloorArtworkStrip(
+                artworks: [],
+                selectedArtworkId: null,
+                onArtworkSelected: _ignoreArtwork,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.textContaining('Opere su questo piano'), findsNothing);
-    });
+        expect(find.textContaining('Opere su questo piano'), findsNothing);
+      },
+    );
   });
 }
 

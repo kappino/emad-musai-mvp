@@ -19,30 +19,30 @@ abstract final class CuratorCatalog {
   }) {
     final normalizedQuery = query.trim().toLowerCase();
 
-    return artworks.where((artwork) {
-      if (!_matchesFilter(artwork, filter)) return false;
-      if (normalizedQuery.isEmpty) return true;
+    return artworks
+        .where((artwork) {
+          if (!_matchesFilter(artwork, filter)) return false;
+          if (normalizedQuery.isEmpty) return true;
 
-      return artwork.title.toLowerCase().contains(normalizedQuery) ||
-          artwork.room.toLowerCase().contains(normalizedQuery) ||
-          artwork.code.toLowerCase().contains(normalizedQuery) ||
-          artwork.artist.toLowerCase().contains(normalizedQuery);
-    }).toList(growable: false);
+          return artwork.title.toLowerCase().contains(normalizedQuery) ||
+              artwork.room.toLowerCase().contains(normalizedQuery) ||
+              artwork.code.toLowerCase().contains(normalizedQuery) ||
+              artwork.artist.toLowerCase().contains(normalizedQuery);
+        })
+        .toList(growable: false);
   }
 
-  static int count({
-    required List<Artwork> artworks,
-    required String filter,
-  }) {
+  static int count({required List<Artwork> artworks, required String filter}) {
     if (filter == all) return artworks.length;
     return artworks.where((artwork) => _matchesFilter(artwork, filter)).length;
   }
 
-  static bool _matchesFilter(Artwork artwork, String filter) => switch (filter) {
-    all => true,
-    enrich => needsEnrichment(artwork),
-    unavailable => !artwork.isExhibited,
-    unmapped => artwork.needsPlacement,
-    _ => true,
-  };
+  static bool _matchesFilter(Artwork artwork, String filter) =>
+      switch (filter) {
+        all => true,
+        enrich => needsEnrichment(artwork),
+        unavailable => !artwork.isExhibited,
+        unmapped => artwork.needsPlacement,
+        _ => true,
+      };
 }
