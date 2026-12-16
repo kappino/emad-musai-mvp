@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Contratto del repository museale: espone le operazioni sui dati senza vincolare la UI alla tecnologia usata per recuperarli.
 
 
 import '../models/artwork.dart';
