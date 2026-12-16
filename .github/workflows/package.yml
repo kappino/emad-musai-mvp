@@ -16,6 +16,8 @@ on:
       - "mvp/backend-fastapi/**"
       - "mvp/sql/**"
       - "mvp/landing/**"
+      - "!mvp/landing/documents/**"
+      - "!mvp/landing/screenshots/**"
       - "benchmarks/**"
       - "screenshots/**"
       - "CREDITS.md"
@@ -88,12 +90,12 @@ jobs:
             mvp/frontend-flutter mvp/landing mvp/web-pwa benchmarks screenshots \
             deliverables/CrescenzoEsposito_LeanCanvas.pdf \
             deliverables/CrescenzoEsposito_PitchDeck.pdf \
-            -x "*/.git/*" "*/.venv/*" "*/build/*" "*/.dart_tool/*" \
+            -x "*/.git/*" "*/.venv/*" "*/venv/*" "*/build/*" "*/.dart_tool/*" \
                "*/node_modules/*" "*/__pycache__/*" "*/.pytest_cache/*" \
                "*.db" "*.sqlite" "*.sqlite3" "*/.env"
           zip -T deliverables/CrescenzoEsposito_MVP.zip
           if unzip -Z1 deliverables/CrescenzoEsposito_MVP.zip | \
-            grep -E '(^|/)(\.git|\.venv|build|\.dart_tool|node_modules|__pycache__|\.env)(/|$)|\.(db|sqlite|sqlite3)$'; then
+            grep -E '(^|/)(\.git|\.venv|venv|build|\.dart_tool|node_modules|__pycache__|\.env)(/|$)|\.(db|sqlite|sqlite3)$'; then
             echo "Archivio non pulito: contiene file esclusi dalla consegna."
             exit 1
           fi
@@ -120,6 +122,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add mvp/web-pwa \
+            mvp/landing/documents \
+            mvp/landing/screenshots \
             deliverables/CrescenzoEsposito_LeanCanvas.pdf \
             deliverables/CrescenzoEsposito_PitchDeck.pdf
           # L'archivio è escluso da .gitignore per evitare ZIP accidentali: qui è un deliverable intenzionale.
