@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// La schermata coordina stato applicativo, caricamento e navigazione; i componenti figli
-/// ricevono dati già preparati e comunicano gli eventi tramite callback.
+/// Schermata delle impostazioni amministrative: verifica la disponibilità dei servizi e consente di configurare gli endpoint e il provider LLM.
 
 
 import 'dart:convert';
