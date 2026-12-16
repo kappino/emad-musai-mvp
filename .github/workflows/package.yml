@@ -90,12 +90,12 @@ jobs:
             mvp/frontend-flutter mvp/landing mvp/web-pwa benchmarks screenshots \
             deliverables/CrescenzoEsposito_LeanCanvas.pdf \
             deliverables/CrescenzoEsposito_PitchDeck.pdf \
-            -x "*/.git/*" "*/.venv/*" "*/build/*" "*/.dart_tool/*" \
+            -x "*/.git/*" "*/.venv/*" "*/venv/*" "*/build/*" "*/.dart_tool/*" \
                "*/node_modules/*" "*/__pycache__/*" "*/.pytest_cache/*" \
                "*.db" "*.sqlite" "*.sqlite3" "*/.env"
           zip -T deliverables/CrescenzoEsposito_MVP.zip
           if unzip -Z1 deliverables/CrescenzoEsposito_MVP.zip | \
-            grep -E '(^|/)(\.git|\.venv|build|\.dart_tool|node_modules|__pycache__|\.env)(/|$)|\.(db|sqlite|sqlite3)$'; then
+            grep -E '(^|/)(\.git|\.venv|venv|build|\.dart_tool|node_modules|__pycache__|\.env)(/|$)|\.(db|sqlite|sqlite3)$'; then
             echo "Archivio non pulito: contiene file esclusi dalla consegna."
             exit 1
           fi
