@@ -7,8 +7,8 @@
 
 Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA e APK Android), sviluppata come MVP per il corso **Enterprise Mobile Application Development (EMAD)** — Università degli Studi di Salerno (a.a. 2026–2027).
 
-**Autore indicato nei materiali disponibili:** Crescenzo Esposito · **Demo tecnica multi-museo:** l'API dell'istanza live restituisce **154 opere MANN**; il catalogo Uffizi comprende **50 opere** nella demo. Il conteggio live è riferito alla risposta API, non allo stato espositivo. Non si tratta di pilot istituzionali svolti con i due musei.  
-**Istanza live (Proxmox self-hosted):** [`https://musai.kappino.me`](https://musai.kappino.me) (`/` Landing · `/kiosk` Totem QR · `/app/` Web PWA · `/api/*` REST API)
+**Autore indicato nei materiali disponibili:** Crescenzo Esposito · **Demo tecnica multi-museo:** cataloghi avviati da Wikidata SPARQL e contenuti curati, con circa **150 schede MANN** e circa **50 Uffizi** (quantità indicative, dipendenti dai dati disponibili e dagli aggiornamenti). Il tour MANN E.LIS.A. *Benvenuto al MANN · Giro Completo* comprende **43 tappe**. Non si tratta di pilot istituzionali svolti con i due musei.  
+**Istanza live (Proxmox self-hosted):** [`https://musai.kappino.me`](https://musai.kappino.me) (`/` Landing · `/kiosk.html?museum=mann|uffizi` Totem QR · `/app/` Web PWA · `/api/*` REST API)
 **Documenti EMAD:** [Lean Canvas HTML](docs/lean_canvas.html) · [Pitch Deck HTML](docs/pitch_deck.html) · PDF in `deliverables/`. La landing pubblica le versioni HTML e PDF in `/documents/`; il workflow rigenera e verifica i PDF a ogni aggiornamento su `main`.  
 **Pacchetto finale:** [`CrescenzoEsposito_MVP.zip`](deliverables/CrescenzoEsposito_MVP.zip), rigenerato dal workflow di consegna.
 
@@ -36,7 +36,7 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 - **Assistente globale in-app:** chat contestuale su tutto il catalogo con jump diretti su opera e planimetria.
 
 ### Curatore Museale (Back-office & Data Flywheel)
-- **Import iniziale Open Data:** cataloghi demo per 173 opere (123 MANN + 50 Uffizi), caricati tramite i seed del progetto e derivati da Wikidata SPARQL (`Q637248`, `Q51252`) con immagini da Wikimedia Commons dove disponibili. Il curatore verifica e completa i contenuti; non è una sincronizzazione bidirezionale con i database privati dei musei.
+- **Import iniziale Open Data:** cataloghi demo iniziali per circa 170 schede complessive, caricati tramite i seed del progetto e derivati da Wikidata SPARQL (`Q637248`, `Q51252`) con immagini da Wikimedia Commons dove disponibili. Il curatore verifica e completa i contenuti; non è una sincronizzazione bidirezionale con i database privati dei musei.
 - **Stato Live & Creatore Percorsi:** aggiorna in 1 tap *Esposta / In prestito / In restauro* e pubblica percorsi tematici combinabili.
 - **AI Copilot Schede:** genera bozze e riassunti da appunti grezzi o metadati Open Data con anteprima Markdown e revisione umana.
 - **Dashboard Dubbi:** aggrega le domande raccolte durante le visite e prepara una sintesi AI dei temi ricorrenti; il curatore valuta e approva eventuali integrazioni nelle schede.
@@ -154,7 +154,7 @@ cd mvp/backend-fastapi
 docker compose up -d --build
 ```
 - Documentazione OpenAPI: `http://localhost:8001/docs`
-- Al primo avvio il database SQLite carica automaticamente tutte le **173 opere** (123 MANN + 50 Uffizi).
+- Al primo avvio il database SQLite carica automaticamente i seed iniziali dei cataloghi MANN e Uffizi (circa 170 record complessivi).
 
 ### 2. Client Flutter (Android APK & Web PWA)
 ```bash
@@ -188,7 +188,7 @@ flutter build web --release --base-href /app/ --dart-define=API_BASE_URL=
 ## Benchmark Reali (Proxmox vs Supabase · Multi-LLM)
 
 ### Backend HTTPS (misura da singolo punto di rete · 2026-12-13)
-Script: [`benchmarks/run_backend_proxmox_vs_supabase.py`](benchmarks/run_backend_proxmox_vs_supabase.py) (`N=30` warm keep-alive, `N=10` cold TCP+TLS, `0` errori su 260 richieste). I cataloghi completi hanno dimensione diversa (`123` vs `12` opere); il confronto a parità di payload (`~1 KB`) è riportato nelle righe **1:1**:
+Script: [`benchmarks/run_backend_proxmox_vs_supabase.py`](benchmarks/run_backend_proxmox_vs_supabase.py) (`N=30` warm keep-alive, `N=10` cold TCP+TLS, `0` errori su 260 richieste). I conteggi dei cataloghi nella tabella si riferiscono allo snapshot usato nel benchmark (non alla consistenza live corrente); il confronto a parità di payload (`~1 KB`) è riportato nelle righe **1:1**:
 
 | Scenario | Elementi | Payload | **p50** | **p95** | **p99** |
 |---|---:|---:|---:|---:|---:|

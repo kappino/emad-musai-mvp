@@ -589,7 +589,7 @@
         <a href="#open-data">Open Data</a>
         <a href="#doppio-utente">Curatori &amp; Visitatori</a>
         <a href="#qr-demo">QR Code Musei</a>
-        <a href="/kiosk?museum=mann">Esponi QR</a>
+        <a href="/kiosk.html?museum=mann">Esponi QR</a>
         <a href="#architettura">Architettura</a>
         <a href="#mercato">Mercato</a>
         <a href="#documenti">Documenti</a>
@@ -617,8 +617,8 @@
           </div>
           <div class="hero-stats">
             <div>
-              <div class="stat-val">154 opere</div>
-              <div class="stat-lbl">Catalogo MANN restituito dall'API live</div>
+              <div class="stat-val">~150 schede</div>
+              <div class="stat-lbl">Catalogo MANN · Open Data e contenuti curati</div>
             </div>
             <div>
               <div class="stat-val">Zero download</div>
@@ -685,7 +685,7 @@
             <h3>Importazione automatica</h3>
             <p>
               Con il QID del museo, l'importatore SPARQL acquisisce entità e metadati disponibili; le immagini arrivano da Wikimedia Commons quando presenti.
-              L'API live del MANN restituisce <strong>154 opere</strong>. Il catalogo Uffizi è disponibile separatamente nella demo. Completezza e qualità dipendono dai dati sorgente.
+              Nella demo sono disponibili circa <strong>150 schede MANN</strong> e circa <strong>50 Uffizi</strong>, tra dati importati e contenuti curati. Completezza e qualità dipendono dalle fonti e dalla revisione curatoriale.
             </p>
           </article>
 
@@ -791,12 +791,12 @@
             <div class="museum-body">
               <div>
                 <p class="museum-meta">
-                  <strong>123 opere reali</strong> (12 capolavori calibrati + 111 da Open Data Wikidata <code>Q637248</code>),
-                  planimetrie ufficiali Livelli 0, 1 e 2, 3 percorsi tematici.
+                  <strong>Circa 150 schede</strong> tra contenuti curati e dati da Wikidata (<code>Q637248</code>),
+                  planimetrie ufficiali dei Livelli 0, 1 e 2 e 3 percorsi tematici. Il tour MANN E.LIS.A. Giro Completo comprende 43 tappe.
                 </p>
                 <div style="display:flex; flex-wrap:wrap; gap:8px;">
                   <a href="/app/?museum=mann" class="btn btn-accent">Apri MANN →</a>
-                  <a href="/kiosk?museum=mann" class="btn btn-outline">Esponi QR</a>
+                  <a href="/kiosk.html?museum=mann" class="btn btn-outline">Esponi QR</a>
                 </div>
               </div>
               <div class="qr-box">
@@ -817,12 +817,12 @@
             <div class="museum-body">
               <div>
                 <p class="museum-meta">
-                  <strong>50 opere reali</strong> (10 capolavori calibrati + 40 da Open Data Wikidata <code>Q51252</code>),
-                  planimetrie ufficiali Ottobre 2026 (Sale A4–E5), 3 percorsi tematici.
+                  <strong>Circa 50 schede</strong> tra contenuti curati e dati da Wikidata (<code>Q51252</code>),
+                  planimetrie ufficiali (Sale A4–E5) e 3 percorsi tematici.
                 </p>
                 <div style="display:flex; flex-wrap:wrap; gap:8px;">
                   <a href="/app/?museum=uffizi" class="btn btn-uffizi">Apri Uffizi →</a>
-                  <a href="/kiosk?museum=uffizi" class="btn btn-outline">Esponi QR</a>
+                  <a href="/kiosk.html?museum=uffizi" class="btn btn-outline">Esponi QR</a>
                 </div>
               </div>
               <div class="qr-box">
@@ -850,7 +850,7 @@
         <div class="bench-grid">
           <div class="bench-card">
             <div class="bench-num">102 ms</div>
-            <div class="bench-title">FastAPI Proxmox (123 opere)</div>
+            <div class="bench-title">FastAPI Proxmox (dataset benchmark iniziale)</div>
             <div class="bench-sub">p50 102,1 ms (66,8 ms con ETag 304, 0 B); singola opera 1:1 71,6 vs 73,9 ms Supabase.</div>
           </div>
           <div class="bench-card">
