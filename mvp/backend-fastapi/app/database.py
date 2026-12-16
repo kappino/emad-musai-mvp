@@ -358,6 +358,12 @@ def init_db() -> None:
                 ),
             ],
         )
+        # Sostituisci immagine errata (Priapus) su Storia del Museo (Benvenuto)
+        conn.execute(
+            "UPDATE artworks SET image_url = ? WHERE museum_id = 'mann' AND code = 'MANN-AG-01' AND image_url LIKE '%Priapus%'",
+            ("https://commons.wikimedia.org/wiki/Special:FilePath/Museo_Archeologico_Nazionale_di_Napoli_-_Facciata.jpg?width=960",),
+        )
+        conn.commit()
     finally:
         conn.close()
 
