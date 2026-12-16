@@ -7,9 +7,10 @@
 
 Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA e APK Android), sviluppata come MVP per il corso **Enterprise Mobile Application Development (EMAD)** — Università degli Studi di Salerno (a.a. 2026–2027).
 
-**Autore indicato nei materiali disponibili:** Crescenzo Esposito · **Pilota operativo:** MANN Napoli (**123 opere**) & Galleria degli Uffizi (**50 opere**)  
+**Autore indicato nei materiali disponibili:** Crescenzo Esposito · **Demo tecnica multi-museo:** cataloghi MANN Napoli (**123 opere**) e Galleria degli Uffizi (**50 opere**). Non si tratta di pilot istituzionali svolti con i due musei.  
 **Istanza live (Proxmox self-hosted):** [`https://musai.kappino.me`](https://musai.kappino.me) (`/` Landing · `/kiosk` Totem QR · `/app/` Web PWA · `/api/*` REST API)
-**Pacchetto finale:** [`CrescenzoEsposito_MVP.zip`](deliverables/CrescenzoEsposito_MVP.zip) e PDF Lean Canvas / Pitch Deck in `deliverables/`; il workflow di consegna li rigenera e verifica dopo gli aggiornamenti su `main`.
+**Documenti EMAD:** [Lean Canvas HTML](docs/lean_canvas.html) · [Pitch Deck HTML](docs/pitch_deck.html) · PDF in `deliverables/`. La landing pubblica le versioni HTML e PDF in `/documents/`; il workflow rigenera e verifica i PDF a ogni aggiornamento su `main`.  
+**Pacchetto finale:** [`CrescenzoEsposito_MVP.zip`](deliverables/CrescenzoEsposito_MVP.zip), rigenerato dal workflow di consegna.
 
 ---
 
@@ -35,10 +36,10 @@ Guida museale **Open Data First** e **Zero Hardware** (BYOD via QR Code, Web PWA
 - **Assistente globale in-app:** chat contestuale su tutto il catalogo con jump diretti su opera e planimetria.
 
 ### Curatore Museale (Back-office & Data Flywheel)
-- **Onboarding Open Data senza doppio data-entry:** 173 opere reali importate da Wikidata SPARQL (`Q637248`, `Q51252`) e auto-caricate al primo avvio da `mvp/sql/seed_*.sql`.
+- **Import iniziale Open Data:** cataloghi demo per 173 opere (123 MANN + 50 Uffizi), caricati tramite i seed del progetto e derivati da Wikidata SPARQL (`Q637248`, `Q51252`) con immagini da Wikimedia Commons dove disponibili. Il curatore verifica e completa i contenuti; non è una sincronizzazione bidirezionale con i database privati dei musei.
 - **Stato Live & Creatore Percorsi:** aggiorna in 1 tap *Esposta / In prestito / In restauro* e pubblica percorsi tematici combinabili.
 - **AI Copilot Schede:** genera bozze e riassunti da appunti grezzi o metadati Open Data con anteprima Markdown e revisione umana.
-- **Dashboard Dubbi:** raccoglie le domande reali poste in sala (per lingua e registro), genera una sintesi AI dei temi ricorrenti e la integra in 1 tap nella scheda dell'opera.
+- **Dashboard Dubbi:** aggrega le domande raccolte durante le visite e prepara una sintesi AI dei temi ricorrenti; il curatore valuta e approva eventuali integrazioni nelle schede.
 - **Impostazioni sistema (Admin):** controllo stato/latenza backend e override runtime del modello LLM (`Groq / Gemini / Local`).
 
 ---
