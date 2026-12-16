@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Le implementazioni specifiche della piattaforma restano isolate; i componenti condivisi
-/// utilizzano queste interfacce senza conoscere i dettagli del dispositivo o del renderer.
+/// Implementazione per browser della lettura dei file audio, compatibile con le API disponibili sul Web.
 
 
 import 'dart:typed_data';
