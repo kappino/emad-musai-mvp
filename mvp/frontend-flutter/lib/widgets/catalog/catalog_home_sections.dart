@@ -131,14 +131,16 @@ class TourPostersCarousel extends StatelessWidget {
     for (int i = 0; i < tours.length; i++) {
       final t = tours[i];
       final tourArtworks = allArtworks.where((a) => t.artworkIds.contains(a.id)).toList();
-      final cover = tourArtworks.firstWhere(
+      final nonIntroTourArtworks = tourArtworks.where((a) => a.code != 'MANN-AG-01').toList();
+      final candidates = nonIntroTourArtworks.isNotEmpty ? nonIntroTourArtworks : tourArtworks;
+      final cover = candidates.firstWhere(
         (a) => ArtworkPhoto.hasBundledAsset(a.code) && !usedCoverIds.contains(a.id),
-        orElse: () => tourArtworks.firstWhere(
+        orElse: () => candidates.firstWhere(
           (a) => ArtworkPhoto.hasBundledAsset(a.code),
-          orElse: () => highlights.firstWhere(
-            (a) => ArtworkPhoto.hasBundledAsset(a.code) && !usedCoverIds.contains(a.id),
-            orElse: () => tourArtworks.isNotEmpty
-                ? tourArtworks.first
+          orElse: () => candidates.firstWhere(
+            (a) => a.imageUrl.isNotEmpty && !usedCoverIds.contains(a.id),
+            orElse: () => candidates.isNotEmpty
+                ? candidates.first
                 : (highlights.isNotEmpty
                       ? highlights[(i + 1) % highlights.length]
                       : allArtworks.first),
