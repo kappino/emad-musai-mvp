@@ -1,13 +1,20 @@
+/// Modulo: undefined
+///
+/// I widget non eseguono operazioni di dominio autonome: ricevono dati e stato già risolti,
+/// quindi notificano le interazioni al componente che governa la visita o la planimetria.
+
+
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
 
-/// Displays the complete stop sequence and returns the selected page index.
+/// Mostra l'intera sequenza delle tappe e restituisce l'indice della pagina selezionata.
 ///
-/// The sheet does not own PageController or visit state: selection is
-/// delegated to the player through [onStopSelected].
+/// La finestra non possiede PageController né lo stato della visita: la selezione
+/// viene delegata al riproduttore tramite [onStopSelected]. In questo modo si evita di creare due
+/// fonti indipendenti per determinare la tappa attiva.
 void showTourStopsSheet({
   required BuildContext context,
   required String tourTitle,
@@ -92,10 +99,10 @@ void showTourStopsSheet({
   );
 }
 
-/// Language and narration-tone selector.
+/// Selettore della lingua e del tono della narrazione.
 ///
-/// Temporary chip selection is local to the sheet; confirmed values are
-/// reported to the player, which owns narration caching and regeneration.
+/// La selezione provvisoria dei pulsanti è locale alla finestra; i valori confermati vengono
+/// comunicati al riproduttore, che gestisce cache e rigenerazione della narrazione.
 void showTourStyleSheet({
   required BuildContext context,
   required String language,

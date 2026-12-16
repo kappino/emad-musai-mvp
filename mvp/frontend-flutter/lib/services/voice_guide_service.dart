@@ -1,3 +1,6 @@
+/// Servizio dell'audioguida: coordina la riproduzione, la generazione e il recupero dei contenuti vocali.
+
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -9,7 +12,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
-import '../widgets/simple_markdown_text.dart';
+import '../widgets/common/simple_markdown_text.dart';
 
 String voiceLocaleForLanguage(String language) {
   final code = language.trim().toLowerCase().split(RegExp(r'[-_]')).first;
@@ -21,8 +24,8 @@ String voiceLocaleForLanguage(String language) {
   };
 }
 
-/// Selects a voice in the requested language, preferring an exact locale.
-/// It never falls back to a voice from a different language.
+/// Seleziona una voce nella lingua richiesta, dando priorità alla corrispondenza esatta del locale.
+/// Non sceglie mai una voce appartenente a una lingua diversa come soluzione di ripiego.
 Map<String, String>? selectVoiceForLocale(
   Iterable<dynamic> voices,
   String locale,
@@ -59,8 +62,8 @@ Map<String, String>? selectVoiceForLocale(
 /// 2. Se il server non è raggiungibile, usa `flutter_tts` locale come fallback.
 /// Espone `progress` (`0.0..1.0` o `null`) per evidenziare in tempo reale il testo letto.
 class VoiceGuideService {
-  // Prefer a quick local start over waiting for a slow remote synthesis.
-  // The pending request is allowed to finish and warm the MP3 cache for replay.
+  // Avvia rapidamente la riproduzione locale, senza attendere una sintesi remota lenta.
+  // La richiesta remota continua in background e può riempire la cache MP3 per le riproduzioni successive.
   static const Duration _neuralStartupBudget = Duration(milliseconds: 2500);
 
   final AudioPlayer _player = AudioPlayer();
@@ -156,8 +159,8 @@ class VoiceGuideService {
     final mySession = ++_sessionId;
     _speaking = true;
 
-    // Future.timeout does not cancel the underlying request: if neural TTS is
-    // merely slow, its result is still cached and available on the next play.
+    // Future.timeout non interrompe la richiesta sottostante: se la sintesi neurale
+    // è soltanto lenta, il risultato viene comunque memorizzato e sarà disponibile al prossimo avvio.
     final mp3 = await _fetchNeuralMp3(clean, language).timeout(
       _neuralStartupBudget,
       onTimeout: () => null,
@@ -207,7 +210,7 @@ class VoiceGuideService {
         return;
       } catch (_) {
         await _cancelStreams();
-        // fallback locale se l'audio player fallisce
+        // Attiva la sintesi vocale locale se il riproduttore audio remoto non è disponibile.
       }
     }
 
@@ -236,8 +239,8 @@ class VoiceGuideService {
     try {
       await _fallbackTts.setLanguage(locale);
     } catch (_) {
-      // Keep trying to select a voice: some engines expose voices even when
-      // their language availability check is incomplete.
+      // Continua a cercare una voce compatibile: alcuni motori espongono le voci
+      // anche quando il controllo preliminare della lingua non è completo.
     }
 
     try {
@@ -249,7 +252,7 @@ class VoiceGuideService {
         }
       }
     } catch (_) {
-      // setLanguage above still supplies the requested locale to the engine.
+      // La chiamata precedente a setLanguage comunica comunque al motore il locale richiesto.
     }
   }
 

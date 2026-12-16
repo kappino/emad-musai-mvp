@@ -1,3 +1,6 @@
+/// Punto di ingresso Flutter: inizializza i servizi condivisi e avvia l'applicazione con tema e configurazione correnti.
+
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

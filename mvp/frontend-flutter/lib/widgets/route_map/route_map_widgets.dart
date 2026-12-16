@@ -1,12 +1,19 @@
+/// Modulo: undefined
+///
+/// I widget non eseguono operazioni di dominio autonome: ricevono dati e stato già risolti,
+/// quindi notificano le interazioni al componente che governa la visita o la planimetria.
+
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../models/map_landmarks.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
+import '../../models/artwork.dart';
+import '../../models/map_landmarks.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
 
+/// Singola azione di zoom. Controller della trasformazione e limiti di ingrandimento restano in RouteMapScreen.
 class MapZoomButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
@@ -25,6 +32,7 @@ class MapZoomButton extends StatelessWidget {
   }
 }
 
+/// Spiega perché una tappa non è disponibile e, quando previsto, propone un'alternativa.
 class UnavailableStopCard extends StatelessWidget {
   final Artwork artwork;
   final Artwork? replacement;
@@ -139,6 +147,7 @@ class UnavailableStopCard extends StatelessWidget {
   }
 }
 
+/// Rappresentazione testuale di una tappa; è il genitore a stabilire quando risulta visitata.
 class RouteStopRow extends StatelessWidget {
   final RouteStop stop;
   final bool visited;
@@ -246,6 +255,7 @@ class RouteStopRow extends StatelessWidget {
   }
 }
 
+/// Elemento compatto della legenda, con gli stessi colori utilizzati dagli indicatori sulla mappa.
 class MapLegendDot extends StatelessWidget {
   final Color color;
   final String label;
@@ -272,6 +282,7 @@ class MapLegendDot extends StatelessWidget {
   }
 }
 
+/// Disegna il tracciato sopra la planimetria utilizzando coordinate normalizzate.
 class RouteOverlayPainter extends CustomPainter {
   final int floor;
   final List<RouteStop> routeStops;
@@ -374,6 +385,7 @@ class RouteOverlayPainter extends CustomPainter {
   }
 }
 
+/// Evidenzia il collegamento tramite scale o ascensore quando il visitatore cambia piano.
 class FloorTransitionPin extends StatelessWidget {
   final String label;
   final bool goingUp;

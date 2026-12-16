@@ -1,3 +1,6 @@
+/// Schermata di dettaglio dell'opera: presenta le informazioni editoriali e le azioni disponibili per la visita.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,9 +9,9 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/voice_guide_service.dart';
 import '../services/voice_input_service.dart';
-import '../widgets/artwork_photo.dart';
-import '../widgets/simple_markdown_text.dart';
-import '../widgets/status_badge.dart';
+import '../widgets/common/artwork_photo.dart';
+import '../widgets/common/simple_markdown_text.dart';
+import '../widgets/common/status_badge.dart';
 import 'tour_player_screen.dart';
 
 class ArtworkDetailScreen extends StatefulWidget {

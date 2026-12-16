@@ -1,3 +1,6 @@
+/// Stato di autenticazione del curatore: conserva la sessione e rende disponibili le informazioni di accesso alle schermate protette.
+
+
 import 'package:flutter/foundation.dart';
 
 import '../repositories/museum_repository.dart';

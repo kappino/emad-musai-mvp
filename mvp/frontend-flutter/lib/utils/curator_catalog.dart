@@ -1,7 +1,10 @@
+/// Regole condivise del catalogo curatore: centralizza i predicati usati per calcolare conteggi e risultati visibili.
+
+
 import '../models/artwork.dart';
 
-/// Centralizes the curator catalog predicates so counts and visible results
-/// always use the same rules.
+/// Centralizza le regole del catalogo curatore, in modo che conteggi e risultati visibili
+/// utilizzino sempre gli stessi criteri.
 abstract final class CuratorCatalog {
   static const all = 'all';
   static const enrich = 'enrich';

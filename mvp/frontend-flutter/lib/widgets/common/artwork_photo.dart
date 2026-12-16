@@ -1,11 +1,19 @@
+/// Modulo: undefined
+///
+/// I widget descrivono e presentano lo stato ricevuto; le modifiche vengono comunicate
+/// al componente proprietario tramite callback, evitando fonti di stato parallele.
+
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../config/app_config.dart';
-import '../models/artwork.dart';
+import '../../config/app_config.dart';
+import '../../models/artwork.dart';
 
-/// Mostra la foto dell'opera provando prima il bundle locale (`assets/images/artworks/<code>.jpg`),
-/// poi l'eventuale `imageUrl` remoto, e infine un placeholder pulito.
+/// Mostra un'immagine dell'opera applicando una sequenza di ripiego prevedibile:
+/// prima la risorsa inclusa nell'app, poi l'URL remoto e infine un segnaposto neutro.
+/// Centralizzare questa regola rende coerente il comportamento delle immagini in
+/// schede del catalogo, mappe, strumenti del curatore e riproduttore della guida.
 class ArtworkPhoto extends StatelessWidget {
   final Artwork artwork;
   final double? width;

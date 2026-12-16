@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
 import 'package:musai_app/services/voice_guide_service.dart';
-import 'package:musai_app/widgets/tour_player_panels.dart';
-import 'package:musai_app/widgets/tour_player_sheets.dart';
+import 'package:musai_app/widgets/tour_player/tour_player_panels.dart';
+import 'package:musai_app/widgets/tour_player/tour_player_sheets.dart';
 
 Artwork _artwork(
   int id,

@@ -1,3 +1,6 @@
+/// Schermata di accesso del curatore: raccoglie le credenziali e avvia il flusso di autenticazione.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

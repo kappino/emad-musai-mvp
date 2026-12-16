@@ -1,3 +1,6 @@
+/// Piano di visita condiviso: sincronizza le opere selezionate e lo stato del percorso tra catalogo, mappa e dettaglio.
+
+
 import 'package:flutter/foundation.dart';
 
 import '../models/artwork.dart';
@@ -152,7 +155,7 @@ class VisitPlanProvider extends ChangeNotifier {
   }
 
   void applyMasterpiecesPreset() {
-    // Capolavori iconici MANN (include 1 opera in prestito per mostrare l'alert live)
+    // Capolavori iconici del MANN (include un'opera in prestito per mostrare l'avviso aggiornato in tempo reale).
     const presetCodes = {
       'MANN-6001', // Ercole Farnese
       'MANN-6033', // Busto di Caracalla (in prestito -> alert!)

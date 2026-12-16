@@ -1,3 +1,6 @@
+/// Adattatore HTTP verso FastAPI: traduce le operazioni del repository in richieste API e converte le risposte nei modelli dell'app.
+
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

@@ -1,15 +1,23 @@
+/// Modulo: undefined
+///
+/// I widget descrivono e presentano lo stato ricevuto; le modifiche vengono comunicate
+/// al componente proprietario tramite callback, evitando fonti di stato parallele.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/artwork.dart';
-import '../providers/visit_plan_provider.dart';
-import '../repositories/museum_repository.dart';
-import '../screens/artwork_detail_screen.dart';
-import '../services/voice_guide_service.dart';
-import '../services/voice_input_service.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../providers/visit_plan_provider.dart';
+import '../../repositories/museum_repository.dart';
+import '../../screens/artwork_detail_screen.dart';
+import '../../services/voice_guide_service.dart';
+import '../../services/voice_input_service.dart';
+import '../../theme/museum_theme.dart';
 
 /// Assistente conversazionale globale in-app (bolla + chat sheet).
+/// La cronologia e lo stato di ascolto/lettura sono effimeri; il contesto museo
+/// viene letto dai provider e le azioni di navigazione vengono delegate al flusso host.
 class MuseumAssistantSheet extends StatefulWidget {
   const MuseumAssistantSheet({super.key});
 
@@ -154,7 +162,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
         height: MediaQuery.of(context).size.height * 0.78,
         child: Column(
           children: [
-            // Drag handle + Editorial Header
+            // Maniglia di trascinamento e intestazione editoriale.
             const SizedBox(height: 10),
             MuseumTheme.sheetHandle(),
             Padding(
@@ -199,13 +207,13 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
             ),
             const Divider(height: 1),
 
-            // Chat Body
+            // Corpo della conversazione.
             Expanded(
               child: ListView(
                 controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                 children: [
-                  // Welcome message & starter prompts
+                  // Messaggio di benvenuto e suggerimenti per iniziare.
                   Container(
                     padding: const EdgeInsets.all(13),
                     decoration: BoxDecoration(
@@ -265,7 +273,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
                       ),
                   ],
 
-                  // Exchanges
+                  // Messaggi della conversazione.
                   for (var idx = 0; idx < _history.length; idx++) ...[
                     const SizedBox(height: 12),
                     Align(
@@ -394,7 +402,7 @@ class _MuseumAssistantSheetState extends State<MuseumAssistantSheet> {
               ),
             ),
 
-            // Input Bar
+            // Barra di inserimento del messaggio.
             Container(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
               decoration: const BoxDecoration(

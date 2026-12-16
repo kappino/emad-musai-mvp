@@ -1,3 +1,6 @@
+/// Riferimenti spaziali della mappa: definisce ingressi, scale, atrii e altri punti di orientamento della planimetria.
+
+
 /// Punti di partenza (scale, ingressi, atrii) usati sulla planimetria interattiva.
 class StartLandmark {
   final String id;

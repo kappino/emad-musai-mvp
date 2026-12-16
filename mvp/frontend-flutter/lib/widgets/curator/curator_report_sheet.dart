@@ -1,8 +1,14 @@
+/// Modulo: undefined
+///
+/// I componenti presentano dati già elaborati e inoltrano le interazioni tramite callback;
+/// caricamento, autorizzazioni e regole applicative restano nella schermata proprietaria.
+
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
 
 /// Bottom sheet Report Direzione Museale (KPI, lingue, registri, top opere, lacune schede + copia Markdown).
 class CuratorReportSheet extends StatelessWidget {
@@ -15,6 +21,8 @@ class CuratorReportSheet extends StatelessWidget {
     required this.museumLabel,
   });
 
+  // L'esportazione viene generata dallo stesso report immutabile mostrato a schermo,
+  // così il Markdown copiato non può divergere dagli indicatori visualizzati.
   String _toMarkdown() {
     final b = StringBuffer()
       ..writeln('# Report Direzione — $museumLabel')

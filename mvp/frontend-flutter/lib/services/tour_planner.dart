@@ -1,3 +1,6 @@
+/// Pianificatore dei percorsi: seleziona e ordina le opere in base al tempo disponibile, alla collocazione e ai vincoli di visita.
+
+
 import 'dart:math' as math;
 
 import '../models/artwork.dart';

@@ -1,3 +1,6 @@
+/// Cruscotto del curatore: aggrega riepiloghi, attività recenti e strumenti di gestione del museo.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,12 +9,12 @@ import '../providers/curator_auth_provider.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/curator_opendata_sheet.dart';
-import '../widgets/curator_report_sheet.dart';
-import '../widgets/curator_dashboard_panels.dart';
-import '../widgets/curator_dashboard_activity_panels.dart';
-import '../widgets/curator_dashboard_overview.dart';
-import '../widgets/simple_markdown_text.dart';
+import '../widgets/curator/curator_opendata_sheet.dart';
+import '../widgets/curator/curator_report_sheet.dart';
+import '../widgets/curator/curator_dashboard_panels.dart';
+import '../widgets/curator/curator_dashboard_activity_panels.dart';
+import '../widgets/curator/curator_dashboard_overview.dart';
+import '../widgets/common/simple_markdown_text.dart';
 import '../utils/curator_catalog.dart';
 import 'admin_settings_screen.dart';
 import 'curator_artwork_editor_screen.dart';

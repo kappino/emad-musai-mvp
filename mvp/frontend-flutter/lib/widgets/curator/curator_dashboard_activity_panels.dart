@@ -1,8 +1,16 @@
+/// Modulo: undefined
+///
+/// I componenti presentano dati già elaborati e inoltrano le interazioni tramite callback;
+/// caricamento, autorizzazioni e regole applicative restano nella schermata proprietaria.
+
+
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
+import '../../models/artwork.dart';
 
-/// Curated tours list. Data loading and deletion remain owned by the dashboard.
+/// Elenco dei percorsi curati. Caricamento dei dati e cancellazione restano responsabilità della dashboard.
+/// Aggiornamento e cancellazione sono callback: il pannello può così essere testato senza
+/// dipendere direttamente da un repository o dal provider di autenticazione.
 class CuratorToursPanel extends StatelessWidget {
   final List<CuratedTour> tours;
   final Future<void> Function() onRefresh;
@@ -110,7 +118,7 @@ class CuratorToursPanel extends StatelessWidget {
   }
 }
 
-/// Visitor doubts list. The parent provides synthesis and refresh actions.
+/// Elenco dei dubbi dei visitatori. La schermata genitore fornisce le azioni di sintesi e aggiornamento.
 class CuratorDoubtsPanel extends StatelessWidget {
   final List<ArtworkDoubts> doubts;
   final Future<void> Function() onRefresh;

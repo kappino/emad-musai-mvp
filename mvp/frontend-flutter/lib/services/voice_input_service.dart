@@ -1,3 +1,6 @@
+/// Servizio di acquisizione vocale: gestisce registrazione, invio dell'audio e trascrizione della richiesta dell'utente.
+
+
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;

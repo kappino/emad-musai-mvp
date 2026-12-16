@@ -1,3 +1,8 @@
+"""Persistenza SQLite del progetto. Gestisce connessioni, schema, migrazioni e dati iniziali dei musei, preservando gli aggiornamenti editoriali dei curatori.
+
+La descrizione iniziale identifica il compito specifico del modulo; le funzioni esposte sono riutilizzate dai router e dai servizi che ne dipendono.
+"""
+
 import json
 import sqlite3
 from pathlib import Path

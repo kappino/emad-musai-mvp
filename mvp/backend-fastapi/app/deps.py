@@ -1,3 +1,8 @@
+"""Dipendenze FastAPI condivise. Risolve il curatore autenticato, verifica l'ambito del museo e applica i limiti di frequenza per login ed endpoint AI.
+
+La descrizione iniziale identifica il compito specifico del modulo; le funzioni esposte sono riutilizzate dai router e dai servizi che ne dipendono.
+"""
+
 import ipaddress
 import time
 from collections import defaultdict, deque

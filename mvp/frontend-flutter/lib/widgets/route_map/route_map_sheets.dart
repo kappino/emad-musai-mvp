@@ -1,13 +1,21 @@
+/// Modulo: undefined
+///
+/// I widget non eseguono operazioni di dominio autonome: ricevono dati e stato già risolti,
+/// quindi notificano le interazioni al componente che governa la visita o la planimetria.
+
+
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../providers/visit_plan_provider.dart';
-import '../screens/artwork_detail_screen.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
-import 'status_badge.dart';
+import '../../models/artwork.dart';
+import '../../providers/visit_plan_provider.dart';
+import '../../screens/artwork_detail_screen.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
+import '../common/status_badge.dart';
 
 /// Mostra la lista di opere raggruppate nello stesso pin/sala sulla planimetria.
+/// La sheet riceve il piano già costruito e inoltra le azioni; non calcola
+/// percorsi né modifica direttamente l'ordine delle tappe.
 void showRoomClusterSheet({
   required BuildContext context,
   required List<Artwork> items,

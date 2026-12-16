@@ -1,3 +1,6 @@
+/// Configurazione dell'applicazione: legge i valori di compilazione e applica gli override modificabili dall'interfaccia amministrativa.
+
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

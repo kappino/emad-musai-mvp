@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musai_app/widgets/curator_dashboard_overview.dart';
+import 'package:musai_app/widgets/curator/curator_dashboard_overview.dart';
 
 void main() {
   testWidgets('renders dashboard summary and forwards tab selection', (tester) async {

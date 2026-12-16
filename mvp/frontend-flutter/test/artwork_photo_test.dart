@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
-import 'package:musai_app/widgets/artwork_photo.dart';
+import 'package:musai_app/widgets/common/artwork_photo.dart';
 
 Artwork _artwork(int id) => Artwork.fromJson({
   'id': id,

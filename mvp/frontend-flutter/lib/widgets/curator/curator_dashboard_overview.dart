@@ -1,8 +1,16 @@
+/// Modulo: undefined
+///
+/// I componenti presentano dati già elaborati e inoltrano le interazioni tramite callback;
+/// caricamento, autorizzazioni e regole applicative restano nella schermata proprietaria.
+
+
 import 'package:flutter/material.dart';
 
 import 'curator_dashboard_panels.dart';
 
-/// Dashboard summary and tab selector. The parent owns the selected tab.
+/// Riepilogo della dashboard e selettore delle schede. La scheda attiva è gestita dal componente genitore.
+/// In questo modo la composizione visiva resta riutilizzabile, mentre autorizzazioni e navigazione
+/// tra schede rimangono in [CuratorDashboardScreen].
 class CuratorDashboardOverview extends StatelessWidget {
   final bool showMuseumMismatch;
   final String museumLabel;

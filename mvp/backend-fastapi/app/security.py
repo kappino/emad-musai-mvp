@@ -1,3 +1,8 @@
+"""Primitive di sicurezza condivise. Gestisce hash dei token e delle password, generazione delle sessioni e timestamp coerenti.
+
+Le funzioni pubbliche di questo modulo costituiscono il punto di riuso per i componenti che ne dipendono.
+"""
+
 import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone

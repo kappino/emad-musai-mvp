@@ -1,3 +1,6 @@
+/// Editor delle opere: gestisce la modifica dei metadati e il salvataggio delle informazioni editoriali.
+
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,7 +11,7 @@ import '../models/map_graph.dart';
 import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/simple_markdown_text.dart';
+import '../widgets/common/simple_markdown_text.dart';
 
 class CuratorArtworkEditorScreen extends StatefulWidget {
   final Artwork? existing;

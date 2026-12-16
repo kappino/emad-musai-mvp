@@ -1,3 +1,8 @@
+"""API del catalogo visitatori. Espone opere, disponibilità, contenuti editoriali, narrazione e funzionalità AI legate alle tappe.
+
+La descrizione iniziale identifica il compito specifico del modulo; le funzioni esposte sono riutilizzate dai router e dai servizi che ne dipendono.
+"""
+
 import logging
 from hashlib import sha256
 from urllib.parse import urljoin, urlsplit

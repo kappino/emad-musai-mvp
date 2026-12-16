@@ -1,3 +1,6 @@
+/// Schermata di riproduzione del tour: gestisce la tappa corrente, i contenuti audio e la navigazione sequenziale.
+
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,9 +12,9 @@ import '../repositories/museum_repository.dart';
 import '../services/voice_guide_service.dart';
 import '../services/voice_input_service.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/artwork_photo.dart';
-import '../widgets/tour_player_panels.dart';
-import '../widgets/tour_player_sheets.dart';
+import '../widgets/common/artwork_photo.dart';
+import '../widgets/tour_player/tour_player_panels.dart';
+import '../widgets/tour_player/tour_player_sheets.dart';
 
 /// Restituisce domande rapide contestuali all'opera (valide per tutte le 173 opere).
 List<String> curiosityHooksFor(Artwork art) {
@@ -401,7 +404,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
       ),
       body: Column(
         children: [
-          // Center stage: Artwork-first OR Editorial Transcript + Chat
+          // Area centrale: immagine dell'opera oppure trascrizione editoriale con conversazione.
           Expanded(
             child: PageView.builder(
               controller: _pageCtrl,
@@ -455,7 +458,7 @@ class _TourPlayerScreenState extends State<TourPlayerScreen> {
             ),
           ),
 
-          // Quick actions are a separate presentation component.
+          // Le azioni rapide sono gestite da un componente di presentazione separato.
           TourPlayerQuickActions(
             showText: _showText,
             hooks: hooks,

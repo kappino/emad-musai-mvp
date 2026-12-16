@@ -1,7 +1,10 @@
+/// Funzioni pure di filtraggio del catalogo: applicano criteri testuali, piano e museo senza alterare l'ordine originale.
+
+
 import '../models/artwork.dart';
 
-/// Pure catalog filtering. The museum scope comes from the active catalog;
-/// floor and text criteria are applied without changing source order.
+/// Il filtro del museo deriva dal catalogo attivo;
+/// i criteri relativi al piano e al testo non modificano l'ordine dei risultati.
 abstract final class CatalogFilter {
   static List<Artwork> apply({
     required Iterable<Artwork> artworks,

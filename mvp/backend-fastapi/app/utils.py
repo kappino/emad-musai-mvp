@@ -1,4 +1,7 @@
-"""Costanti e micro-utility condivise tra i router FastAPI."""
+"""Funzioni e costanti comuni ai router. Centralizza etichette dei musei e piccole normalizzazioni riutilizzate dal backend.
+
+Le funzioni pubbliche di questo modulo costituiscono il punto di riuso per i componenti che ne dipendono.
+"""
 
 LANG_LABEL: dict[str, str] = {
     "it": "italiano",

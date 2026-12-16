@@ -5,7 +5,7 @@ import 'package:musai_app/providers/visit_plan_provider.dart';
 import 'package:musai_app/repositories/museum_repository.dart';
 import 'package:musai_app/screens/route_map_screen.dart';
 import 'package:musai_app/screens/tour_player_screen.dart';
-import 'package:musai_app/widgets/route_map_widgets.dart';
+import 'package:musai_app/widgets/route_map/route_map_widgets.dart';
 import 'package:provider/provider.dart';
 
 Artwork _artwork(

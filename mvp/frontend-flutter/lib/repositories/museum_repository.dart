@@ -1,3 +1,6 @@
+/// Contratto del repository museale: espone le operazioni sui dati senza vincolare la UI alla tecnologia usata per recuperarli.
+
+
 import '../models/artwork.dart';
 import '../models/map_graph.dart';
 

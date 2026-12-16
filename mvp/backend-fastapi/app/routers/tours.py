@@ -1,3 +1,8 @@
+"""API dei percorsi museali. Gestisce percorsi curati e personalizzati, selezione delle tappe e generazione di proposte tramite LLM.
+
+Le funzioni pubbliche di questo modulo costituiscono il punto di riuso per i componenti che ne dipendono.
+"""
+
 import json
 import logging
 import re

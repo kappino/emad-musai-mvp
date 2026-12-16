@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musai_app/widgets/catalog_cards.dart';
-import 'package:musai_app/widgets/catalog_controls.dart';
+import 'package:musai_app/widgets/catalog/catalog_cards.dart';
+import 'package:musai_app/widgets/catalog/catalog_controls.dart';
 
 void main() {
   group('CatalogSearchField', () {

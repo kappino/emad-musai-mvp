@@ -1,3 +1,6 @@
+/// Editor della mappa: gestisce la disposizione e le informazioni spaziali degli elementi della planimetria.
+
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

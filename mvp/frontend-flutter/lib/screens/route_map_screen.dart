@@ -1,3 +1,6 @@
+/// Schermata della mappa: coordina planimetria, posizione delle opere, percorso selezionato e pannelli informativi.
+
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -10,10 +13,10 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/route_map_panels.dart';
-import '../widgets/route_map_pin.dart';
-import '../widgets/route_map_sheets.dart';
-import '../widgets/route_map_widgets.dart';
+import '../widgets/route_map/route_map_panels.dart';
+import '../widgets/route_map/route_map_pin.dart';
+import '../widgets/route_map/route_map_sheets.dart';
+import '../widgets/route_map/route_map_widgets.dart';
 import 'artwork_detail_screen.dart';
 import 'tour_player_screen.dart';
 
@@ -152,7 +155,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
       return;
     }
     if (_mapViewportW > 0 && _mapViewportH > 0) {
-      // Zoom centrato sul centro corrente della vista (non sull'angolo in alto a sinistra)
+      // Centra lo zoom sul punto attualmente visibile, evitando di ancorarlo all'angolo superiore sinistro.
       final currentTx = _zoomCtrl.value.storage[12];
       final currentTy = _zoomCtrl.value.storage[13];
       final focalX = (_mapViewportW / 2 - currentTx) / current;
@@ -250,7 +253,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
     final landmarks = _landmarksFor(isUffizi);
     final currentStart = _currentStartFor(isUffizi);
 
-    // Assicura un piano valido quando si cambia tra MANN (0/1/2) e Uffizi (2/1)
+    // Mantiene valido il piano selezionato quando si passa tra MANN (0/1/2) e Uffizi (2/1).
     if (isUffizi && _activeFloor == 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -293,8 +296,8 @@ class _RouteMapScreenState extends State<RouteMapScreen>
 
     final List<Artwork> focusArtworks;
     if (plan.preserveSourceOrder) {
-      // I tour strutturati passano una sequenza esplicita: la mappa deve
-      // rispettarla come il player, anche quando il piano non è ufficiale.
+      // I percorsi strutturati forniscono una sequenza esplicita: anche la mappa deve
+      // rispettarla come il riproduttore, anche quando il piano non appartiene alla planimetria ufficiale.
       focusArtworks = TourPlanner.resolveInSourceOrder(
         orderedIds: plan.focusOrder,
         catalog: all,
@@ -317,8 +320,8 @@ class _RouteMapScreenState extends State<RouteMapScreen>
     var step = 0;
     for (final art in focusArtworks) {
       final canVisit = art.isExhibited && art.hasMappedLocation;
-      // Il numero identifica la posizione editoriale, anche se la tappa
-      // è temporaneamente indisponibile.
+      // Il numero identifica la posizione editoriale della tappa, anche se questa
+      // risulta temporaneamente non disponibile.
       step++;
       stops.add(
         RouteStop(
@@ -371,7 +374,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
             if (_showAllPins) return true;
             return plan.isInFocus(a.id) || _selectedArtworkId == a.id;
           }).toList()
-          // Disegna prima i puntini secondari e sopra i pin principali / selezionati
+          // Disegna prima gli indicatori secondari e poi i pin principali o selezionati.
           ..sort((a, b) {
             int z(Artwork x) {
               if (_selectedArtworkId == x.id) return 3;
@@ -529,7 +532,7 @@ class _RouteMapScreenState extends State<RouteMapScreen>
 
                 const SizedBox(height: 10),
 
-                // Official PDF Floorplan inside InteractiveViewer (ampia, zoomabile fino a 6x + fullscreen)
+                // Planimetria ufficiale ricavata dal PDF: visualizzazione ampia, zoom fino a 6x e modalità a schermo intero.
                 Builder(
                   builder: (context) {
                     final screenH = MediaQuery.sizeOf(context).height;
@@ -1105,9 +1108,9 @@ class _RouteMapScreenState extends State<RouteMapScreen>
                                         tourTitle: plan.isOfficialGuide
                                             ? 'Audioguida ufficiale MANN'
                                             : 'Percorso Focus',
-                                        // Passa anche le tappe indisponibili:
-                                        // il player le segnala e consente di
-                                        // proseguire senza alterare l'ordine.
+                                        // Mantiene nella sequenza anche le tappe non disponibili:
+                                        // il riproduttore le segnala e permette di
+                                        // proseguire senza alterarne la posizione.
                                         stops: stops
                                             .map((s) => s.artwork)
                                             .toList(),

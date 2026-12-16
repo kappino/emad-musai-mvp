@@ -1,10 +1,13 @@
+/// Contenitore principale dell'app: gestisce la navigazione tra catalogo, mappa e area curatore e apre l'assistente conversazionale.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/curator_auth_provider.dart';
 import '../providers/visit_plan_provider.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/museum_assistant_sheet.dart';
+import '../widgets/assistant/museum_assistant_sheet.dart';
 import 'catalog_screen.dart';
 import 'curator_dashboard_screen.dart';
 import 'curator_login_screen.dart';
@@ -46,7 +49,7 @@ class HomeShell extends StatelessWidget {
       body: Stack(
         children: [
           IndexedStack(index: plan.activeTab, children: screens),
-          // Bolla Assistente discreta sempre raggiungibile nei tab Visita e Mappa
+          // Bolla dell'assistente sempre raggiungibile nelle sezioni Visita e Mappa.
           if (plan.activeTab != 2)
             Positioned(
               right: 16,

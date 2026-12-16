@@ -1,3 +1,6 @@
+/// Implementazione per piattaforme native della lettura dei file audio, isolata dal codice condiviso.
+
+
 import 'dart:io';
 import 'dart:typed_data';
 

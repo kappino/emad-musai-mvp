@@ -1,8 +1,14 @@
+/// Modulo: undefined
+///
+/// I componenti presentano dati già elaborati e inoltrano le interazioni tramite callback;
+/// caricamento, autorizzazioni e regole applicative restano nella schermata proprietaria.
+
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../repositories/museum_repository.dart';
-import '../theme/museum_theme.dart';
+import '../../repositories/museum_repository.dart';
+import '../../theme/museum_theme.dart';
 
 /// Foglio modale per il curatore: interroga in tempo reale il portale Open Data
 /// Wikidata (SPARQL) per il museo attivo e consente di importare nuove opere

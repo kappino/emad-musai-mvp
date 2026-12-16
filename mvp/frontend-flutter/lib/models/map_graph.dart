@@ -1,3 +1,6 @@
+/// Modello del grafo museale: descrive nodi, collegamenti e informazioni necessarie al calcolo dei percorsi sulla mappa.
+
+
 class MapNode {
   final int id;
   final String museumId;

@@ -1,3 +1,6 @@
+/// Modello di dominio di un'opera: rappresenta i dati ricevuti dal backend e le relative informazioni di catalogo.
+
+
 class Artwork {
   final int id;
   final String museumId;
