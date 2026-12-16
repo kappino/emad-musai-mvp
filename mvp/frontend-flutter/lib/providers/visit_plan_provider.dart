@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Piano di visita condiviso: sincronizza le opere selezionate e lo stato del percorso tra catalogo, mappa e dettaglio.
 
 
 import 'package:flutter/foundation.dart';
