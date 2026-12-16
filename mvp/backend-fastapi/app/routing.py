@@ -1,7 +1,6 @@
 """Motore di navigazione museale. Rappresenta i musei come grafi pesati, calcola cammini minimi e ottimizza la sequenza di visita rispettando l'accessibilità.
 
-Confini del modulo: i modelli descrivono i dati, le primitive di sicurezza restano centralizzate
-e il motore di navigazione non dipende dalla presentazione Flutter.
+Le funzioni pubbliche di questo modulo costituiscono il punto di riuso per i componenti che ne dipendono.
 """
 
 from __future__ import annotations
