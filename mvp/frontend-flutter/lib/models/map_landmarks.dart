@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Riferimenti spaziali della mappa: definisce ingressi, scale, atrii e altri punti di orientamento della planimetria.
 
 
 /// Punti di partenza (scale, ingressi, atrii) usati sulla planimetria interattiva.
