@@ -1,7 +1,6 @@
 """Punto di composizione delle API del curatore. Riunisce router separati per opere, analisi, planimetria e importazione Open Data, mantenendo stabile il percorso pubblico.
 
-Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
-ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+Le funzioni pubbliche di questo modulo costituiscono il punto di riuso per i componenti che ne dipendono.
 """
 
 import httpx  # Riesportato per mantenere compatibile il punto di patch dei test.
