@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MusAI — Guida Museale AI basata sugli Open Data</title>
-  <meta name="description" content="La guida museale AI via QR Code che importa gli Open Data esistenti del museo: audioguida conversazionale per i visitatori, AI Copilot e analisi dei dubbi per i curatori.">
+  <title>MusAI — Guida museale AI con Open Data e strumenti curatoriali</title>
+  <meta name="description" content="MusAI è una guida museale AI via QR: cataloghi Open Data importabili, percorsi su mappe museali, Q&A multilingua e strumenti di supporto per curatori.">
   <meta name="theme-color" content="#9B2B23">
   <style>
     :root {
@@ -530,6 +530,23 @@
       color: var(--muted);
     }
 
+
+    /* Mercato e documenti del progetto */
+    .market-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .market-stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
+    .market-stat strong{display:block;font:700 29px var(--serif);color:var(--mann);margin-bottom:5px}
+    .market-stat span{font-size:13px;color:var(--muted)}
+    .market-source{font-size:12px;color:var(--muted);margin:16px 0 0}
+    .market-source a{color:var(--mann);font-weight:650;text-decoration:underline;text-underline-offset:2px}
+    .documents-block{background:#f1eee7}
+    .documents-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    .document-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:28px;display:flex;flex-direction:column;align-items:flex-start;min-height:230px}
+    .document-type{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mann);margin-bottom:12px}
+    .document-card h3{font:700 25px var(--serif);margin:0 0 10px}
+    .document-card p{font-size:14px;color:var(--muted);margin:0 0 22px;max-width:480px}
+    .document-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+    .documents-note{font-size:12px;color:var(--muted);margin:14px 0 0}
+
     /* Footer */
     footer {
       padding: 36px 0 48px;
@@ -549,6 +566,7 @@
       .hero-grid, .dual-grid, .qr-grid { grid-template-columns: 1fr; }
       .steps-grid { grid-template-columns: 1fr; }
       .bench-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .market-strip, .documents-grid { grid-template-columns: 1fr; }
       .nav-links { display: none; }
       .hero { padding: 36px 0 48px; }
     }
@@ -558,6 +576,8 @@
       .qr-box img { margin: 0; width: 88px; height: 88px; }
       .hero-stats { grid-template-columns: 1fr; gap: 12px; }
       .bench-grid { grid-template-columns: 1fr; }
+      .market-strip, .documents-grid { grid-template-columns: 1fr; }
+      .document-card { padding: 22px; }
     }
   </style>
 </head>
@@ -571,6 +591,8 @@
         <a href="#qr-demo">QR Code Musei</a>
         <a href="/kiosk?museum=mann">Esponi QR</a>
         <a href="#architettura">Architettura</a>
+        <a href="#mercato">Mercato</a>
+        <a href="#documenti">Documenti</a>
       </nav>
       <a href="/app/" class="btn btn-primary">Avvia l'App →</a>
     </div>
@@ -582,11 +604,11 @@
       <div class="wrap hero-grid">
         <div>
           <span class="eyebrow">BYOD via QR Code · Open Data First</span>
-          <h1>La guida museale AI che si nutre degli Open Data del museo.</h1>
+          <h1>La guida museale AI che collega visita, orientamento e lavoro curatoriale.</h1>
           <p class="hero-lead">
-            Non reinventiamo la ruota e non costringiamo i musei a reinserire le opere su cento database diversi.
-            MusAI fa <strong>fetch diretto dai cataloghi Open Data esistenti</strong> e offre un sistema a doppio utente:
-            audioguida AI con planimetria per i visitatori, <strong>AI Copilot e analisi dei dubbi per i curatori</strong>.
+            MusAI permette di partire da cataloghi pubblici compatibili e li trasforma in un'esperienza digitale per il visitatore.
+            Nell'MVP l'importazione verificata usa <strong>Wikidata SPARQL e Wikimedia Commons</strong>; il curatore controlla e completa i contenuti.
+            La piattaforma unisce <strong>guida AI e mappe per i visitatori</strong> a strumenti editoriali e analisi dei dubbi per i curatori.
           </p>
           <div class="hero-actions">
             <a href="/app/" class="btn btn-accent">Avvia la Web App →</a>
@@ -596,7 +618,7 @@
           <div class="hero-stats">
             <div>
               <div class="stat-val">173 opere</div>
-              <div class="stat-lbl">Reali importate (MANN + Uffizi)</div>
+              <div class="stat-lbl">Cataloghi demo: MANN 123 · Uffizi 50</div>
             </div>
             <div>
               <div class="stat-val">Zero download</div>
@@ -604,7 +626,7 @@
             </div>
             <div>
               <div class="stat-val">66,8 ms p50</div>
-              <div class="stat-lbl">Polling ETag 304 (0 B) su Proxmox</div>
+              <div class="stat-lbl">Polling mappa con ETag 304 · 0 B trasferiti</div>
             </div>
           </div>
         </div>
@@ -649,11 +671,11 @@
       <div class="wrap">
         <div class="section-head">
           <div class="section-kicker">Non reinventiamo la ruota</div>
-          <h2>Un fetch dai cataloghi Open Data, zero data-entry ripetuto.</h2>
+          <h2>Parti dagli Open Data disponibili, poi lavora su un catalogo verificato.</h2>
           <p class="section-desc">
-            I musei curano già cataloghi su Wikidata, ICCD, MiC ed Europeana.
-            Le piattaforme tradizionali impongono di ricaricare tutto a mano in un CMS chiuso:
-            MusAI si collega direttamente ai dati aperti esistenti e li rende subito navigabili.
+            Quando esistono dataset pubblici compatibili, MusAI può importarli e normalizzarli. Nell'MVP il flusso verificato parte da
+            <strong>Wikidata SPARQL</strong> (QID del museo) e recupera immagini da <strong>Wikimedia Commons</strong> dove disponibili.
+            Il curatore verifica e arricchisce le schede. L'integrazione diretta con gestionali e database privati è uno sviluppo futuro.
           </p>
         </div>
 
@@ -662,8 +684,8 @@
             <div class="step-num">01 · FETCH OPEN DATA</div>
             <h3>Importazione automatica</h3>
             <p>
-              Con uno script SPARQL / JSON-LD standard importiamo opere, autori, collocazioni e immagini CC
-              in pochi secondi — già validato su <strong>123 opere del MANN</strong> e <strong>50 degli Uffizi</strong>.
+              Con il QID del museo, l'importatore SPARQL acquisisce entità e metadati disponibili; le immagini arrivano da Wikimedia Commons quando presenti.
+              Il flusso è stato testato su <strong>123 opere del MANN</strong> e <strong>50 degli Uffizi</strong>. Completezza e qualità dipendono dai dati sorgente.
             </p>
           </article>
 
@@ -671,8 +693,9 @@
             <div class="step-num">02 · REVISIONE CURATORE</div>
             <h3>AI Copilot Human-in-the-Loop</h3>
             <p>
-              Il curatore non parte mai da zero: valida le schede importate, genera con l'AI versioni
-              <em>Bambini, Standard ed Esperto</em> in 1,8 s e controlla in 1 tap lo stato di prestito o restauro.
+              Il curatore revisiona i dati importati e può generare bozze divulgative in più registri.
+              Nei test interni alcuni output sono stati prodotti in circa <strong>1,8 s</strong> (tempo dipendente da provider e carico).
+              Ogni proposta resta una bozza: la pubblicazione e gli aggiornamenti sono approvati dal curatore.
             </p>
           </article>
 
@@ -706,12 +729,12 @@
               <span class="role-badge curator">Utente 1 · Curatore Museale (Focus Chiave)</span>
               <h3 style="font-family:var(--serif); font-size:23px; margin:0 0 8px;">Meno data-entry, più controllo scientifico.</h3>
               <p style="margin:0; font-size:14.2px; color:var(--muted);">
-                Tutti gli strumenti operativi in un'unica dashboard leggera, senza riscrivere i database esistenti.
+                Una dashboard per importare, controllare e aggiornare i contenuti: l'MVP non presume una sincronizzazione bidirezionale con il gestionale del museo.
               </p>
               <ul class="role-list">
-                <li><strong>Zero doppio inserimento:</strong> sincronizza il catalogo dagli Open Data ufficiali del museo.</li>
-                <li><strong>AI Copilot controllato:</strong> genera bozze multilingua e 3 livelli di approfondimento in ~1,8 s, sempre approvati dal curatore.</li>
-                <li><strong>Dashboard dei Dubbi:</strong> raccoglie in forma anonima le domande reali dei visitatori e usa l'AI per segnalare quali didascalie o sale generano confusione.</li>
+                <li><strong>Importazione e revisione:</strong> avvia il catalogo da un QID Wikidata e da fonti multimediali aperte; il curatore verifica e integra le informazioni. Non è una sincronizzazione live con il DB privato.</li>
+                <li><strong>AI Copilot controllato:</strong> prepara bozze multilingua e livelli di approfondimento; i tempi osservati nei test (circa 1,8 s per alcuni output) dipendono dal provider e dal carico. La pubblicazione resta al curatore.</li>
+                <li><strong>Dashboard dei Dubbi:</strong> aggrega le domande raccolte durante le visite e usa l'AI per evidenziare argomenti o schede da chiarire; ogni modifica editoriale viene valutata dal curatore.</li>
                 <li><strong>Stato opere in tempo reale:</strong> segna un'opera <em>In prestito</em> o <em>In restauro</em> con un tocco; i percorsi si adattano subito.</li>
                 <li><strong>Percorsi combinabili (stackable):</strong> crea itinerari tematici che i visitatori possono unire in un giro ordinato.</li>
               </ul>
@@ -819,8 +842,8 @@
           <div class="section-kicker">Ingegneria &amp; Benchmark misurati</div>
           <h2>Architettura ibrida: provider LLM cloud o inferenza locale configurabile.</h2>
           <p class="section-desc">
-            Client Flutter (Android + Web PWA) collegabile sia a FastAPI self-hosted che a Supabase BaaS,
-            con layer LLM intercambiabile tra provider cloud (Groq/Gemini) e endpoint Ollama configurabile; STT e TTS restano servizi online nell'MVP.
+            Client Flutter (Android + Web PWA) collegato nell'istanza attiva a FastAPI self-hosted e SQLite.
+            Il provider LLM è configurabile tra servizi cloud e Ollama per la sola inferenza; <strong>STT e TTS restano servizi online nell'MVP</strong>.
           </p>
         </div>
 
@@ -838,7 +861,7 @@
           <div class="bench-card">
             <div class="bench-num">3,35 s · €0</div>
             <div class="bench-title">Benchmark LLM locale · Qwen 3.6</div>
-            <div class="bench-sub">31/31 check nello smoke test storico per la sola inferenza LLM; non è una certificazione GDPR e non comprende STT/TTS cloud.</div>
+            <div class="bench-sub">31/31 check nello smoke test per la sola inferenza LLM; non certifica la conformità GDPR e non comprende STT/TTS, che restano online.</div>
           </div>
           <div class="bench-card">
             <div class="bench-num">2 Musei</div>
@@ -848,6 +871,56 @@
         </div>
       </div>
     </section>
+  
+    <!-- CONTESTO DI MERCATO -->
+    <section id="mercato" class="block">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Contesto · Italia 2025</div>
+          <h2>Un mercato ampio, con un primo segmento B2B ben definito.</h2>
+          <p class="section-desc">I dati descrivono il contesto culturale nazionale; il mercato effettivamente indirizzabile da MusAI è più ristretto e va validato attraverso i pilot con i musei.</p>
+        </div>
+        <div class="market-strip">
+          <article class="market-stat"><strong>4.677</strong><span>Musei, monumenti e aree archeologiche aperti al pubblico in Italia.</span></article>
+          <article class="market-stat"><strong>140,8 M</strong><span>Visite registrate nel 2025 (+8,4% rispetto al 2019).</span></article>
+          <article class="market-stat"><strong>45,2%</strong><span>Quota stimata di visitatori stranieri: un contesto favorevole a contenuti multilingua.</span></article>
+        </div>
+        <p class="market-source">Fonti: <a href="https://www.istat.it/tavole-di-dati/i-musei-e-gli-istituti-similari-anno-2025/" target="_blank" rel="noopener">ISTAT · Musei e istituti similari 2025</a> (dati provvisori) · <a href="https://www.agenziacult.it/musei/musei-1408-mln-di-visitatori-nel-2025/" target="_blank" rel="noopener">AgCult</a>. Il segmento iniziale MusAI resta costituito da musei civici e diocesani con staff ridotto e senza guida digitale adeguata.</p>
+      </div>
+    </section>
+
+    <!-- DOCUMENTI DEL PROGETTO -->
+    <section id="documenti" class="block documents-block">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Materiali EMAD · a.a. 2026–2027</div>
+          <h2>Il progetto, in due documenti.</h2>
+          <p class="section-desc">Consulta il modello di business e la presentazione del prodotto. Entrambi i PDF sono generati dagli stessi sorgenti HTML per mantenere coerenti le versioni.</p>
+        </div>
+        <div class="documents-grid">
+          <article class="document-card">
+            <div class="document-type">01 · Modello di business</div>
+            <h3>Lean Canvas</h3>
+            <p>Problema, soluzione, valore per visitatori e curatori, early adopter, canali, costi e prezzi proposti da validare.</p>
+            <div class="document-actions">
+              <a class="btn btn-primary" href="/documents/lean_canvas.html" target="_blank" rel="noopener">Apri HTML ↗</a>
+              <a class="btn btn-outline" href="/documents/CrescenzoEsposito_LeanCanvas.pdf" download>Scarica PDF ↓</a>
+            </div>
+          </article>
+          <article class="document-card">
+            <div class="document-type">02 · Presentazione</div>
+            <h3>Pitch Deck</h3>
+            <p>Problema, demo, architettura, mercato, confronto competitivo con Musa Guide, business model e roadmap di validazione.</p>
+            <div class="document-actions">
+              <a class="btn btn-accent" href="/documents/pitch_deck.html" target="_blank" rel="noopener">Apri HTML ↗</a>
+              <a class="btn btn-outline" href="/documents/CrescenzoEsposito_PitchDeck.pdf" download>Scarica PDF ↓</a>
+            </div>
+          </article>
+        </div>
+        <p class="documents-note">Le tariffe MusAI sono ipotesi commerciali da validare. L'MVP dimostrativo su MANN e Uffizi non equivale a un pilot istituzionale con i due musei.</p>
+      </div>
+    </section>
+
   </main>
 
   <footer>
