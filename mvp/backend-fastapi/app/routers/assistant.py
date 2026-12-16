@@ -1,7 +1,6 @@
 """API dell'assistente conversazionale globale. Seleziona il contesto museale e le opere pertinenti prima di formulare una risposta con il modello linguistico.
 
-Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
-ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+La descrizione iniziale identifica il compito specifico del modulo; le funzioni esposte sono riutilizzate dai router e dai servizi che ne dipendono.
 """
 
 import logging
