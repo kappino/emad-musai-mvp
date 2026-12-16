@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Modello del grafo museale: descrive nodi, collegamenti e informazioni necessarie al calcolo dei percorsi sulla mappa.
 
 
 class MapNode {
