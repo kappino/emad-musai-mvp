@@ -48,6 +48,44 @@ try {
     }
     process.stdout.write(job.target + ': ' + actualPages + ' pagine, ' + stats.size + ' byte\n');
   }
+
+  // Pubblica gli stessi materiali anche nella directory statica della landing.
+  // Il Pitch Deck usa ../screenshots: dalla pagina /documents/ il percorso
+  // risolve quindi nella cartella /screenshots servita dalla landing.
+  const publicDocumentsDir = 'mvp/landing/documents';
+  const publicScreenshotsDir = 'mvp/landing/screenshots';
+  await fs.mkdir(publicDocumentsDir, { recursive: true });
+  await fs.mkdir(publicScreenshotsDir, { recursive: true });
+
+  for (const name of ['lean_canvas.html', 'pitch_deck.html']) {
+    await fs.copyFile(resolve('docs', name), resolve(publicDocumentsDir, name));
+  }
+
+  for (const job of jobs) {
+    const filename = job.target.split('/').pop();
+    await fs.copyFile(resolve(job.target), resolve(publicDocumentsDir, filename));
+  }
+
+  for (const name of [
+    '01-home-mann.png',
+    'percorso-adattivo.png',
+    '06-player-audioguida-ai.png',
+    '08-curatore-dubbi.png',
+  ]) {
+    await fs.copyFile(resolve('screenshots', name), resolve(publicScreenshotsDir, name));
+  }
+
+  for (const name of [
+    'lean_canvas.html',
+    'pitch_deck.html',
+    'CrescenzoEsposito_LeanCanvas.pdf',
+    'CrescenzoEsposito_PitchDeck.pdf',
+  ]) {
+    const stats = await fs.stat(resolve(publicDocumentsDir, name));
+    if (stats.size < 1000) {
+      throw new Error('Documento pubblico mancante o incompleto: ' + name);
+    }
+  }
 } finally {
   await browser.close();
 }
