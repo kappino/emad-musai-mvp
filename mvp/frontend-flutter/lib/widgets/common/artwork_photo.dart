@@ -1,11 +1,14 @@
+// Shared image presentation for artworks, including local-asset and remote fallbacks.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../config/app_config.dart';
-import '../models/artwork.dart';
+import '../../config/app_config.dart';
+import '../../models/artwork.dart';
 
-/// Mostra la foto dell'opera provando prima il bundle locale (`assets/images/artworks/<code>.jpg`),
-/// poi l'eventuale `imageUrl` remoto, e infine un placeholder pulito.
+/// Displays an artwork image using a predictable fallback chain:
+/// bundled asset first, remote URL second, and a neutral placeholder last.
+/// Keeping this policy in one widget makes image behaviour consistent across
+/// catalogue cards, maps, curator tools and the tour player.
 class ArtworkPhoto extends StatelessWidget {
   final Artwork artwork;
   final double? width;

@@ -1,8 +1,11 @@
+// Bottom sheets opened from the catalogue home; the screen remains the source of truth.
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
 
+/// Lets visitors select one or more curated tours.
+/// [onToggle] returns selection changes to the screen that owns the selected IDs.
 Future<void> showToursSelectionSheet({
   required BuildContext context,
   required List<CuratedTour> tours,
@@ -15,6 +18,7 @@ Future<void> showToursSelectionSheet({
     backgroundColor: Colors.white,
     isScrollControlled: true,
     shape: MuseumTheme.sheetShape,
+    // The modal needs a local rebuild for checkbox visuals; selected IDs still live in the parent.
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setModal) => Padding(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
@@ -88,6 +92,7 @@ Future<void> showToursSelectionSheet({
   );
 }
 
+/// Presents a static museum-history sheet without coupling it to catalogue state.
 Future<void> showMuseumHistorySheet({
   required BuildContext context,
   required bool isUffizi,

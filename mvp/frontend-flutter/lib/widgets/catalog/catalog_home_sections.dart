@@ -1,10 +1,12 @@
+// Composed sections for the catalogue landing page; navigation is delegated by callbacks.
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../services/voice_input_service.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../services/voice_input_service.dart';
+import '../../theme/museum_theme.dart';
 import 'catalog_cards.dart';
 
+/// Entry point for voice-driven tour planning; recording and planning stay outside this widget.
 class VoiceTourBanner extends StatelessWidget {
   final Color accent;
   final double horizontalPadding;
@@ -81,6 +83,8 @@ class VoiceTourBanner extends StatelessWidget {
   }
 }
 
+/// Builds the museum-specific tour posters from already loaded catalogue data.
+/// The parent supplies callbacks so this component never owns navigation.
 class TourPostersCarousel extends StatelessWidget {
   final bool isUffizi;
   final List<CuratedTour> tours;

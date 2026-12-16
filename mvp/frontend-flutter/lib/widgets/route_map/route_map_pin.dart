@@ -1,8 +1,11 @@
+// Map markers that summarize the availability and visit state of nearby artworks.
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
+import '../../models/artwork.dart';
 
 /// Marker for a group of artworks sharing nearby map coordinates.
+/// A cluster is a visual aggregation only: individual artwork IDs and route
+/// state remain intact, allowing the parent to open the correct room detail.
 ///
 /// The parent retains route and selection state. This widget translates that
 /// state into a compact marker and forwards taps to the owning screen.

@@ -9,7 +9,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/app_config.dart';
-import '../widgets/simple_markdown_text.dart';
+import '../widgets/common/simple_markdown_text.dart';
 
 String voiceLocaleForLanguage(String language) {
   final code = language.trim().toLowerCase().split(RegExp(r'[-_]')).first;

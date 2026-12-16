@@ -1,12 +1,14 @@
+// Small reusable building blocks for the map canvas, overlays and route stop list.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../models/map_landmarks.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
+import '../../models/artwork.dart';
+import '../../models/map_landmarks.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
 
+/// One zoom action. The matrix controller and zoom limits stay in RouteMapScreen.
 class MapZoomButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
@@ -25,6 +27,7 @@ class MapZoomButton extends StatelessWidget {
   }
 }
 
+/// Explains why a route stop is unavailable and presents an optional replacement.
 class UnavailableStopCard extends StatelessWidget {
   final Artwork artwork;
   final Artwork? replacement;
@@ -139,6 +142,7 @@ class UnavailableStopCard extends StatelessWidget {
   }
 }
 
+/// Text/list representation of one stop; the parent decides when it is visited.
 class RouteStopRow extends StatelessWidget {
   final RouteStop stop;
   final bool visited;
@@ -246,6 +250,7 @@ class RouteStopRow extends StatelessWidget {
   }
 }
 
+/// Compact legend item that shares the same colours as the map markers.
 class MapLegendDot extends StatelessWidget {
   final Color color;
   final String label;
@@ -272,6 +277,7 @@ class MapLegendDot extends StatelessWidget {
   }
 }
 
+/// Paints the route polyline above the floor image using normalized map coordinates.
 class RouteOverlayPainter extends CustomPainter {
   final int floor;
   final List<RouteStop> routeStops;
@@ -374,6 +380,7 @@ class RouteOverlayPainter extends CustomPainter {
   }
 }
 
+/// Highlights a stairs/elevator connection when the visitor changes floor.
 class FloorTransitionPin extends StatelessWidget {
   final String label;
   final bool goingUp;

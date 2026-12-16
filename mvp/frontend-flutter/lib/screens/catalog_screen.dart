@@ -7,12 +7,12 @@ import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
 import '../theme/museum_theme.dart';
 import '../utils/catalog_filter.dart';
-import '../widgets/catalog_cards.dart';
-import '../widgets/catalog_controls.dart';
-import '../widgets/catalog_home_sections.dart';
-import '../widgets/catalog_sheets.dart';
-import '../widgets/custom_voice_tour_sheet.dart';
-import '../widgets/tour_summary_sheet.dart';
+import '../widgets/catalog/catalog_cards.dart';
+import '../widgets/catalog/catalog_controls.dart';
+import '../widgets/catalog/catalog_home_sections.dart';
+import '../widgets/catalog/catalog_sheets.dart';
+import '../widgets/catalog/custom_voice_tour_sheet.dart';
+import '../widgets/tour_player/tour_summary_sheet.dart';
 import 'artwork_detail_screen.dart';
 import 'tour_player_screen.dart';
 

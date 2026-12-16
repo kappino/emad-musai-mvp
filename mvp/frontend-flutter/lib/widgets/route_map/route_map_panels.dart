@@ -1,11 +1,13 @@
+// Search, filters and list panels used by the interactive museum floor map.
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../models/map_landmarks.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
+import '../../models/artwork.dart';
+import '../../models/map_landmarks.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
 
 /// Search input and results. Navigation remains owned by RouteMapScreen.
+/// The panel emits query changes and selected artworks; it never loads the map graph.
 class RouteMapSearchPanel extends StatelessWidget {
   final TextEditingController controller;
   final String query;

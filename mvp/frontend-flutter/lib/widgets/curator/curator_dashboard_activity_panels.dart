@@ -1,8 +1,11 @@
+// Presentation panels for editorial tours and visitor questions in the curator area.
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
+import '../../models/artwork.dart';
 
 /// Curated tours list. Data loading and deletion remain owned by the dashboard.
+/// Refresh and delete actions are callbacks so this panel can be tested without
+/// a repository or authentication provider.
 class CuratorToursPanel extends StatelessWidget {
   final List<CuratedTour> tours;
   final Future<void> Function() onRefresh;

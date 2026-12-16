@@ -1,8 +1,9 @@
+// Read-only management report presentation, including its Markdown export.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
 
 /// Bottom sheet Report Direzione Museale (KPI, lingue, registri, top opere, lacune schede + copia Markdown).
 class CuratorReportSheet extends StatelessWidget {
@@ -15,6 +16,8 @@ class CuratorReportSheet extends StatelessWidget {
     required this.museumLabel,
   });
 
+  // The export is derived from the same immutable report shown on screen,
+  // so copied Markdown cannot silently diverge from the visible KPIs.
   String _toMarkdown() {
     final b = StringBuffer()
       ..writeln('# Report Direzione — $museumLabel')

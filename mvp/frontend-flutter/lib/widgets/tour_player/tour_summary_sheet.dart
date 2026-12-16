@@ -1,7 +1,8 @@
+// Confirmation and summary sheet for a proposed visit itinerary.
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
 
 class TourSummaryConfig {
   final String tone;
@@ -13,6 +14,8 @@ class TourSummaryConfig {
 /// Mostra il sommario del percorso selezionato con opzioni di personalizzazione
 /// (pubblico/tono, eventuale disclaimer per bambini su percorsi lunghi, focus AI)
 /// prima di avviare il [TourPlayerScreen].
+/// Lets the visitor review, configure and confirm the stops before playback.
+/// The function returns a value object; it does not mutate the active visit plan.
 Future<TourSummaryConfig?> showTourSummarySheet(
   BuildContext context, {
   required String title,

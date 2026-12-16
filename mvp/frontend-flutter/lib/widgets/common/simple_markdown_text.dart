@@ -1,6 +1,8 @@
+// Lightweight Markdown renderer for museum narratives, without a third-party parser.
 import 'package:flutter/material.dart';
 
-/// Renderer Markdown leggero e senza dipendenze esterne per le risposte della guida:
+/// Lightweight Markdown renderer for guide text, deliberately limited to a small subset:
+///
 /// supporta **grassetto**, *corsivo*, `codice`, elenchi puntati (- / * / •),
 /// elenchi numerati (1. 2.) e titoli (## / ###).
 class SimpleMarkdownText extends StatelessWidget {

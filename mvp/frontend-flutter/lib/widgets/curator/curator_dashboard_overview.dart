@@ -1,8 +1,11 @@
+// High-level curator dashboard summary and tab navigation.
 import 'package:flutter/material.dart';
 
 import 'curator_dashboard_panels.dart';
 
 /// Dashboard summary and tab selector. The parent owns the selected tab.
+/// This keeps visual composition reusable while authorization and tab routing
+/// remain in [CuratorDashboardScreen].
 class CuratorDashboardOverview extends StatelessWidget {
   final bool showMuseumMismatch;
   final String museumLabel;

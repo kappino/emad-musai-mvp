@@ -10,10 +10,10 @@ import '../providers/visit_plan_provider.dart';
 import '../repositories/museum_repository.dart';
 import '../services/tour_planner.dart';
 import '../theme/museum_theme.dart';
-import '../widgets/route_map_panels.dart';
-import '../widgets/route_map_pin.dart';
-import '../widgets/route_map_sheets.dart';
-import '../widgets/route_map_widgets.dart';
+import '../widgets/route_map/route_map_panels.dart';
+import '../widgets/route_map/route_map_pin.dart';
+import '../widgets/route_map/route_map_sheets.dart';
+import '../widgets/route_map/route_map_widgets.dart';
 import 'artwork_detail_screen.dart';
 import 'tour_player_screen.dart';
 

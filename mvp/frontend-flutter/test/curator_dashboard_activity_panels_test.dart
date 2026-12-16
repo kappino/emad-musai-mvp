@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musai_app/models/artwork.dart';
-import 'package:musai_app/widgets/curator_dashboard_activity_panels.dart';
+import 'package:musai_app/widgets/curator/curator_dashboard_activity_panels.dart';
 
 CuratedTour _tour() => const CuratedTour(
   id: 7,

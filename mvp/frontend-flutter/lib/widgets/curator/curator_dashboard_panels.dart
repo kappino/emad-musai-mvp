@@ -1,11 +1,14 @@
+// Reusable KPI, filter and artwork-list components for curator workflows.
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
-import 'status_badge.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
+import '../common/status_badge.dart';
 
 /// Presentation-only KPI strip. The dashboard owns the values and their source.
+/// Keeping the calculations outside the widget avoids duplicating business rules
+/// between the overview and the detailed curator tabs.
 class CuratorDashboardKpiStrip extends StatelessWidget {
   final int exhibitedCount;
   final int totalArtworks;

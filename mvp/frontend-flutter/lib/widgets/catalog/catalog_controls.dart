@@ -1,3 +1,4 @@
+// Input controls for catalogue search and floor filtering; state stays in CatalogScreen.
 import 'package:flutter/material.dart';
 
 import 'catalog_cards.dart';
@@ -59,6 +60,7 @@ class CatalogSearchField extends StatelessWidget {
 
 /// Floor filter presentation only; selected floor and available options belong
 /// to the parent screen.
+/// Displays the available floors and emits the chosen floor to its parent.
 class CatalogFloorFilterStrip extends StatelessWidget {
   final List<CatalogFloorOption> options;
   final int? selectedFloor;

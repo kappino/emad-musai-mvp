@@ -1,15 +1,18 @@
+// Global conversational assistant; chat presentation is separated from screen navigation.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/artwork.dart';
-import '../providers/visit_plan_provider.dart';
-import '../repositories/museum_repository.dart';
-import '../screens/artwork_detail_screen.dart';
-import '../services/voice_guide_service.dart';
-import '../services/voice_input_service.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../providers/visit_plan_provider.dart';
+import '../../repositories/museum_repository.dart';
+import '../../screens/artwork_detail_screen.dart';
+import '../../services/voice_guide_service.dart';
+import '../../services/voice_input_service.dart';
+import '../../theme/museum_theme.dart';
 
 /// Assistente conversazionale globale in-app (bolla + chat sheet).
+/// La cronologia e lo stato di ascolto/lettura sono effimeri; il contesto museo
+/// viene letto dai provider e le azioni di navigazione vengono delegate al flusso host.
 class MuseumAssistantSheet extends StatefulWidget {
   const MuseumAssistantSheet({super.key});
 

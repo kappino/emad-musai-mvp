@@ -1,13 +1,16 @@
+// Visitor form that turns a spoken or typed request into a proposed museum itinerary.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/artwork.dart';
-import '../providers/visit_plan_provider.dart';
-import '../repositories/museum_repository.dart';
-import '../services/voice_input_service.dart';
-import '../theme/museum_theme.dart';
+import '../../models/artwork.dart';
+import '../../providers/visit_plan_provider.dart';
+import '../../repositories/museum_repository.dart';
+import '../../services/voice_input_service.dart';
+import '../../theme/museum_theme.dart';
 
 /// Bottom sheet per generare un percorso su misura a voce o testo ("Ho 40 minuti, sono con un bambino...").
+/// Il testo riconosciuto è solo una richiesta: il repository chiede al backend
+/// una proposta strutturata e il foglio restituisce il piano alla schermata.
 class CustomVoiceTourSheet extends StatefulWidget {
   final String museumId;
   final bool isUffizi;

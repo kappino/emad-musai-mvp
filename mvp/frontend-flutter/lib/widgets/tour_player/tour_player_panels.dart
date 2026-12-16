@@ -1,12 +1,13 @@
+// Presentation panels for artwork narration, visitor questions and player controls.
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../services/voice_guide_service.dart';
-import '../services/voice_input_service.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
-import 'status_badge.dart';
+import '../../models/artwork.dart';
+import '../../services/voice_guide_service.dart';
+import '../../services/voice_input_service.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
+import '../common/status_badge.dart';
 
 /// Artwork-first view shown before the visitor switches to the transcript.
 ///
@@ -68,6 +69,8 @@ class TourPlayerArtworkView extends StatelessWidget {
 /// All asynchronous work (narration generation, Q&A and TTS) is orchestrated
 /// by TourPlayerScreen. This widget renders the supplied state and forwards
 /// user actions through callbacks.
+/// Transcript and question/answer presentation for the active artwork.
+/// It receives already prepared conversation data and reports visitor actions.
 class TourPlayerConversationView extends StatelessWidget {
   final Artwork artwork;
   final Artwork? nextArtwork;
@@ -385,6 +388,7 @@ class TourPlayerQuickActions extends StatelessWidget {
 ///
 /// This widget owns no application state: controllers, audio capture, route
 /// progress and navigation are injected by the parent screen.
+/// Input composer for text and voice questions; request execution is delegated to the player.
 class TourPlayerComposer extends StatelessWidget {
   final TextEditingController controller;
   final Color accent;

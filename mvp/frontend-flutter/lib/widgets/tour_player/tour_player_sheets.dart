@@ -1,13 +1,15 @@
+// Modal sheets for navigating the current tour without owning playback state.
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
 
 /// Displays the complete stop sequence and returns the selected page index.
 ///
 /// The sheet does not own PageController or visit state: selection is
-/// delegated to the player through [onStopSelected].
+/// delegated to the player through [onStopSelected]. This prevents two
+/// independent sources of truth for the active stop.
 void showTourStopsSheet({
   required BuildContext context,
   required String tourTitle,

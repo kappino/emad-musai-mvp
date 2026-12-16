@@ -1,10 +1,13 @@
+// Reusable visual cards for the visitor-facing catalogue and its discovery home.
 import 'package:flutter/material.dart';
 
-import '../models/artwork.dart';
-import '../theme/museum_theme.dart';
-import 'artwork_photo.dart';
-import 'status_badge.dart';
+import '../../models/artwork.dart';
+import '../../theme/museum_theme.dart';
+import '../common/artwork_photo.dart';
+import '../common/status_badge.dart';
 
+/// Immutable data contract consumed by [TourPosterCard].
+/// Keeping content separate from layout makes the carousel easy to reorder.
 class TourPosterData {
   final String title;
   final String meta;
@@ -21,6 +24,7 @@ class TourPosterData {
   });
 }
 
+/// Large editorial card used to launch a curated or generated visit.
 class TourPosterCard extends StatelessWidget {
   final TourPosterData data;
 
@@ -93,6 +97,7 @@ class TourPosterCard extends StatelessWidget {
   }
 }
 
+/// Compact home shortcut. The owner supplies the action instead of navigating here.
 class DashboardTile extends StatelessWidget {
   final IconData icon;
   final Color accent;
@@ -149,6 +154,7 @@ class DashboardTile extends StatelessWidget {
   }
 }
 
+/// Small reusable tab with selection styling but no internal selection state.
 class FilterTab extends StatelessWidget {
   final String label;
   final bool selected;
@@ -187,6 +193,7 @@ class FilterTab extends StatelessWidget {
   }
 }
 
+/// Catalogue item card; selection and detail navigation are delegated to callbacks.
 class ArtworkCard extends StatelessWidget {
   final Artwork artwork;
   final Color accent;
