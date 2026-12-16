@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Configurazione dell'applicazione: legge i valori di compilazione e applica gli override modificabili dall'interfaccia amministrativa.
 
 
 import 'package:flutter/foundation.dart';
