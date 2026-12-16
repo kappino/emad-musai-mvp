@@ -1,7 +1,6 @@
 """Punto di ingresso FastAPI. Registra middleware, gestione errori, endpoint vocali e QR, router applicativi e distribuzione della PWA.
 
-Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
-ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+La descrizione iniziale identifica il compito specifico del modulo; le funzioni esposte sono riutilizzate dai router e dai servizi che ne dipendono.
 """
 
 import io
