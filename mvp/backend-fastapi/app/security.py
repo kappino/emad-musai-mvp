@@ -1,7 +1,6 @@
 """Primitive di sicurezza condivise. Gestisce hash dei token e delle password, generazione delle sessioni e timestamp coerenti.
 
-Confini del modulo: i modelli descrivono i dati, le primitive di sicurezza restano centralizzate
-e il motore di navigazione non dipende dalla presentazione Flutter.
+Le funzioni pubbliche di questo modulo costituiscono il punto di riuso per i componenti che ne dipendono.
 """
 
 import hashlib
