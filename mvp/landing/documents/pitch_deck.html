@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MusAI — Pitch Deck | EMAD 2026–2027</title>
+<style>
+:root{--ink:#17211f;--muted:#5c6b65;--soft:#f4f6f1;--paper:#fffefa;--line:#dce4de;--teal:#087f72;--teal-dark:#075d55;--teal-soft:#eaf6f2;--red:#9d3d34;--red-soft:#fbefed;--gold:#a8792c;--gold-soft:#f8f2e7;--blue:#385f85;--blue-soft:#eef3f8;--shadow:0 18px 48px rgba(20,40,34,.16)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#e7ece7;color:var(--ink);overflow:hidden}a{color:var(--teal-dark);text-decoration:none}a:hover{text-decoration:underline}
+.stage{height:100vh;width:100vw;display:flex;align-items:center;justify-content:center;padding:18px 18px 62px;position:relative}
+.slide{width:297mm;height:167mm;max-width:calc(100vw - 36px);max-height:calc((100vh - 82px)*1);aspect-ratio:297/167;background:var(--paper);border-radius:13px;border-top:5px solid var(--teal);box-shadow:var(--shadow);padding:10mm 14mm 8mm;display:none;flex-direction:column;justify-content:space-between;overflow:hidden;transform-origin:center center;position:relative}
+.slide.active{display:flex}.slide.cover{background:radial-gradient(circle at 85% 12%,#e8f4ee 0,transparent 34%),linear-gradient(125deg,#fffefa 0%,#f8f5ed 100%);border-top-color:var(--red)}
+.topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:2.2mm;margin-bottom:3.3mm;gap:12px}.eyebrow{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;font-weight:900;color:var(--teal)}.eyebrow.red{color:var(--red)}.brand{font-size:8pt;font-weight:750;color:#78847e;white-space:nowrap}
+.content{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;color:var(--ink);margin:0;letter-spacing:-.025em}h1{font-size:46pt;line-height:.98}h2{font-size:21pt;line-height:1.12;margin-bottom:4mm}h3{font-size:12pt;line-height:1.12;margin-bottom:2mm}p{margin:0;color:#43524c;line-height:1.42}.lead{font-size:15pt;line-height:1.3;color:#233c34;max-width:150mm;margin-top:5mm}.small{font-size:8.7pt;color:var(--muted);line-height:1.4}.micro{font-size:7.3pt;color:#738079;line-height:1.35}.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:2mm;margin-top:3mm;color:#728078;font-size:7.3pt}.footer strong{color:var(--teal-dark)}.page{font-weight:850;color:#4f625a;white-space:nowrap}
+.pill{display:inline-block;align-items:center;gap:5px;padding:1.5mm 3mm;border-radius:99px;background:var(--teal-soft);border:1px solid #cfe7dc;color:var(--teal-dark);font-size:8pt;font-weight:800;margin-right:2mm;margin-bottom:2mm}.pill.red{background:var(--red-soft);border-color:#efd3ce;color:var(--red)}.pill.gold{background:var(--gold-soft);border-color:#eadbbd;color:#795b27}.pill.blue{background:var(--blue-soft);border-color:#d6e0ea;color:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm;align-items:stretch}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;align-items:stretch}.card{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:4.2mm 4.7mm;min-width:0}.card.white{background:#fff}.card.red{border-top:3px solid var(--red)}.card.teal{border-top:3px solid var(--teal)}.card.gold{border-top:3px solid var(--gold)}.card.blue{border-top:3px solid var(--blue)}.card p,.card li{font-size:9pt;line-height:1.38;color:#43524c}.card ul{margin:0;padding-left:4mm}.card li{margin-bottom:1.5mm}.card li:last-child{margin-bottom:0}.card strong{color:#1d3931}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:4mm}.kpi{padding:4mm 4.5mm;background:#f4f7f3;border:1px solid var(--line);border-radius:10px}.kpi strong{display:block;font:700 23pt Georgia,serif;color:var(--teal-dark);line-height:1.1}.kpi span{font-size:8pt;color:var(--muted);font-weight:750}.quote{padding:4mm 5mm;border-left:4px solid var(--red);background:var(--red-soft);border-radius:0 9px 9px 0;font:italic 10pt/1.4 Georgia,serif;color:#3d2926}.quote.gold{border-color:var(--gold);background:var(--gold-soft)}
+.flow{display:grid;grid-template-columns:1fr 9mm 1fr 9mm 1fr;gap:2mm;align-items:center;margin:2mm 0 4mm}.step{background:var(--teal-soft);border:1px solid #cde5da;border-radius:8px;padding:2.5mm;text-align:center;font-size:8.2pt;font-weight:800;color:#214a40}.step b{display:block;color:var(--teal);font-size:10pt}.arrow{text-align:center;font-size:19pt;color:var(--teal);font-weight:900}
+.screen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;flex:1;min-height:0}.screen-card{background:#f6f7f3;border:1px solid var(--line);border-radius:10px;padding:2.5mm;display:flex;flex-direction:column;min-height:0}.screen-img{background:white;border:1px dashed #cbd6cf;border-radius:7px;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}.screen-img img{width:100%;height:100%;object-fit:contain}.screen-placeholder{padding:6mm;text-align:center;color:#8a9891;font-size:8pt}.screen-caption{padding:2.5mm 1mm 0;font-size:8.2pt;color:#43524c;line-height:1.3}.screen-caption b{display:block;color:var(--ink);margin-bottom:1mm}
+.feature-list{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm}.feature{display:flex;gap:9px;align-items:flex-start;padding:2.8mm 3.2mm;border-radius:8px;background:#f5f7f3;border:1px solid var(--line)}.feature .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:4px;flex:none}.feature b{display:block;font-size:8.7pt;color:#1b3d34;margin-bottom:1px}.feature span{display:block;font-size:7.8pt;color:var(--muted);line-height:1.35}
+.arch{display:grid;grid-template-columns:1fr 7mm 1.15fr 7mm 1.15fr 7mm 1.1fr;align-items:center;gap:1.5mm;margin-bottom:4mm}.node{min-height:32mm;border-radius:10px;border:1px solid var(--line);background:#f5f7f3;padding:3mm;text-align:center;display:flex;flex-direction:column;justify-content:center}.node.teal{background:var(--teal-soft);border-color:#cfe7dc}.node.red{background:var(--red-soft);border-color:#efd3ce}.node.gold{background:var(--gold-soft);border-color:#eadbbd}.node small{font-size:6.8pt;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--teal-dark)}.node h4{font-size:11pt;margin:1mm 0}.node p{font-size:7.4pt;line-height:1.3}.connector{text-align:center;font-size:17pt;color:#7e8d85;font-weight:900}.stack{display:flex;flex-direction:column;gap:2mm}.stack .node{min-height:15mm;padding:2mm}.stack .node h4{font-size:9pt}
+.market{display:grid;grid-template-columns:1.05fr 1fr;gap:6mm;align-items:center}.market-bars{display:flex;flex-direction:column;gap:4mm}.bar-label{display:flex;justify-content:space-between;gap:10px;font-size:8pt;font-weight:800;margin-bottom:1mm}.bar-track{height:10mm;border-radius:8px;background:#eaf0eb;overflow:hidden}.bar-fill{height:100%;border-radius:8px;display:flex;align-items:center;padding:0 3mm;color:#fff;font-size:8pt;font-weight:850;white-space:nowrap}.bar-fill.tam{width:100%;background:var(--red)}.bar-fill.geo{width:50.1%;background:var(--gold)}.bar-fill.som{width:20%;background:var(--teal)}.market-note{background:#f5f7f3;border:1px solid var(--line);border-radius:10px;padding:4mm}.market-note strong{color:var(--teal-dark)}
+.matrix{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:7.3pt;background:white}.matrix th,.matrix td{padding:1.8mm 2mm;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle;text-align:left;line-height:1.26}.matrix th:last-child,.matrix td:last-child{border-right:0}.matrix tr:last-child td{border-bottom:0}.matrix th{background:#edf3ee;font-size:7.4pt;color:#31463d}.matrix th:nth-child(2){color:var(--red)}.matrix th:nth-child(3){color:var(--teal-dark)}.matrix td:first-child{font-weight:800;color:#273d35;width:27%}.matrix td:nth-child(2){width:34%}.matrix td:nth-child(3){width:39%}.state{display:inline-block;font-weight:900;border-radius:5px;padding:1px 5px;margin-right:3px}.yes{background:var(--teal-soft);color:var(--teal-dark)}.partial{background:var(--gold-soft);color:#75551f}.unknown{background:#f0f1ef;color:#59645f}.price-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.plan{border:1px solid var(--line);border-radius:10px;background:#fff;padding:2.8mm 3.5mm}.plan .name{font-size:8pt;font-weight:850;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.plan .amount{font:700 19pt Georgia,serif;color:var(--teal-dark);margin:.6mm 0}.plan .period{font:600 8pt Inter,Arial,sans-serif;color:var(--muted)}.plan p{font-size:7.8pt}.revenue{display:grid;grid-template-columns:1.1fr .9fr;gap:5mm;align-items:center}.revenue-chart{padding:2.5mm 3.5mm;background:#f5f7f3;border:1px solid var(--line);border-radius:10px}.bar-group{display:grid;grid-template-columns:23mm 1fr 18mm;gap:2mm;align-items:center;margin:2mm 0;font-size:7.6pt}.bar-group .track{height:8mm;background:#e2eae4;border-radius:7px;overflow:hidden}.bar-group .fill{height:100%;background:var(--teal);border-radius:7px}.bar-group .fill.high{background:var(--gold)}.bar-group b{font-size:8.2pt}.closing{display:grid;grid-template-columns:1.05fr .95fr;gap:6mm;align-items:stretch}.demo-box{background:var(--red-soft);border:1px solid #efd3ce;border-radius:11px;padding:5mm;display:flex;flex-direction:column;justify-content:space-between}.demo-link{display:inline-block;background:var(--red);color:white;padding:3mm 5mm;border-radius:8px;font-size:9pt;font-weight:850;margin-top:3mm}
+.presenter{position:fixed;z-index:20;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:7px 10px;background:rgba(255,255,255,.96);border:1px solid #d5dfd8;border-radius:99px;box-shadow:0 7px 23px rgba(20,40,34,.15);backdrop-filter:blur(10px)}.presenter button,.presenter a{font:700 11px Inter,Arial,sans-serif;color:#243b33;background:#f1f5f1;border:1px solid #dce5de;border-radius:99px;padding:6px 10px;cursor:pointer;text-decoration:none}.presenter .primary{background:var(--teal);border-color:var(--teal);color:white}.counter{font-size:11px;font-weight:900;color:var(--teal-dark);font-variant-numeric:tabular-nums;min-width:42px;text-align:center}
+@media(max-width:850px){body{overflow:auto}.stage{height:auto;min-height:100vh;padding:12px 12px 80px}.slide{width:100%;height:auto;max-height:none;aspect-ratio:auto;min-height:calc(100vh - 100px);padding:22px;overflow:visible}.slide.active{display:flex}.grid3,.grid2,.market,.closing,.revenue{grid-template-columns:1fr}.screen-grid{grid-template-columns:1fr}.screen-img{min-height:180px}.arch{grid-template-columns:1fr}.connector{transform:rotate(90deg)}.matrix{font-size:7px}.content{justify-content:flex-start}.presenter{max-width:calc(100vw - 12px);flex-wrap:wrap;justify-content:center}}
+@page{size:297mm 167mm;margin:0}@media print{html,body{width:297mm;height:auto;background:white;overflow:visible}.stage{display:block;width:auto;height:auto;padding:0}.slide,.slide.active{display:flex!important;width:297mm;height:167mm;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0;box-shadow:none;transform:none!important;padding:9mm 13mm 7mm;page-break-after:always;break-after:page}.slide:last-child{page-break-after:auto;break-after:auto}.presenter{display:none!important}.card p,.card li{font-size:8.4pt}.footer{font-size:6.8pt;margin-top:1.5mm;padding-top:1.5mm}.content{justify-content:flex-start}.slide.cover .content{justify-content:center}h2{font-size:18.5pt;margin-bottom:2.5mm}.slide:nth-of-type(8) .content,.slide:nth-of-type(9) .content{padding-top:1mm}.slide:nth-of-type(8) h2,.slide:nth-of-type(9) h2{font-size:17.5pt;margin-bottom:2mm}.slide:nth-of-type(8) .matrix th,.slide:nth-of-type(8) .matrix td{padding:1.3mm 1.6mm;font-size:6.8pt;line-height:1.2}.slide:nth-of-type(8) .matrix th{font-size:7pt}.slide:nth-of-type(8) .card{padding:2mm 3mm;margin-top:2mm}.slide:nth-of-type(8) .grid2{gap:2mm!important}.slide:nth-of-type(8) .card{padding:2mm 3mm!important}.slide:nth-of-type(8) .card p{font-size:7.6pt;line-height:1.22}.slide:nth-of-type(8) .footer{margin-top:1mm;padding-top:1mm}.slide:nth-of-type(9) .price-cards{margin-bottom:2.5mm;gap:3mm}.slide:nth-of-type(9) .plan{padding:2.3mm 3mm}.slide:nth-of-type(9) .plan .amount{font-size:17pt}.slide:nth-of-type(9) .plan p{font-size:7.2pt;line-height:1.25}.slide:nth-of-type(9) .revenue{gap:3mm}.slide:nth-of-type(9) .revenue-chart{padding:2mm 3mm}.slide:nth-of-type(9) .card{padding:2.5mm 3mm}.slide:nth-of-type(9) .card p,.slide:nth-of-type(9) .card li{font-size:7.6pt;line-height:1.25}.slide:nth-of-type(9) .card[style*="margin-top"]{margin-top:2mm!important}.slide:nth-of-type(9) .bar-group{margin:1.6mm 0}.slide:nth-of-type(9) .footer{font-size:6.4pt}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+<section class="slide cover active">
+  <div class="topbar"><div class="eyebrow red">EMAD · Università degli Studi di Salerno · a.a. 2026–2027</div><div class="brand">MUSAI / PITCH DECK</div></div>
+  <div class="content">
+    <div style="display:grid;grid-template-columns:1.25fr .75fr;gap:10mm;align-items:center">
+      <div><div><span class="pill red">MANN · circa 150 schede</span><span class="pill gold">Uffizi · circa 50 schede</span><span class="pill">Flutter · PWA · Android</span></div>
+        <h1>MusAI</h1><p class="lead">La piattaforma che rende la visita museale più personale e aiuta il museo a mantenere aggiornati percorsi, opere e contenuti.</p>
+        <p style="font-size:10pt;color:var(--muted);margin-top:6mm">Una guida AI per chi visita. Strumenti editoriali e operativi per chi cura.</p>
+      </div>
+      <div class="card white" style="padding:7mm;border-radius:14px">
+        <div style="padding:2mm 0 4mm;border-bottom:1px solid var(--line)"><span class="eyebrow red">01 · Visitatore</span><h3 style="font-size:16pt;margin:2mm 0">Percorsi e narrazioni</h3><p class="small">Orientamento, tour e domande nella propria lingua.</p></div>
+        <div style="padding:4mm 0;border-bottom:1px solid var(--line)"><span class="eyebrow">02 · Curatore</span><h3 style="font-size:16pt;margin:2mm 0">Contenuti e stato</h3><p class="small">Editor, schede, prestiti e restauri aggiornabili.</p></div>
+        <div style="padding:4mm 0 0"><span class="eyebrow" style="color:var(--gold)">03 · Organizzazione</span><h3 style="font-size:16pt;margin:2mm 0">Dati e controllo</h3><p class="small">Dashboard dei dubbi e infrastruttura configurabile.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>MusAI · Proposta di prodotto e modello B2B</span><span class="page">1 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div class="topbar"><div class="eyebrow red">01 · Il problema</div><div class="brand">MUSAI · DISCOVERY</div></div>
+  <div class="content">
+    <h2>Una visita memorabile ha bisogno di informazioni accessibili, aggiornate e vicine alle domande reali</h2>
+    <div class="grid3" style="margin-bottom:3mm">
+      <article class="card red"><h3>Cataloghi impegnativi</h3><p>Scrivere, tradurre e aggiornare le schede dell'intero catalogo assorbe tempo curatoriale, soprattutto con staff ridotti.</p></article>
+      <article class="card gold"><h3>Contenuti uguali per tutti</h3><p>Cartellini e audioguide non sempre rispondono alla curiosità specifica di chi si trova davanti all'opera.</p></article>
+      <article class="card teal"><h3>Assistenza non scalabile</h3><p>Sale affollate e visitatori internazionali rendono difficile rispondere a ogni dubbio e raccogliere ciò che resta poco chiaro.</p></article>
+    </div>
+    <div class="grid2">
+      <div class="quote">«Davanti a <em>Campo di grano con corvi</em> al Musée d'Orsay o al <em>Tondo Doni</em> agli Uffizi, non tutti cercano la stessa spiegazione: qualcuno vuole il contesto storico, altri una lettura rapida o una curiosità.»<div class="micro" style="margin-top:2mm;font-style:normal">Esperienza diretta · Van Gogh Museum, Amsterdam.</div></div>
+      <div class="quote gold">«E se un'opera è in prestito o una sala è chiusa? Il visitatore ha bisogno di saperlo prima di arrivare davanti a una tappa non disponibile, e di trovare un'alternativa.»<div class="micro" style="margin-top:2mm;font-style:normal">Un'esigenza concreta di orientamento e aggiornamento durante la visita.</div></div>
+    </div>
+  </div>
+  <div class="footer"><span>Il bisogno riguarda l'esperienza del visitatore e il lavoro quotidiano del museo.</span><span class="page">2 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div class="topbar"><div class="eyebrow">02 · La soluzione</div><div class="brand">MUSAI · VISITATORE + CURATORE</div></div>
+  <div class="content">
+    <h2>Due flussi collegati: una visita più utile e un catalogo più aggiornabile</h2>
+    <div class="grid2" style="margin-bottom:4mm">
+      <article class="card red"><h3>Per il visitatore</h3><ul>
+        <li>Percorsi guidati o a tempo sulla planimetria del museo.</li>
+        <li>Informazioni sullo stato espositivo e proposta di una tappa alternativa quando previsto dal flusso.</li>
+        <li>Q&A testuale e vocale sui contenuti del museo, con supporto multilingua.</li>
+      </ul></article>
+      <article class="card teal"><h3>Per il curatore</h3><ul>
+        <li>Editor per schede, opere e percorsi; importazione iniziale da Open Data.</li>
+        <li>Bozze e suggerimenti AI per accelerare la preparazione dei contenuti.</li>
+        <li>Dashboard dei dubbi aggregati per individuare lacune informative ricorrenti.</li>
+      </ul></article>
+    </div>
+    <div class="flow">
+      <div class="step"><b>01 · Domanda</b>Il visitatore chiede</div><div class="arrow">→</div>
+      <div class="step"><b>02 · Insight</b>MusAI aggrega e sintetizza</div><div class="arrow">→</div>
+      <div class="step"><b>03 · Revisione</b>Il curatore approva</div>
+    </div>
+    <div class="card" style="padding:3mm 4mm;display:flex;justify-content:space-between;gap:10mm;align-items:center"><p style="font-size:9pt"><strong>Il ciclo di miglioramento non è automatico:</strong> le domande generano suggerimenti; il curatore verifica e decide se aggiornare scheda o percorso.</p><span class="pill gold" style="flex:none">Human-in-the-loop</span></div>
+  </div>
+  <div class="footer"><span>Il feedback diventa un input editoriale, non una modifica autonoma al catalogo.</span><span class="page">3 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div class="topbar"><div class="eyebrow">03 · Il prodotto — visitatore</div><div class="brand">MUSAI · ESPERIENZA IN SALA</div></div>
+  <div class="content">
+    <h2>Dal QR alla visita assistita: tre passaggi semplici</h2>
+    <div class="flow">
+      <div class="step"><b>01</b>Apri il museo e scegli il percorso</div><div class="arrow">→</div>
+      <div class="step"><b>02</b>Consulta mappa e disponibilità opere</div><div class="arrow">→</div>
+      <div class="step"><b>03</b>Ascolta e chiedi approfondimenti</div>
+    </div>
+    <div class="screen-grid">
+      <div class="screen-card"><div class="screen-img"><img src="../screenshots/01-home-mann.png" alt="Home MusAI" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="screen-placeholder" style="display:none">Screenshot non trovato<br>/screenshots/01-home-mann.png</div></div><div class="screen-caption"><b>Catalogo e percorsi</b>Guida canonica, tour a tempo e selezione delle tappe.</div></div>
+      <div class="screen-card"><div class="screen-img"><img src="../screenshots/percorso-adattivo.png" alt="Mappa e percorso" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="screen-placeholder" style="display:none">Screenshot non trovato<br>/screenshots/percorso-adattivo.png</div></div><div class="screen-caption"><b>Mappa e stato espositivo</b>Consultazione delle tappe e gestione delle alternative quando un'opera non è disponibile.</div></div>
+      <div class="screen-card"><div class="screen-img"><img src="../screenshots/06-player-audioguida-ai.png" alt="Audioguida AI" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="screen-placeholder" style="display:none">Screenshot non trovato<br>/screenshots/06-player-audioguida-ai.png</div></div><div class="screen-caption"><b>Audioguida e assistente</b>Riproduzione dei contenuti e domande sull'opera.</div></div>
+    </div>
+  </div>
+  <div class="footer"><span>Un'unica codebase Flutter: Web PWA da QR e APK Android. Un turista in coda non scarica un'app da 50 MB per una visita di due ore.</span><span class="page">4 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div class="topbar"><div class="eyebrow">03 · Il prodotto — curatore</div><div class="brand">MUSAI · GESTIONE E CONTENUTI</div></div>
+  <div class="content">
+    <h2>Il museo mantiene il controllo: dati, stato delle opere e contenuti</h2>
+    <div class="grid2" style="align-items:center">
+      <div class="screen-card"><div class="screen-img" style="height:75mm;min-height:75mm;flex:none"><img src="../screenshots/08-curatore-dubbi.png" alt="Dashboard curatore" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="screen-placeholder" style="display:none">Screenshot non trovato<br>/screenshots/08-curatore-dubbi.png</div></div><div class="screen-caption"><b>Dashboard curatore</b>Schede, domande ricorrenti e suggerimenti editoriali: il curatore resta responsabile della pubblicazione.</div></div>
+      <div style="display:flex;flex-direction:column;gap:3mm">
+        <article class="card red"><span class="eyebrow red">Disponibile nell'MVP / demo</span><h3>Importazione Open Data</h3><p>Avvio del catalogo tramite identificativo Wikidata (QID) e recupero dei dati e delle immagini disponibili. La demo comprende circa 150 schede MANN e circa 50 Uffizi, tra dati importati e contenuti curati: la copertura dipende dalle informazioni disponibili nelle fonti.</p></article>
+        <article class="card teal"><span class="eyebrow">Flusso curatoriale</span><h3>Stato e contenuti</h3><p>Modifica delle schede e dello stato espositivo da parte del curatore; le informazioni aggiornate vengono rese disponibili al frontend.</p></article>
+        <article class="card gold"><span class="eyebrow" style="color:var(--gold)">Sviluppo successivo</span><h3>Integrazioni istituzionali</h3><p>Sincronizzazione con database museali e workflow di import più automatizzati, subordinati ad accesso ai sistemi e accordi con l'ente.</p></article>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="padding:2.5mm 3.5mm;margin-top:2.5mm"><p style="font-size:8pt"><strong>Asset già disponibili:</strong> guida ufficiale MANN E.LIS.A.: il tour Benvenuto al MANN · Giro Completo comprende 43 tappe; Editor Mappa in lavorazione (WIP) per scale, ascensori e sale.</p></div>
+  <div class="footer"><span>Gli Open Data accelerano il prototipo; il dato ufficiale del museo resta il riferimento da integrare.</span><span class="page">5 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div class="topbar"><div class="eyebrow">04 · Tecnologia</div><div class="brand">MUSAI · ARCHITETTURA</div></div>
+  <div class="content">
+    <h2>Frontend multipiattaforma, backend modulare e provider AI configurabili</h2>
+    <div class="arch">
+      <div class="node"><small>Accesso</small><h4>Visitatore / Curatore</h4><p>QR e browser PWA; APK Android opzionale</p></div><div class="connector">→</div>
+      <div class="node gold"><small>Frontend</small><h4>Flutter</h4><p>Web PWA + APK Android<br>stato UI e navigazione</p></div><div class="connector">→<small style="display:block;font-size:6pt">HTTPS / API</small></div>
+      <div class="node teal"><small>Backend</small><h4>FastAPI</h4><p>Router, autenticazione, servizi, motore di navigazione</p></div><div class="connector">→</div>
+      <div class="stack"><div class="node"><small>Dati</small><h4>SQLite</h4><p>Cataloghi e contenuti</p></div><div class="node red"><small>AI</small><h4>Multi-LLM</h4><p>Provider cloud o Ollama locale</p></div></div>
+    </div>
+    <div class="feature-list">
+      <div class="feature"><span class="dot"></span><div><b>Chiavi e credenziali lato server</b><span>Il client non deve contenere segreti dei provider LLM; le richieste passano dal backend.</span></div></div>
+      <div class="feature"><span class="dot"></span><div><b>Provider sostituibili</b><span>Il livello LLM uniforma provider cloud e locali; prestazioni e costi vanno misurati sul carico reale.</span></div></div>
+      <div class="feature"><span class="dot"></span><div><b>Deployment self-hosted nell'MVP</b><span>FastAPI e database gestiti sull'infrastruttura scelta; un'offerta on-premise per enti richiede hardening e validazione.</span></div></div>
+      <div class="feature"><span class="dot"></span><div><b>Connettività e modalità offline</b><span>Le funzioni AI live richiedono rete. La disponibilità offline di audio e contenuti va specificata e testata per ogni release.</span></div></div>
+    </div>
+    <p class="micro" style="margin-top:3mm">Self-hosted e LLM locale possono aumentare il controllo operativo, ma non costituiscono da soli una garanzia di conformità GDPR: servono misure, ruoli e processi adeguati.</p>
+  </div>
+  <div class="footer"><span>Stack MVP: Flutter · FastAPI · SQLite · provider LLM configurabile.</span><span class="page">6 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div class="topbar"><div class="eyebrow">05 · Mercato</div><div class="brand">MUSAI · OPPORTUNITÀ E TARGET</div></div>
+  <div class="content">
+    <h2>Un mercato ampio, con una prima nicchia più raggiungibile</h2>
+    <div class="card gold" style="padding:2.5mm 3.5mm;margin-bottom:3mm"><p style="font-size:8.5pt"><strong>Spesa culturale:</strong> nel 2024 i musei e monumenti statali hanno registrato 328 milioni di euro di introiti da biglietteria, +23% rispetto al 2023 (dato MiC).</p></div>
+    <div class="kpi-row">
+      <div class="kpi"><strong>4.677</strong><span>istituti culturali aperti al pubblico in Italia · 2025</span></div>
+      <div class="kpi"><strong>140,8 M</strong><span>visitatori dichiarati nel 2025</span></div>
+      <div class="kpi"><strong>45,2%</strong><span>quota stimata di visitatori stranieri tra gli istituti rispondenti</span></div>
+    </div>
+    <div class="market">
+      <div class="market-bars">
+        <div><div class="bar-label"><span>TAM · Istituti in Italia</span><strong>4.677</strong></div><div class="bar-track"><div class="bar-fill tam">Intero universo statistico</div></div></div>
+        <div><div class="bar-label"><span>Concentrazione geografica</span><strong>50,1%</strong></div><div class="bar-track"><div class="bar-fill geo">Lazio · Toscana · Campania</div></div></div>
+        <div><div class="bar-label"><span>SOM · Obiettivo interno a 18 mesi</span><strong>20–30 musei</strong></div><div class="bar-track"><div class="bar-fill som">Target commerciale</div></div></div>
+        <p class="micro">Il SAM non viene quantificato come numero certo: è il sottoinsieme di musei civici, diocesani e fondazioni con staff ridotto, esigenze di aggiornamento e capacità di acquisto.</p>
+      </div>
+      <aside class="market-note"><span class="eyebrow">Segmento iniziale</span><h3 style="font-size:16pt;margin:2mm 0 3mm">Piccoli e medi musei</h3><p style="font-size:9pt">Strutture locali che non hanno una guida digitale adeguata, devono servire visitatori multilingua e non vogliono acquistare hardware dedicato.</p><div style="border-top:1px solid var(--line);margin-top:4mm;padding-top:3mm"><strong>Primo territorio:</strong><p style="font-size:8.5pt;margin-top:1mm">Campania. Estensione commerciale da valutare verso Toscana e Lazio, che insieme concentrano circa metà delle visite nazionali.</p></div></aside>
+    </div>
+  </div>
+  <div class="footer"><span>Fonti: <a href="https://www.istat.it/tavole-di-dati/i-musei-e-gli-istituti-similari-anno-2025/" target="_blank" rel="noopener">ISTAT 2025</a> (dati provvisori) · <a href="https://www.agenziacult.it/musei/musei-1408-mln-di-visitatori-nel-2025/" target="_blank" rel="noopener">AgCult</a> (quote territoriali e stima degli stranieri).</span><span class="page">7 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div class="topbar"><div class="eyebrow">06 · Concorrenza</div><div class="brand">MUSAI · POSIZIONAMENTO</div></div>
+  <div class="content">
+    <h2>Il benchmark AI-native è già maturo: la differenza di MusAI va cercata nel contesto operativo</h2>
+    <p class="micro" style="margin:-1mm 0 3mm">Il caso RÖMER al Lokschuppen (2026) documenta già una guida completa: narrazione AI, Q&amp;A, percorsi curati e wayfinding indoor.</p>
+    <div class="grid2" style="gap:4mm">
+      <article class="card white"><span class="eyebrow red">Concorrente diretto · caso reale</span><h3>Musa Guide · Lokschuppen RÖMER</h3><p>Dieci storie audio originali, registrate in studio, restano nella guida. L'AI completa il tour principale di 29 tappe e circa 75 minuti e risponde a domande libere, vocali o testuali, usando i materiali della mostra.</p></article>
+      <article class="card"><span class="eyebrow gold">Esperienza già validata</span><h3>Orientamento e pubblici diversi</h3><p>Planimetria su due livelli con scale e tappe; cinque percorsi aggiuntivi, tra cui famiglia, territorio e linguaggio semplice. Il team del museo ha verificato i contenuti tappa per tappa prima del lancio.</p></article>
+      <article class="card"><span class="eyebrow">Alternative e sostituti</span><h3>Audioguide · Bloomberg · Smartify · izi.TRAVEL</h3><p>Dispositivi a noleggio e guide registrate, oppure app e directory digitali: rispondono a esigenze di fruizione diverse, con modelli di distribuzione e gestione differenti.</p></article>
+      <article class="card teal"><span class="eyebrow">Focus MusAI · ipotesi da validare</span><h3>Stato espositivo e avvio del catalogo</h3><p>Il curatore aggiorna la disponibilità delle opere e MusAI può proporre tappe alternative; l'import iniziale parte da Wikidata e Wikimedia. FastAPI self-hosted e provider LLM configurabile offrono flessibilità di deployment.</p></article>
+    </div>
+    <div class="card" style="padding:3mm 4mm;margin-top:3mm"><p style="font-size:8.2pt"><strong>La tesi competitiva:</strong> non attribuiamo a Musa limiti che il case study non documenta. MusAI deve dimostrare con i musei che collegare stato delle opere, percorso e catalogo iniziale semplifica davvero l'operatività, soprattutto per enti con risorse limitate. Il vantaggio non è esclusivo né ancora validato. Musa riporta 45 minuti medi nella guida e 9 domande su 10 gestite con i materiali della mostra nelle prime quattro settimane: dati dichiarati nel case study.</p></div>
+  </div>
+  <div class="footer"><span>Riferimenti: <a href="https://www.musa.guide/" target="_blank" rel="noopener">Musa Guide</a> · <a href="https://www.bloombergconnects.org/" target="_blank" rel="noopener">Bloomberg Connects</a> · <a href="https://www.smartify.org/" target="_blank" rel="noopener">Smartify</a> · <a href="https://izi.travel/" target="_blank" rel="noopener">izi.TRAVEL</a>.</span><span class="page">8 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div class="topbar"><div class="eyebrow">07 · Business model</div><div class="brand">MUSAI · PRICING PROPOSTO E SCENARI</div></div>
+  <div class="content">
+    <h2>Un SaaS B2B con canone per museo e servizi di onboarding opzionali</h2>
+    <div class="price-cards" style="margin-bottom:4mm">
+      <article class="plan"><div class="name">Base · Museo civico</div><div class="amount">900 € <span class="period">/anno</span></div><p>Fino a 100 opere, PWA da QR, catalogo e strumenti essenziali per il curatore.</p></article>
+      <article class="plan" style="border-top:3px solid var(--red)"><div class="name">Plus · Polo museale</div><div class="amount" style="color:var(--red)">2.400 € <span class="period">/anno</span></div><p>Catalogo esteso, mappe multi-piano, percorsi combinabili e analytics ampliati.</p></article>
+      <article class="plan" style="border-top:3px solid var(--gold)"><div class="name">Enterprise · Ente</div><div class="amount" style="color:var(--gold)">4.800 € <span class="period">/anno</span></div><p>Configurazione dedicata; opzione self-hosted/LLM locale e integrazioni da quotare separatamente.</p></article>
+    </div>
+    <div class="revenue">
+      <div class="revenue-chart"><h3>ARR indicativo · due scenari</h3>
+        <div class="bar-group"><b>Scenario prudente</b><div class="track"><div class="fill" style="width:66%"></div></div><strong>30,9k €</strong></div>
+        <div class="bar-group"><b>Scenario obiettivo</b><div class="track"><div class="fill high" style="width:100%"></div></div><strong>46,8k €</strong></div>
+        <p class="micro">Prudente: 13 Base + 6 Plus + 1 Enterprise (20 musei). Obiettivo: 20 Base + 8 Plus + 2 Enterprise (30 musei).</p>
+      </div>
+      <div class="card white"><h3>Costi da misurare nei pilot</h3><ul>
+        <li>Token LLM, trascrizione e sintesi vocale.</li>
+        <li>Hosting, database, storage e traffico.</li>
+        <li>Onboarding, supporto, manutenzione e integrazioni.</li>
+      </ul><p class="micro" style="margin-top:3mm">La stima API per singola visita non equivale al costo totale del servizio. Non viene promesso un margine lordo del 90% finché i costi operativi non sono misurati.</p></div>
+    </div>
+    <div class="card" style="margin-top:3mm;padding:2.5mm 3.5mm"><p style="font-size:8pt"><strong>Modello per guide permanenti:</strong> il listino italiano Musa pubblica un abbonamento da 1.200 €/anno per sessioni illimitate, onboarding incluso; per musei che promuovono attivamente la guida a pagamento è disponibile anche un revenue share senza costi iniziali. Musa cita il Museo Miraflores come guida AI permanente e a pagamento, avviata in 8 settimane. <a href="https://www.musa.guide/it/pricing" target="_blank" rel="noopener">Prezzi Musa</a> · <a href="https://www.musa.guide/en/pricing" target="_blank" rel="noopener">Caso Museo Miraflores</a>.<br><strong>Modello per mostre temporanee:</strong> nel caso RÖMER al Lokschuppen (mostra temporanea) la guida è stata proposta inizialmente a 3 € per visitatore, con ricavo condiviso tra museo e Musa e nessun costo iniziale per il museo. È una formula specifica del progetto, non la tariffa annuale per una guida permanente. <a href="https://www.musa.guide/en/case-studies/lokschuppen-roemer" target="_blank" rel="noopener">Case study Lokschuppen · RÖMER</a>.</p></div>
+  </div>
+  <div class="footer"><span>Prezzi MusAI indicativi e da validare; onboarding e integrazioni possono essere quotati separatamente.</span><span class="page">9 / 10</span></div>
+</section>
+
+<section class="slide cover">
+  <div class="topbar"><div class="eyebrow">08 · Team e demo</div><div class="brand">MUSAI · EMAD</div></div>
+  <div class="content">
+    <h2>Un MVP dimostrabile, una roadmap di validazione sul campo</h2>
+    <div class="closing">
+      <article class="card white teal" style="padding:6mm"><span class="eyebrow">Founder / sviluppo prodotto</span><h3 style="font-size:19pt;margin:2mm 0">Crescenzo Esposito</h3><p style="font-size:9pt;color:var(--teal-dark);font-weight:800;margin-bottom:4mm">Laurea Magistrale in Informatica · Cybersecurity · Università degli Studi di Salerno</p><ul>
+        <li>Sviluppo Flutter, backend FastAPI e infrastruttura self-hosted.</li>
+        <li>Integrazione Multi-LLM, servizi vocali e gestione dei dati museali.</li>
+        <li>Progettazione UX, pipeline Open Data e validazione tecnica su cataloghi multi-museo.</li>
+      </ul><div style="border-top:1px solid var(--line);margin-top:4mm;padding-top:3mm"><p class="small"><strong>Competenze da integrare nella fase pilota:</strong> business development PA/cultura e UX/content museale.</p></div></article>
+      <aside class="demo-box"><div><span class="eyebrow red">Demo e risorse</span><h3 style="font-size:18pt;margin:2mm 0 4mm">Provala dal vivo</h3><p style="font-size:9pt">L'MVP include demo multi-museo, catalogo, mappa, tour e strumenti curatoriali.</p><p style="font-size:8.5pt;margin-top:4mm"><strong>Web:</strong> musai.kappino.me<br><strong>Repository:</strong> github.com/kappino/emad-musai-mvp</p></div><div><a class="demo-link" href="https://musai.kappino.me/app/" target="_blank" rel="noopener">Apri la demo PWA ↗</a><p class="micro" style="margin-top:3mm">Il pilot con musei partner servirà a validare adozione, utilità curatoriale, costi e disponibilità a pagare.</p></div></aside>
+    </div>
+  </div>
+  <div class="footer"><span>MusAI · Dalla demo tecnica alla validazione con i musei.</span><span class="page">10 / 10</span></div>
+</section>
+</main>
+<nav class="presenter" aria-label="Controlli presentazione">
+  <button id="prev" title="Slide precedente">←</button><span class="counter" id="counter">1 / 10</span><button id="next" title="Slide successiva">→</button><button id="fs">Schermo intero</button><button onclick="window.print()">Esporta PDF</button><a href="lean_canvas.html">Lean Canvas</a><a href="https://musai.kappino.me/app/" target="_blank" rel="noopener">Avvia PWA ↗</a>
+</nav>
+<script>
+(()=>{const slides=[...document.querySelectorAll('.slide')],counter=document.getElementById('counter');let index=0;
+function fit(){const s=slides[index];if(!s)return;const w=s.offsetWidth,h=s.offsetHeight;if(!w||!h)return;const scale=Math.min((innerWidth-28)/w,(innerHeight-88)/h,1.35);s.style.transform=`scale(${scale})`}
+function show(i){index=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,n)=>{s.classList.toggle('active',n===index);if(n!==index)s.style.transform=''});counter.textContent=`${index+1} / ${slides.length}`;history.replaceState(null,'',`#${index+1}`);fit()}
+document.getElementById('prev').onclick=()=>show(index-1);document.getElementById('next').onclick=()=>show(index+1);document.getElementById('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(index+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(index-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);else if(e.key.toLowerCase()==='f')document.getElementById('fs').click()});
+window.addEventListener('resize',fit);window.addEventListener('beforeprint',()=>slides.forEach(s=>s.style.transform='none'));window.addEventListener('afterprint',fit);const hash=parseInt(location.hash.slice(1),10);show(Number.isFinite(hash)?hash-1:0)})();
+</script>
+</body>
+</html>
