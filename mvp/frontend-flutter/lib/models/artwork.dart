@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Modello di dominio di un'opera: rappresenta i dati ricevuti dal backend e le relative informazioni di catalogo.
 
 
 class Artwork {
