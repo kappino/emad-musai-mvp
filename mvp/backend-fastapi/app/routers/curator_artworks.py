@@ -1,7 +1,6 @@
 """API editoriali del curatore. Gestisce creazione, modifica e disponibilità delle opere, oltre alla generazione assistita delle schede.
 
-Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
-ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+Le funzioni pubbliche di questo modulo costituiscono il punto di riuso per i componenti che ne dipendono.
 """
 
 import logging
