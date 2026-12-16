@@ -1,7 +1,6 @@
 """Persistenza SQLite del progetto. Gestisce connessioni, schema, migrazioni e dati iniziali dei musei, preservando gli aggiornamenti editoriali dei curatori.
 
-Confini del modulo: le operazioni specifiche restano qui; autenticazione, accesso ai dati
-ed elaborazione condivisa sono delegate ai componenti comuni quando disponibili.
+La descrizione iniziale identifica il compito specifico del modulo; le funzioni esposte sono riutilizzate dai router e dai servizi che ne dipendono.
 """
 
 import json
