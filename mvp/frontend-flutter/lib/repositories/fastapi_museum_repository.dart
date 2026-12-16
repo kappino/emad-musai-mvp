@@ -1,7 +1,4 @@
-/// Modulo: undefined
-///
-/// Separazione delle responsabilità: la UI consuma modelli e servizi condivisi;
-/// le regole di dominio e le chiamate al backend restano nei rispettivi livelli.
+/// Adattatore HTTP verso FastAPI: traduce le operazioni del repository in richieste API e converte le risposte nei modelli dell'app.
 
 
 import 'dart:async';
